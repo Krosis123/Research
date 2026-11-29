@@ -19,7 +19,10 @@ class QuantumDialog(W.QDialog):
         label.setWordWrap(True); layout.addWidget(label)
         form=W.QFormLayout(); layout.addLayout(form)
         self.network=W.QComboBox(); self.network.addItems([n.name for n in app.networks]); form.addRow('Network variant',self.network)
-        self.engine=W.QComboBox(); self.engine.addItems(['reduced','aer','aer_mps','ibm']); form.addRow('Execution mode',self.engine)
+        self.engine=W.QComboBox(); self.engine.addItems(['reduced','aer','aer_gpu','aer_mps','ibm']); form.addRow('Execution mode',self.engine)
+        self.precision=W.QComboBox(); self.precision.addItems(['double','single']); form.addRow('Statevector precision',self.precision)
+        self.precision.setEnabled(False)
+        self.engine.currentTextChanged.connect(lambda mode:self.precision.setEnabled(mode in ('aer','aer_gpu')))
         self.counting=W.QComboBox(); self.counting.addItems(['exact','qpe_ideal','qpe_aer']); form.addRow('Counting',self.counting)
         self.stop=W.QComboBox(); self.stop.addItems(['classical_audit','qpe','bounded']); form.addRow('Stopping policy',self.stop)
         self.fields={}
@@ -52,7 +55,7 @@ class QuantumDialog(W.QDialog):
         self.output.appendPlainText(f"\n[{code}] {heading.rstrip('.')}\n{message}")
 
     def settings(self):
-        return Settings(engine=self.engine.currentText(),counting_mode=self.counting.currentText(),
+        return Settings(engine=self.engine.currentText(),counting_mode=self.counting.currentText(),precision=self.precision.currentText(),
             stop_policy=self.stop.currentText(),noise_probability=self.noise.value(),**{k:v.value() for k,v in self.fields.items()})
 
     def selected(self):

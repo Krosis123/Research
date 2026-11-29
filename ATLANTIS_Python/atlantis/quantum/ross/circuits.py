@@ -180,7 +180,8 @@ def counting_circuit(net: Network,T: int,excluded_states: list[str],precision: i
 
 
 def qiskit_counts(qc, shots:int, method='statevector',optimization_level=0,seed=0,
-                  max_depth=200000,max_gates=500000,max_memory_mb=1024,noise_probability=0.0):
+                  max_depth=200000,max_gates=500000,max_memory_mb=1024,noise_probability=0.0,
+                  *, device='CPU', precision='double'):
     QC,transpile,AerSimulator=_require_qiskit()
     noise=None
     if noise_probability:
@@ -188,16 +189,27 @@ def qiskit_counts(qc, shots:int, method='statevector',optimization_level=0,seed=
         noise=NoiseModel()
         noise.add_all_qubit_quantum_error(depolarizing_error(noise_probability,1),['u'])
         noise.add_all_qubit_quantum_error(depolarizing_error(noise_probability,2),['cx'])
-    backend=AerSimulator(method=method,max_memory_mb=max_memory_mb,noise_model=noise,max_parallel_threads=2)
+    if device=='GPU' and 'GPU' not in AerSimulator().available_devices():
+        raise RuntimeError('Aer GPU is unavailable. Use an Aer GPU installation with a visible NVIDIA device.')
+    backend=AerSimulator(method=method,device=device,precision=precision,max_memory_mb=max_memory_mb,
+                         noise_model=noise,max_parallel_threads=2,cuStateVec_enable=device=='GPU')
     from time import perf_counter
     start=perf_counter()
     compiled=transpile(qc,basis_gates=['u','cx'],optimization_level=optimization_level,seed_transpiler=seed)
     transpilation_s=perf_counter()-start
     if compiled.depth()>max_depth or compiled.size()>max_gates:
         raise ValueError('Transpiled depth/gate budget exceeded')
+    if device=='GPU' and method=='statevector':
+        required=3*(8 if precision=='single' else 16)*(1<<compiled.num_qubits)
+        if not 1<=max_memory_mb<=4096 or required>max_memory_mb*1024**2:
+            raise ValueError(f'GPU statevector working estimate {required/1024**2:.2f} MiB exceeds the allowed budget ({max_memory_mb} MiB, maximum 4096 MiB)')
     start=perf_counter()
     result=backend.run(compiled,shots=shots,seed_simulator=seed).result()
-    if not result.success: raise RuntimeError('Aer execution failed')
+    if not result.success: raise RuntimeError(f'Aer {device} {method} execution failed: {result.status}')
+    metadata=result.results[0].metadata
+    if device=='GPU' and (metadata.get('device')!='GPU' or metadata.get('method')!=method
+                          or metadata.get('cuStateVec_enable') is not True):
+        raise RuntimeError('Aer did not confirm GPU statevector execution with cuStateVec')
     return result.get_counts(),{
         'compiled_depth':compiled.depth(),
         'compiled_size':compiled.size(),
@@ -212,6 +224,8 @@ def qiskit_counts(qc, shots:int, method='statevector',optimization_level=0,seed=
         'transpiled_ancillas':compiled.num_ancillas,
         'transpilation_s':transpilation_s,
         'execution_s':perf_counter()-start,
+        'simulation_precision':precision,
+        'aer_metadata':metadata,
     }
 
 

@@ -80,6 +80,24 @@ def test_large_network_guard_and_classical():
     assert len(r.attractors)==1 and not r.unresolved
 
 
+def test_gpu_preflight_precision_and_budget():
+    settings = Settings(engine='aer_gpu', T=3, max_memory_mib=1)
+    assert not preflight(rossini(), settings)['eligible']
+    single = preflight(rossini(), replace(settings, precision='single', max_memory_mib=2))
+    assert single['eligible']
+    assert single['statevector_bytes_lower_bound'] == 8 * 2**16
+    assert not preflight(rossini(), replace(settings, max_memory_mib=4097))['eligible']
+
+
+def test_explicit_gpu_rejects_cpu_only(monkeypatch):
+    from qiskit_aer import AerSimulator
+
+    monkeypatch.setattr(AerSimulator, 'available_devices', lambda self: ('CPU',))
+    circuit, _ = search_circuit(QuantumNetwork(rossini()), 1, [], 0)
+    with pytest.raises(RuntimeError, match='Aer GPU is unavailable'):
+        qiskit_counts(circuit, 8, device='GPU')
+
+
 @pytest.mark.parametrize('engine',['reduced','aer'])
 def test_integrated_discovery(engine):
     result=run(rossini(),Settings(engine=engine,shots=64,max_rounds=6))
