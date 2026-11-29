@@ -5,6 +5,7 @@ import json
 import math
 import platform
 from collections import Counter
+from datetime import UTC, datetime
 from pathlib import Path
 from time import monotonic
 
@@ -36,6 +37,8 @@ def execute(backend, circuit, shots, seed):
     metadata = result.results[0].metadata
     fail_unless(metadata.get('device') == backend.options.device, str(metadata))
     fail_unless(metadata.get('method') == 'statevector', str(metadata))
+    if backend.options.device == 'GPU':
+        fail_unless(metadata.get('cuStateVec_enable') is True, str(metadata))
     return result, metadata
 
 
@@ -150,12 +153,14 @@ def gpu_activity_probe(gpu):
         for qubit in range(15):
             circuit.cx(qubit, qubit + 1)
     circuit.save_statevector()
+    utc_started = datetime.now(UTC).isoformat()
     started = monotonic()
     runs = 0
     while runs < 120 and monotonic() - started < 6:
         _, metadata = execute(gpu, circuit, 1, 111)
         runs += 1
-    return dict(runs=runs, elapsed_seconds=monotonic() - started, metadata=metadata)
+    return dict(runs=runs, elapsed_seconds=monotonic() - started, metadata=metadata,
+                utc_started=utc_started, utc_finished=datetime.now(UTC).isoformat())
 
 
 def main():
@@ -168,7 +173,7 @@ def main():
     cpu = AerSimulator(device='CPU', **common)
     devices = cpu.available_devices()
     fail_unless('GPU' in devices, f'Aer GPU unavailable: {devices}')
-    gpu = AerSimulator(device='GPU', target_gpus=[0], cuStateVec_enable=True, **common)
+    gpu = AerSimulator(device='GPU', cuStateVec_enable=True, **common)
     report = dict(python=platform.python_version(), aer_version=gpu.configuration().backend_version,
                   available_devices=devices, gpu_options=dict(gpu.options), seed_state=[71, 72],
                   seed_shots=[91, 92], shots=SHOTS, alpha=ALPHA, amplitude_atol=ATOL)
