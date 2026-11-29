@@ -1,0 +1,1296 @@
+{
+  "weak_entanglement": [
+    {
+      "compilation_s": 0.02122167100000638,
+      "qubits": 2,
+      "bond_cap": null,
+      "truncation_threshold": 0,
+      "execution_s": 0.001105665999972416,
+      "max_probability_error": 0.0,
+      "process_max_rss_mib": 307.0078125,
+      "rare_outcomes": {
+        "11": [
+          0.0009999999999999998,
+          0.0009999999999999998
+        ]
+      },
+      "probabilities": [
+        0.9990000000000001,
+        0.0,
+        0.0,
+        0.0009999999999999998
+      ],
+      "metadata": {
+        "time_taken": 0.00013891,
+        "parallel_state_update": 2,
+        "parallel_shots": 1,
+        "matrix_product_state_lapack": false,
+        "num_bind_params": 1,
+        "matrix_product_state_max_bond_dimension": 18446744073709551615,
+        "matrix_product_state_sample_measure_algorithm": 0,
+        "required_memory_mb": 0,
+        "input_qubit_map": [
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "method": "matrix_product_state",
+        "device": "CPU",
+        "active_input_qubits": [
+          0,
+          1
+        ],
+        "num_clbits": 0,
+        "remapped_qubits": false,
+        "runtime_parameter_bind": false,
+        "max_memory_mb": 7825,
+        "noise": "ideal",
+        "measure_sampling": true,
+        "batched_shots_optimization": false,
+        "num_qubits": 2,
+        "matrix_product_state_truncation_threshold": 0.0,
+        "result_subtypes": {
+          "statevector": "single"
+        },
+        "result_types": {
+          "statevector": "save_statevector"
+        },
+        "fusion": {
+          "enabled": false
+        }
+      },
+      "logged_max_bond": 2,
+      "logged_bond_maxima": [
+        2
+      ],
+      "logged_discarded_values": []
+    },
+    {
+      "compilation_s": 0.036139875000003485,
+      "qubits": 2,
+      "bond_cap": 1,
+      "truncation_threshold": 0,
+      "execution_s": 0.0010267659999954049,
+      "max_probability_error": 0.0009999999999999998,
+      "process_max_rss_mib": 307.01953125,
+      "rare_outcomes": {
+        "11": [
+          0.0009999999999999998,
+          0.0
+        ]
+      },
+      "probabilities": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metadata": {
+        "time_taken": 0.000137198,
+        "parallel_state_update": 2,
+        "parallel_shots": 1,
+        "matrix_product_state_lapack": false,
+        "num_bind_params": 1,
+        "matrix_product_state_max_bond_dimension": 1,
+        "matrix_product_state_sample_measure_algorithm": 0,
+        "required_memory_mb": 0,
+        "input_qubit_map": [
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "method": "matrix_product_state",
+        "device": "CPU",
+        "active_input_qubits": [
+          0,
+          1
+        ],
+        "num_clbits": 0,
+        "remapped_qubits": false,
+        "runtime_parameter_bind": false,
+        "max_memory_mb": 7825,
+        "noise": "ideal",
+        "measure_sampling": true,
+        "batched_shots_optimization": false,
+        "num_qubits": 2,
+        "matrix_product_state_truncation_threshold": 0.0,
+        "result_subtypes": {
+          "statevector": "single"
+        },
+        "result_types": {
+          "statevector": "save_statevector"
+        },
+        "fusion": {
+          "enabled": false
+        }
+      },
+      "logged_max_bond": 1,
+      "logged_bond_maxima": [
+        1
+      ],
+      "logged_discarded_values": [
+        0.001
+      ]
+    },
+    {
+      "compilation_s": 0.017933581999983517,
+      "qubits": 2,
+      "bond_cap": 2,
+      "truncation_threshold": 0,
+      "execution_s": 0.001221479000008685,
+      "max_probability_error": 0.0,
+      "process_max_rss_mib": 306.23046875,
+      "rare_outcomes": {
+        "11": [
+          0.0009999999999999998,
+          0.0009999999999999998
+        ]
+      },
+      "probabilities": [
+        0.9990000000000001,
+        0.0,
+        0.0,
+        0.0009999999999999998
+      ],
+      "metadata": {
+        "time_taken": 0.000169489,
+        "parallel_state_update": 2,
+        "parallel_shots": 1,
+        "matrix_product_state_lapack": false,
+        "num_bind_params": 1,
+        "matrix_product_state_max_bond_dimension": 2,
+        "matrix_product_state_sample_measure_algorithm": 0,
+        "required_memory_mb": 0,
+        "input_qubit_map": [
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "method": "matrix_product_state",
+        "device": "CPU",
+        "active_input_qubits": [
+          0,
+          1
+        ],
+        "num_clbits": 0,
+        "remapped_qubits": false,
+        "runtime_parameter_bind": false,
+        "max_memory_mb": 7825,
+        "noise": "ideal",
+        "measure_sampling": true,
+        "batched_shots_optimization": false,
+        "num_qubits": 2,
+        "matrix_product_state_truncation_threshold": 0.0,
+        "result_subtypes": {
+          "statevector": "single"
+        },
+        "result_types": {
+          "statevector": "save_statevector"
+        },
+        "fusion": {
+          "enabled": false
+        }
+      },
+      "logged_max_bond": 2,
+      "logged_bond_maxima": [
+        2
+      ],
+      "logged_discarded_values": []
+    }
+  ],
+  "rossini4": [
+    {
+      "compilation_s": 0.01655288800000676,
+      "qubits": 16,
+      "bond_cap": null,
+      "truncation_threshold": 0,
+      "execution_s": 0.04577699099999677,
+      "max_probability_error": 1.157240969718032e-11,
+      "process_max_rss_mib": 321.08203125,
+      "rare_outcomes": {
+        "1011": [
+          0.06249999999999992,
+          0.06250000000047379
+        ],
+        "1101": [
+          0.06249999999999993,
+          0.06250000000465583
+        ],
+        "1111": [
+          0.06249999999999989,
+          0.0625000000042969
+        ]
+      },
+      "probabilities": [
+        0.6874999999884267,
+        3.1609764526062735e-21,
+        1.0687931657060289e-21,
+        1.7389338794986755e-22,
+        3.733562162530725e-21,
+        2.412879661951446e-28,
+        2.60188077131858e-41,
+        1.171762930074958e-25,
+        4.769009900950013e-22,
+        1.4103362112089869e-22,
+        1.1942202930097516e-24,
+        0.06250000000047379,
+        0.12500000000216277,
+        0.06250000000465583,
+        3.1510519832413515e-23,
+        0.0625000000042969
+      ],
+      "metadata": {
+        "time_taken": 0.040909819,
+        "parallel_state_update": 2,
+        "parallel_shots": 1,
+        "matrix_product_state_lapack": false,
+        "num_bind_params": 1,
+        "matrix_product_state_max_bond_dimension": 18446744073709551615,
+        "matrix_product_state_sample_measure_algorithm": 0,
+        "required_memory_mb": 0,
+        "input_qubit_map": [
+          [
+            15,
+            15
+          ],
+          [
+            14,
+            14
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            7,
+            7
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            9,
+            9
+          ],
+          [
+            10,
+            10
+          ],
+          [
+            11,
+            11
+          ],
+          [
+            12,
+            12
+          ]
+        ],
+        "method": "matrix_product_state",
+        "device": "CPU",
+        "active_input_qubits": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "num_clbits": 0,
+        "remapped_qubits": false,
+        "runtime_parameter_bind": false,
+        "max_memory_mb": 7825,
+        "noise": "ideal",
+        "measure_sampling": true,
+        "batched_shots_optimization": false,
+        "num_qubits": 16,
+        "matrix_product_state_truncation_threshold": 0.0,
+        "result_subtypes": {
+          "statevector": "single"
+        },
+        "result_types": {
+          "statevector": "save_statevector"
+        },
+        "fusion": {
+          "enabled": false
+        }
+      },
+      "logged_max_bond": 9,
+      "logged_bond_maxima": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        7,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "logged_discarded_values": []
+    },
+    {
+      "compilation_s": 0.013125697000020864,
+      "qubits": 16,
+      "bond_cap": 1,
+      "truncation_threshold": 0,
+      "execution_s": 0.03590211499999896,
+      "max_probability_error": 0.3123439511065774,
+      "process_max_rss_mib": 320.08984375,
+      "rare_outcomes": {
+        "1011": [
+          0.06249999999999992,
+          9.196081764575929e-24
+        ],
+        "1101": [
+          0.06249999999999993,
+          1.1622086079737805e-34
+        ],
+        "1111": [
+          0.06249999999999989,
+          1.7903456427029036e-38
+        ]
+      },
+      "probabilities": [
+        0.9998439511065765,
+        2.9463889918976754e-14,
+        0.00015402280184168972,
+        4.538819156182684e-18,
+        1.9465532245939763e-15,
+        5.736198120455772e-29,
+        2.9986037446555697e-19,
+        8.836431979748567e-33,
+        2.025779483561924e-06,
+        5.969665930141524e-20,
+        3.1206492935852164e-10,
+        9.196081764575929e-24,
+        3.943903027747034e-21,
+        1.1622086079737805e-34,
+        6.075458013755309e-25,
+        1.7903456427029036e-38
+      ],
+      "metadata": {
+        "time_taken": 0.033295354,
+        "parallel_state_update": 2,
+        "parallel_shots": 1,
+        "matrix_product_state_lapack": false,
+        "num_bind_params": 1,
+        "matrix_product_state_max_bond_dimension": 1,
+        "matrix_product_state_sample_measure_algorithm": 0,
+        "required_memory_mb": 0,
+        "input_qubit_map": [
+          [
+            15,
+            15
+          ],
+          [
+            14,
+            14
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            7,
+            7
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            9,
+            9
+          ],
+          [
+            10,
+            10
+          ],
+          [
+            11,
+            11
+          ],
+          [
+            12,
+            12
+          ]
+        ],
+        "method": "matrix_product_state",
+        "device": "CPU",
+        "active_input_qubits": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "num_clbits": 0,
+        "remapped_qubits": false,
+        "runtime_parameter_bind": false,
+        "max_memory_mb": 7825,
+        "noise": "ideal",
+        "measure_sampling": true,
+        "batched_shots_optimization": false,
+        "num_qubits": 16,
+        "matrix_product_state_truncation_threshold": 0.0,
+        "result_subtypes": {
+          "statevector": "single"
+        },
+        "result_types": {
+          "statevector": "save_statevector"
+        },
+        "fusion": {
+          "enabled": false
+        }
+      },
+      "logged_max_bond": 1,
+      "logged_bond_maxima": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "logged_discarded_values": [
+        0.146447,
+        0.146447,
+        0.146447,
+        0.146447,
+        0.146447,
+        0.146447,
+        0.146447,
+        0.146447,
+        0.146447,
+        0.146447,
+        0.146447,
+        0.146447,
+        0.0669873,
+        0.0669873,
+        0.141427,
+        0.000198782,
+        0.0287902,
+        0.0231047,
+        0.0345931,
+        0.145391,
+        0.000743457,
+        0.0668082,
+        0.000373981,
+        0.0153304,
+        0.0083089,
+        1.18546e-07,
+        7.34513e-06,
+        0.00413982,
+        5.92728e-08,
+        2.96364e-08,
+        0.00278805,
+        0.0044918,
+        0.00142375,
+        1.48182e-08
+      ]
+    },
+    {
+      "compilation_s": 0.014938869999980398,
+      "qubits": 16,
+      "bond_cap": 2,
+      "truncation_threshold": 0,
+      "execution_s": 0.04322377599999072,
+      "max_probability_error": 0.09364602661714617,
+      "process_max_rss_mib": 320.91796875,
+      "rare_outcomes": {
+        "1011": [
+          0.06249999999999992,
+          1.5620663748501397e-13
+        ],
+        "1101": [
+          0.06249999999999993,
+          3.9008562152216385e-07
+        ],
+        "1111": [
+          0.06249999999999989,
+          4.968821159715992e-12
+        ]
+      },
+      "probabilities": [
+        0.7747108380024842,
+        2.3189849512190208e-08,
+        1.3159930118220124e-05,
+        4.814170063870525e-13,
+        2.1958997917955962e-06,
+        3.313484311014479e-13,
+        3.449677445050221e-11,
+        5.201508656727738e-18,
+        0.006621439032168588,
+        1.2232719670427857e-08,
+        1.715178209825626e-07,
+        1.5620663748501397e-13,
+        0.21864602661714602,
+        3.9008562152216385e-07,
+        5.71742164970305e-06,
+        4.968821159715992e-12
+      ],
+      "metadata": {
+        "time_taken": 0.039469806,
+        "parallel_state_update": 2,
+        "parallel_shots": 1,
+        "matrix_product_state_lapack": false,
+        "num_bind_params": 1,
+        "matrix_product_state_max_bond_dimension": 2,
+        "matrix_product_state_sample_measure_algorithm": 0,
+        "required_memory_mb": 0,
+        "input_qubit_map": [
+          [
+            15,
+            15
+          ],
+          [
+            14,
+            14
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            7,
+            7
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            9,
+            9
+          ],
+          [
+            10,
+            10
+          ],
+          [
+            11,
+            11
+          ],
+          [
+            12,
+            12
+          ]
+        ],
+        "method": "matrix_product_state",
+        "device": "CPU",
+        "active_input_qubits": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "num_clbits": 0,
+        "remapped_qubits": false,
+        "runtime_parameter_bind": false,
+        "max_memory_mb": 7825,
+        "noise": "ideal",
+        "measure_sampling": true,
+        "batched_shots_optimization": false,
+        "num_qubits": 16,
+        "matrix_product_state_truncation_threshold": 0.0,
+        "result_subtypes": {
+          "statevector": "single"
+        },
+        "result_types": {
+          "statevector": "save_statevector"
+        },
+        "fusion": {
+          "enabled": false
+        }
+      },
+      "logged_max_bond": 2,
+      "logged_bond_maxima": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "logged_discarded_values": [
+        0.158494,
+        0.118441,
+        0.158494,
+        0.168643,
+        0.0442811,
+        0.0283902,
+        0.0105491,
+        0.0495759,
+        0.0345195,
+        3.1496e-05,
+        0.0668198,
+        0.00457013,
+        0.00909906,
+        0.0301916,
+        0.00458011,
+        0.0627851,
+        0.0957911,
+        0.00405974,
+        1.07684e-07,
+        1.76864e-05,
+        0.000107169,
+        0.00131322,
+        0.000401129,
+        0.000100187,
+        0.00508288,
+        0.00229127,
+        0.102894,
+        2.88577e-05,
+        0.00307762,
+        7.56594e-06,
+        0.000961355,
+        0.000822842,
+        0.0118821,
+        8.04297e-06,
+        0.000249874,
+        4.42041e-08,
+        2.8861e-06,
+        2.44451e-07,
+        1.95835e-06,
+        2.78681e-07,
+        3.15248e-06,
+        0.000239842,
+        5.86125e-06,
+        0.000122714,
+        8.25601e-08,
+        0.00134356,
+        3.79978e-06,
+        1.892e-06,
+        0.000312901,
+        8.97613e-06,
+        6.01412e-07,
+        0.00202208,
+        2.04494e-06,
+        0.011478,
+        0.0257939,
+        0.00105984,
+        0.00261725,
+        8.9257e-07
+      ]
+    }
+  ]
+}

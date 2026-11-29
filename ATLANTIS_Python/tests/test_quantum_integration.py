@@ -98,6 +98,19 @@ def test_explicit_gpu_rejects_cpu_only(monkeypatch):
         qiskit_counts(circuit, 8, device='GPU')
 
 
+def test_cpu_mps_explicit_compression_preserves_execution_metadata():
+    circuit = QuantumCircuit(2, 2)
+    circuit.h(0)
+    circuit.cx(0, 1)
+    circuit.measure([0, 1], [0, 1])
+    exact, info = qiskit_counts(circuit, 256, method='matrix_product_state')
+    assert set(exact) == {'00', '11'}
+    assert info['aer_metadata']['device'] == 'CPU'
+    compressed, _ = qiskit_counts(circuit, 256, method='matrix_product_state',
+                                  mps_max_bond_dimension=1)
+    assert len(compressed) == 1
+
+
 @pytest.mark.parametrize('engine',['reduced','aer'])
 def test_integrated_discovery(engine):
     result=run(rossini(),Settings(engine=engine,shots=64,max_rounds=6))

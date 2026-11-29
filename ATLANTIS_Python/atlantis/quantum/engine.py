@@ -31,6 +31,8 @@ class Settings:
     timeout_seconds: int = 120
     noise_probability: float = 0.0
     precision: str = 'double'
+    mps_max_bond_dimension: int | None = None
+    mps_truncation_threshold: float = 1e-16
 
 
 def preflight(network, settings):
@@ -45,6 +47,13 @@ def preflight(network, settings):
     if errors: return {'eligible':False,'reasons':errors}
     if s.engine not in ('reduced','aer','aer_gpu','aer_mps','ibm'): errors.append('Unsupported engine')
     if s.precision not in ('single','double'): errors.append('Unsupported simulation precision')
+    if s.engine=='aer_mps':
+        if s.mps_max_bond_dimension is not None and (
+            type(s.mps_max_bond_dimension) is not int or s.mps_max_bond_dimension<1
+        ):
+            errors.append('MPS bond dimension must be a positive integer')
+        if not 0<=s.mps_truncation_threshold<=1:
+            errors.append('MPS truncation threshold must be in [0, 1]')
     if s.engine=='aer_gpu' and s.max_memory_mib>4096:
         errors.append('GPU memory budget cannot exceed 4096 MiB')
     if s.counting_mode not in ('exact','qpe_ideal','qpe_aer'): errors.append('Unsupported counting mode')
@@ -87,6 +96,10 @@ def run(network, settings=Settings(), progress=None, cancel=None, circuit_execut
         from .ross.circuits import qiskit_counts
         circuit_executor=partial(qiskit_counts, device='GPU' if s.engine=='aer_gpu' else 'CPU',
                                  precision=s.precision)
+    if circuit_executor is None and s.engine=='aer_mps':
+        from .ross.circuits import qiskit_counts
+        circuit_executor=partial(qiskit_counts, mps_max_bond_dimension=s.mps_max_bond_dimension,
+                                 mps_truncation_threshold=s.mps_truncation_threshold)
     net=QuantumNetwork(network)
     preprocessing_runtime_s = perf_counter() - started
     def checkpoint():

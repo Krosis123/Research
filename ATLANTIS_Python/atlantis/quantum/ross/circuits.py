@@ -181,7 +181,8 @@ def counting_circuit(net: Network,T: int,excluded_states: list[str],precision: i
 
 def qiskit_counts(qc, shots:int, method='statevector',optimization_level=0,seed=0,
                   max_depth=200000,max_gates=500000,max_memory_mb=1024,noise_probability=0.0,
-                  *, device='CPU', precision='double'):
+                  *, device='CPU', precision='double', mps_max_bond_dimension=None,
+                  mps_truncation_threshold=1e-16):
     QC,transpile,AerSimulator=_require_qiskit()
     noise=None
     if noise_probability:
@@ -191,8 +192,15 @@ def qiskit_counts(qc, shots:int, method='statevector',optimization_level=0,seed=
         noise.add_all_qubit_quantum_error(depolarizing_error(noise_probability,2),['cx'])
     if device=='GPU' and 'GPU' not in AerSimulator().available_devices():
         raise RuntimeError('Aer GPU is unavailable. Use an Aer GPU installation with a visible NVIDIA device.')
+    if method=='matrix_product_state' and device!='CPU':
+        raise ValueError('Aer matrix product state simulation requires CPU execution')
+    mps_options={}
+    if method=='matrix_product_state':
+        mps_options=dict(matrix_product_state_max_bond_dimension=mps_max_bond_dimension,
+                         matrix_product_state_truncation_threshold=mps_truncation_threshold)
     backend=AerSimulator(method=method,device=device,precision=precision,max_memory_mb=max_memory_mb,
-                         noise_model=noise,max_parallel_threads=2,cuStateVec_enable=device=='GPU')
+                         noise_model=noise,max_parallel_threads=2,cuStateVec_enable=device=='GPU',
+                         **mps_options)
     from time import perf_counter
     start=perf_counter()
     compiled=transpile(qc,basis_gates=['u','cx'],optimization_level=optimization_level,seed_transpiler=seed)
