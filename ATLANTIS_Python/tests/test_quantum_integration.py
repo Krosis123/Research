@@ -125,6 +125,12 @@ def test_tensornet_terminal_modes_follow_classical_bit_order():
         terminal_measurements(circuit)
 
 
+def test_large_gpu_mps_requires_explicit_cap():
+    settings = Settings(engine='cuquantum_mps', T=5, max_qubits=24)
+    assert any('explicit bond cap' in reason for reason in preflight(rossini(), settings)['reasons'])
+    assert preflight(rossini(), replace(settings, mps_max_bond_dimension=8))['eligible']
+
+
 @pytest.mark.parametrize('engine',['reduced','aer'])
 def test_integrated_discovery(engine):
     result=run(rossini(),Settings(engine=engine,shots=64,max_rounds=6))

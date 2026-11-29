@@ -65,6 +65,8 @@ def preflight(network, settings):
     if not 0<=s.noise_probability<=.2: errors.append('Noise probability outside [0,.2]')
     if s.noise_probability and s.engine=='reduced': errors.append('Gate noise requires actual Aer circuits')
     q=network.n*(s.T+1)+(s.counting_precision if s.counting_mode=='qpe_aer' else 0)
+    if s.engine=='cuquantum_mps' and q>21 and s.mps_max_bond_dimension is None:
+        errors.append('cuTensorNet MPS above 21 circuit qubits requires an explicit bond cap')
     memory=(8 if s.precision=='single' and s.engine in ('aer','aer_gpu') else 16)*(1<<q)
     if s.engine!='reduced' and q>s.max_qubits: errors.append(f'{q} circuit qubits exceed budget {s.max_qubits}')
     if s.engine in ('aer','aer_gpu') and memory*3>s.max_memory_mib*1024**2:
