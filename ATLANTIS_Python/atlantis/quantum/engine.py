@@ -45,7 +45,7 @@ def preflight(network, settings):
         value=getattr(s,key)
         if type(value) is not int or not lo<=value<=hi: errors.append(f'{key} must be integer in [{lo},{hi}]')
     if errors: return {'eligible':False,'reasons':errors}
-    if s.engine not in ('reduced','aer','aer_gpu','aer_mps','ibm'): errors.append('Unsupported engine')
+    if s.engine not in ('reduced','aer','aer_gpu','aer_mps','cuquantum_tn','ibm'): errors.append('Unsupported engine')
     if s.precision not in ('single','double'): errors.append('Unsupported simulation precision')
     if s.engine=='aer_mps':
         if s.mps_max_bond_dimension is not None and (
@@ -54,8 +54,10 @@ def preflight(network, settings):
             errors.append('MPS bond dimension must be a positive integer')
         if not 0<=s.mps_truncation_threshold<=1:
             errors.append('MPS truncation threshold must be in [0, 1]')
-    if s.engine=='aer_gpu' and s.max_memory_mib>4096:
+    if s.engine in ('aer_gpu','cuquantum_tn') and s.max_memory_mib>4096:
         errors.append('GPU memory budget cannot exceed 4096 MiB')
+    if s.engine=='cuquantum_tn' and s.noise_probability:
+        errors.append('cuTensorNet supports ideal circuits in ATLANTIS')
     if s.counting_mode not in ('exact','qpe_ideal','qpe_aer'): errors.append('Unsupported counting mode')
     if s.stop_policy not in ('qpe','classical_audit','bounded'): errors.append('Unsupported stop policy')
     if s.counting_mode=='qpe_aer' and s.engine=='reduced': errors.append('Actual counting requires Aer')
@@ -100,6 +102,9 @@ def run(network, settings=Settings(), progress=None, cancel=None, circuit_execut
         from .ross.circuits import qiskit_counts
         circuit_executor=partial(qiskit_counts, mps_max_bond_dimension=s.mps_max_bond_dimension,
                                  mps_truncation_threshold=s.mps_truncation_threshold)
+    if circuit_executor is None and s.engine=='cuquantum_tn':
+        from .tensornet import tensornet_counts
+        circuit_executor=partial(tensornet_counts, precision=s.precision)
     net=QuantumNetwork(network)
     preprocessing_runtime_s = perf_counter() - started
     def checkpoint():

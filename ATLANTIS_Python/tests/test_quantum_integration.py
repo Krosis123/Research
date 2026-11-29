@@ -111,6 +111,20 @@ def test_cpu_mps_explicit_compression_preserves_execution_metadata():
     assert len(compressed) == 1
 
 
+def test_tensornet_terminal_modes_follow_classical_bit_order():
+    from atlantis.quantum.tensornet import terminal_measurements
+
+    circuit = QuantumCircuit(4, 2)
+    circuit.x(1)
+    circuit.measure([1, 3], [0, 1])
+    unitary, modes = terminal_measurements(circuit)
+    assert modes == (3, 1)
+    assert unitary.num_clbits == 0
+    circuit.x(1)
+    with pytest.raises(ValueError, match='terminal measurements'):
+        terminal_measurements(circuit)
+
+
 @pytest.mark.parametrize('engine',['reduced','aer'])
 def test_integrated_discovery(engine):
     result=run(rossini(),Settings(engine=engine,shots=64,max_rounds=6))
