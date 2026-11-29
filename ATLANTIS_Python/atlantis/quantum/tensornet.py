@@ -23,7 +23,8 @@ def terminal_measurements(circuit):
 
 
 def tensornet_counts(qc, shots, *, method='statevector', seed=0, max_depth=200000,
-                     max_gates=500000, max_memory_mb=1024, noise_probability=0, precision='double'):
+                     max_gates=500000, max_memory_mb=1024, noise_probability=0, precision='double',
+                     mps=False, mps_max_bond_dimension=None, mps_truncation_threshold=0):
     if method != 'statevector' or noise_probability:
         raise ValueError('cuTensorNet executor supports ideal quantum circuits')
     if not 1 <= max_memory_mb <= 4096:
@@ -33,7 +34,7 @@ def tensornet_counts(qc, shots, *, method='statevector', seed=0, max_depth=20000
     try:
         import cupy as cp
         from cuquantum.tensornet import NetworkOptions
-        from cuquantum.tensornet.experimental import NetworkState, TNConfig
+        from cuquantum.tensornet.experimental import MPSConfig, NetworkState, TNConfig
     except (ImportError, OSError) as error:
         raise RuntimeError('cuTensorNet requires the isolated cuQuantum and CuPy GPU environment') from error
     from qiskit import transpile
@@ -43,6 +44,11 @@ def tensornet_counts(qc, shots, *, method='statevector', seed=0, max_depth=20000
     if compiled.depth() > max_depth or compiled.size() > max_gates:
         raise ValueError('Transpiled depth/gate budget exceeded')
     unitary, modes = terminal_measurements(compiled)
+    if mps and unitary.num_qubits < 2:
+        raise ValueError('cuTensorNet MPS requires at least two qubits')
+    config = (MPSConfig(max_extent=mps_max_bond_dimension,
+                        discarded_weight_cutoff=mps_truncation_threshold or None,
+                        mpo_application='exact') if mps else TNConfig())
     compilation_s = perf_counter() - started
     started = perf_counter()
     budget = max_memory_mb * 1024**2
@@ -56,8 +62,9 @@ def tensornet_counts(qc, shots, *, method='statevector', seed=0, max_depth=20000
             with cp.cuda.using_allocator(pool.malloc):
                 options = NetworkOptions(device_id=0, memory_limit=budget)
                 with NetworkState.from_circuit(unitary, dtype=dtype, backend='cupy',
-                                               config=TNConfig(), options=options) as state:
+                                               config=config, options=options) as state:
                     counts = state.compute_sampling(shots, modes=modes, seed=seed % 2**32 or 1)
+                    bonds = [int(tensor.shape[-1]) for tensor in state.compute_output_state()[:-1]] if mps else None
                     cp.cuda.get_current_stream().synchronize()
                 pool_bytes = pool.total_bytes()
     except (cp.cuda.memory.OutOfMemoryError, cp.cuda.runtime.CUDARuntimeError) as error:
@@ -70,6 +77,7 @@ def tensornet_counts(qc, shots, *, method='statevector', seed=0, max_depth=20000
         'transpiled_qubits': compiled.num_qubits,
         'transpiled_ancillas': compiled.num_ancillas,
         'transpilation_s': compilation_s, 'execution_s': perf_counter() - started,
-        'device': 'GPU', 'device_id': 0, 'method': 'cuTensorNet', 'simulation_precision': precision,
+        'device': 'GPU', 'device_id': 0, 'method': 'cuTensorNet MPS' if mps else 'cuTensorNet',
+        'simulation_precision': precision, 'mps_final_bonds': bonds,
         'memory_budget_mib': max_memory_mb, 'cupy_pool_reserved_bytes': pool_bytes,
     }
