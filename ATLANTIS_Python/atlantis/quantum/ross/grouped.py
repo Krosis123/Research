@@ -78,8 +78,8 @@ def grouped_circuit(net, module, max_width=16):
 
 def period_oracle(net, period, excluded=()):
     """Clean phase oracle for exact period one or two on the input register."""
-    if period not in (1, 2) or net.n > 5:
-        raise ValueError('Pilot supports exact periods one and two and at most five genes')
+    if period not in (1, 2) or net.n > (7 if period == 1 else 5):
+        raise ValueError('Pilot supports up to seven genes for period one and five for period two')
     if any(not 0 <= label < net.size for label in excluded) or len(set(excluded)) != len(excluded):
         raise ValueError('Invalid excluded state labels')
     n = net.n
