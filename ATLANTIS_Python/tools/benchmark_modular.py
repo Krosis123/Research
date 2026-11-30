@@ -73,9 +73,9 @@ def structural(network, net):
                 hard_clamps=network.clamped, cone_growth=growth)
 
 
-def quantum_joint(circuit, engine, expected=None):
-    if circuit.num_qubits > 20:
-        raise ValueError('Pilot circuit exceeds 20-wire limit')
+def quantum_joint(circuit, engine, expected=None, *, max_wires=20):
+    if circuit.num_qubits > min(max_wires, 22):
+        raise ValueError('Pilot circuit exceeds the configured wire limit')
     started = perf_counter()
     padded = engine in ('contraction', 'mps_uncapped') and circuit.num_qubits == 1
     if padded:
