@@ -3,12 +3,13 @@ import pytest
 from qiskit.quantum_info import Statevector
 
 from atlantis.quantum.ross.circuits import counting_circuit, search_circuit
+from atlantis.quantum.ross.dependency import cone_evolution
 from atlantis.quantum.ross.model import Network
 from atlantis.quantum.ross.reversible import direct_evolution, pebbled_evolution
 from atlantis.quantum.tensornet import terminal_measurements
 
 
-@pytest.mark.parametrize('compiler', [direct_evolution, pebbled_evolution])
+@pytest.mark.parametrize('compiler', [direct_evolution, pebbled_evolution, cone_evolution])
 @pytest.mark.parametrize('horizon', [1, 3, 4, 5])
 def test_clean_coherent_terminal_xor(compiler, horizon):
     net = Network.create('noninvertible', {'a': 'a & b', 'b': '~a'})
@@ -31,7 +32,7 @@ def test_clean_coherent_terminal_xor(compiler, horizon):
     np.testing.assert_allclose(actual.evolve(circuit.inverse()).data, initial, atol=1e-12, rtol=0)
 
 
-@pytest.mark.parametrize('compiler', [direct_evolution, pebbled_evolution])
+@pytest.mark.parametrize('compiler', [direct_evolution, pebbled_evolution, cone_evolution])
 def test_suppression_and_controlled_qpe(compiler):
     net = Network.create('noninvertible', {'a': 'a & b', 'b': 'b'})
 
