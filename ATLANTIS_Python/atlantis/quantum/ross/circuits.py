@@ -112,17 +112,17 @@ def time_evolution(net: Network,T: int, *, relative=False):
     return qc
 
 
-def search_circuit(net: Network, T: int, excluded_states: list[str], M: int):
+def search_circuit(net: Network, T: int, excluded_states: list[str], M: int, *, evolution=None):
     """Full (T+1)n-qubit search run; M must come from documented counting mode."""
     QC,_,_=_require_qiskit()
     if len(set(excluded_states))!=len(excluded_states):
         raise ValueError('Excluded terminal states must be unique')
-    forward=time_evolution(net,T,relative=True)
+    forward=time_evolution(net,T,relative=True) if evolution is None else evolution(net,T)
     U=forward.to_gate(label='T')
     total=forward.num_qubits
     qc=QC(total,net.n)
     first=[gene_qubit(net,0,i) for i in range(net.n)]
-    last=[gene_qubit(net,T,i) for i in range(net.n)]
+    last=[total-net.n+gene_qubit(net,0,i) for i in range(net.n)]
     for q in first: qc.h(q)
     params=None
     if excluded_states:
@@ -136,11 +136,11 @@ def search_circuit(net: Network, T: int, excluded_states: list[str], M: int):
             for q in first: qc.h(q)
     qc.append(U,list(range(total)))
     for i in range(net.n):
-        qc.measure(gene_qubit(net,T,i),net.n-1-i)
+        qc.measure(last[i],net.n-1-i)
     return qc,params
 
 
-def counting_circuit(net: Network,T: int,excluded_states: list[str],precision: int):
+def counting_circuit(net: Network,T: int,excluded_states: list[str],precision: int, *, evolution=None):
     """Actual QPE/Grover quantum basin count (very costly for large n,T,p)."""
     QC,_,_=_require_qiskit()
     if type(precision) is not int or not 1<=precision<=10:
@@ -152,12 +152,12 @@ def counting_circuit(net: Network,T: int,excluded_states: list[str],precision: i
     except ImportError:
         from qiskit.circuit.library import QFT
         QFTGate=None
-    evolve = time_evolution(net, T, relative=True)
+    evolve = time_evolution(net, T, relative=True) if evolution is None else evolution(net,T)
     U = evolve.to_gate(label='T')
     system = list(range(precision, precision + evolve.num_qubits))
     qc = QC(precision + evolve.num_qubits, precision)
     first = [precision + gene_qubit(net, 0, i) for i in range(net.n)]
-    last = [precision + gene_qubit(net, T, i) for i in range(net.n)]
+    last = [precision + evolve.num_qubits - net.n + gene_qubit(net, 0, i) for i in range(net.n)]
     controls = list(range(precision))
     qc.h(controls + first)
     for j, control in enumerate(controls):
