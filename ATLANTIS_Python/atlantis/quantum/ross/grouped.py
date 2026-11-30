@@ -116,13 +116,16 @@ def period_oracle(net, period, excluded=()):
 
 
 def grover_search(net, period, rounds, excluded=()):
-    oracle = period_oracle(net, period, excluded)
+    return amplify(period_oracle(net, period, excluded), net.n, rounds)
+
+
+def amplify(oracle, genes, rounds):
     circuit = oracle.copy_empty_like()
-    inputs = list(reversed(range(net.n)))
+    inputs = list(reversed(range(genes)))
     circuit.h(inputs)
     for _ in range(rounds):
         circuit.compose(oracle, inplace=True)
         circuit.h(inputs)
-        phase_basis_state(circuit, inputs, '0'*net.n, pi)
+        phase_basis_state(circuit, inputs, '0'*genes, pi)
         circuit.h(inputs)
     return circuit
