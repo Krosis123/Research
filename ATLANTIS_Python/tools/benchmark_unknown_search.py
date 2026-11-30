@@ -35,17 +35,19 @@ def load_fixture(name):
 
 
 class GPUProposals:
-    def __init__(self, net, period):
+    def __init__(self, net, period, *, builder=grover_search, max_wires=22):
         self.net, self.period = net, period
         self.cache = {}
+        self.builder = builder
+        self.max_wires = max_wires
 
     def __call__(self, rounds, excluded, rng):
         key = (rounds, excluded if rounds else ())
         if key not in self.cache:
             started = perf_counter()
-            circuit = grover_search(self.net, self.period, *key)
+            circuit = self.builder(self.net, self.period, *key)
             build_s = perf_counter()-started
-            data, row = quantum_joint(circuit, 'statevector', max_wires=22)
+            data, row = quantum_joint(circuit, 'statevector', max_wires=self.max_wires)
             p = data[:self.net.size]
             leakage = float(data[self.net.size:].sum())
             if leakage > 1e-12:
@@ -145,14 +147,14 @@ def summarize(trials, target, n, period):
                 stops=dict(Counter(t['exhausted'] for t in trials)))
 
 
-def benchmark(name, trials, proposal_budget, oracle_budget):
-    network, period = load_fixture(name)
+def benchmark(name, trials, proposal_budget, oracle_budget, *, model=None, proposals=GPUProposals):
+    network, period = load_fixture(name) if model is None else model
     started = perf_counter()
     net = QuantumNetwork(network)
     graph = graph_from_supports(supports(net))
     pivots, free = stratification(graph, net.n)
     pre_s = perf_counter()-started
-    gpu = GPUProposals(net, period)
+    gpu = proposals(net, period)
     results = {}
     for method in ('bbht', 'uniform', 'without_replacement', 'scc_stratified'):
         trial_rows = []
@@ -176,7 +178,7 @@ def benchmark(name, trials, proposal_budget, oracle_budget):
     target = {item['cycle'] for item in eligible if item['mass'] == smallest}
     reference_s = perf_counter()-started
     structural = None
-    if period == 1:
+    if period == 1 and net.n <= 10:
         started = perf_counter()
         fixed, calls = structural_fixed_points(network, graph)
         if fixed != np.flatnonzero(marked).tolist():

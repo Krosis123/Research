@@ -74,7 +74,7 @@ def structural(network, net):
 
 
 def quantum_joint(circuit, engine, expected=None, *, max_wires=20):
-    if circuit.num_qubits > min(max_wires, 22):
+    if circuit.num_qubits > min(max_wires, 25):
         raise ValueError('Pilot circuit exceeds the configured wire limit')
     started = perf_counter()
     padded = engine in ('contraction', 'mps_uncapped') and circuit.num_qubits == 1
@@ -160,7 +160,7 @@ def basins(successor, weights):
     return [{'cycle': c, 'mass': m} for c, m in sorted(masses.items())]
 
 
-def benchmark(network, net, engine, name, *, group_width=None):
+def benchmark(network, net, engine, name, *, group_width=None, classical_targets=()):
     start = perf_counter()
     if group_width is None:
         modules = plan(net)
@@ -168,6 +168,18 @@ def benchmark(network, net, engine, name, *, group_width=None):
         from atlantis.quantum.ross.grouped import grouped_circuit, grouped_plan
 
         modules = grouped_plan(net, group_width)
+    cpu_columns = set(classical_targets)
+    if cpu_columns:
+        from atlantis.quantum.ross.modular import Module, supports
+
+        deps = supports(net)
+        kept = []
+        for module in modules:
+            outputs = tuple(g for g in module.outputs if g not in cpu_columns)
+            if outputs:
+                inputs = tuple(sorted(set().union(*(deps[g] for g in outputs))))
+                kept.append(Module(inputs, outputs))
+        modules = kept
     planning = perf_counter()-start
     start = perf_counter()
     classical = [classical_labels(net, m) for m in modules]
@@ -200,8 +212,15 @@ def benchmark(network, net, engine, name, *, group_width=None):
     else:
         states = np.random.default_rng(41).integers(0, 2, (128, net.n), dtype=np.uint8)
     horizon = 4
+    def update_hybrid(states, tables):
+        result = step(states, modules, tables)
+        for g in classical_targets:
+            rule = network.rules[g]
+            result[:, g] = states[:, g] if rule is None else rule.evaluate(states)
+        return result
+
     runs = []
-    for update in (network.step, lambda x: step(x, modules, classical), lambda x: step(x, modules, tables)):
+    for update in (network.step, lambda x: update_hybrid(x, classical), lambda x: update_hybrid(x, tables)):
         start = perf_counter()
         path = [states]
         for _ in range(horizon):

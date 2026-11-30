@@ -71,7 +71,7 @@ def reordered(circuit, order):
     return circuit.copy_empty_like().compose(circuit, qubits=old_to_new)
 
 
-def gpu_marginal(unitary, modes, method, expected):
+def gpu_marginal(unitary, modes, method, expected, *, logger=None):
     import cupy as cp
     from cuquantum.tensornet import NetworkOptions
     from cuquantum.tensornet.experimental import MPSConfig, NetworkState, TNConfig
@@ -84,7 +84,7 @@ def gpu_marginal(unitary, modes, method, expected):
     started = perf_counter()
     with cp.cuda.using_allocator(pool.malloc), NetworkState.from_circuit(
         unitary, backend='cupy', dtype='complex128', config=config,
-        options=NetworkOptions(device_id=0, memory_limit=budget),
+        options=NetworkOptions(device_id=0, memory_limit=budget, logger=logger),
     ) as state:
         marginal = state.compute_reduced_density_matrix(modes, diagonal=True)
         if not isinstance(marginal, cp.ndarray) or marginal.device.id != 0:

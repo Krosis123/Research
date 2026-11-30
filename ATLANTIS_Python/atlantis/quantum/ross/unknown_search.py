@@ -26,7 +26,7 @@ def verify_candidate(network, label, period):
     return (tuple(sorted((label, successor))) if second == label else None), 2
 
 
-def search(network, period, propose, rng, *, proposal_budget, oracle_budget, randomized=True):
+def search(network, period, propose, rng, *, proposal_budget, oracle_budget, randomized=True, on_event=None):
     """Propose receives only a round count, observed exclusions and the measurement RNG."""
     if period not in (1, 2) or proposal_budget < 0 or oracle_budget < 0:
         raise ValueError('Invalid search period or budget')
@@ -52,6 +52,8 @@ def search(network, period, propose, rng, *, proposal_budget, oracle_budget, ran
         cycle, cost = verify_candidate(network, label, period) if label not in excluded else (None, 0)
         steps += cost
         events.append((rounds, label, cost, cycle))
+        if on_event is not None:
+            on_event(events[-1])
         if cycle is None:
             window = min(max_window, window*1.2)
         else:
