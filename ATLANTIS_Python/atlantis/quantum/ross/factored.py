@@ -71,16 +71,7 @@ def shared_layer_evolution(net, horizon, *, max_shared=32):
         raise ValueError('Shared-layer synthesis supports horizon two and at most 32 scratch wires')
     if net.n > 32 or sum(len(r.anf_terms) for r in net.rules) > 4096:
         raise ValueError('Shared-layer input exceeds the synthesis limit')
-    functions = [_monomials(rule) for rule in net.rules]
-    outputs = []
-    for rule in functions:
-        terms = set()
-        for term in rule:
-            children = [functions[g] for g in term]
-            if all(children):
-                reduced = frozenset(frozenset(child) for child in children if child != {frozenset()})
-                terms.symmetric_difference_update((reduced,))
-        outputs.append(terms)
+    outputs = _layer_outputs(net)
     used = {fn for terms in outputs for term in terms for fn in term}
     nodes = sorted((fn for fn in used if len(fn) != 1 or len(next(iter(fn))) != 1),
                    key=lambda fn: tuple(sorted(tuple(sorted(term)) for term in fn)))
@@ -103,6 +94,20 @@ def shared_layer_evolution(net, horizon, *, max_shared=32):
     if nodes:
         circuit.compose(compute.inverse(), range(compute.num_qubits), inplace=True)
     return circuit
+
+
+def _layer_outputs(net):
+    functions = [_monomials(rule) for rule in net.rules]
+    outputs = []
+    for rule in functions:
+        terms = set()
+        for term in rule:
+            children = [functions[g] for g in term]
+            if all(children):
+                reduced = frozenset(frozenset(child) for child in children if child != {frozenset()})
+                terms.symmetric_difference_update((reduced,))
+        outputs.append(terms)
+    return outputs
 
 
 def pareto_evolutions(net, horizon, *, builders=None, memory_mib=4096, dense=True,

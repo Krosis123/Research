@@ -6,9 +6,14 @@ from qiskit.quantum_info import Statevector
 from atlantis.quantum.ross.circuits import counting_circuit, search_circuit
 from atlantis.quantum.ross.dependency import cone_evolution
 from atlantis.quantum.ross.factored import factored_evolution, pareto_evolutions, shared_layer_evolution
+from atlantis.quantum.ross.lifetime import schedule_evolution
 from atlantis.quantum.ross.model import Network
 from atlantis.quantum.ross.reversible import direct_evolution, pebbled_evolution
 from atlantis.quantum.tensornet import terminal_measurements
+
+
+def scheduled(net, horizon):
+    return schedule_evolution(net, horizon, capacity=1)[0]
 
 
 @pytest.mark.parametrize('compiler', [direct_evolution, pebbled_evolution, cone_evolution, factored_evolution])
@@ -35,7 +40,7 @@ def test_clean_coherent_terminal_xor(compiler, horizon):
 
 
 @pytest.mark.parametrize('compiler,horizon', [(direct_evolution, 4), (pebbled_evolution, 4),
-    (cone_evolution, 4), (factored_evolution, 4), (shared_layer_evolution, 2)])
+    (cone_evolution, 4), (factored_evolution, 4), (shared_layer_evolution, 2), (scheduled, 2)])
 def test_suppression_and_controlled_qpe(compiler, horizon):
     net = Network.create('noninvertible', {'a': 'a & b', 'b': 'b'})
 
