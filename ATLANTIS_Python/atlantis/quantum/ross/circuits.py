@@ -113,7 +113,11 @@ def time_evolution(net: Network,T: int, *, relative=False):
 
 
 def search_circuit(net: Network, T: int, excluded_states: list[str], M: int, *, evolution=None):
-    """Full (T+1)n-qubit search run; M must come from documented counting mode."""
+    """Build search with input first and terminal output last in the evolution register.
+
+    An optional evolution builder must implement F^T on zeroed workspace and
+    supply an invertible gate. M must come from the documented counting mode.
+    """
     QC,_,_=_require_qiskit()
     if len(set(excluded_states))!=len(excluded_states):
         raise ValueError('Excluded terminal states must be unique')
@@ -141,7 +145,7 @@ def search_circuit(net: Network, T: int, excluded_states: list[str], M: int, *, 
 
 
 def counting_circuit(net: Network,T: int,excluded_states: list[str],precision: int, *, evolution=None):
-    """Actual QPE/Grover quantum basin count (very costly for large n,T,p)."""
+    """Build actual QPE with the same evolution layout contract as search."""
     QC,_,_=_require_qiskit()
     if type(precision) is not int or not 1<=precision<=10:
         raise ValueError('QPE precision must be an integer from 1 to 10')

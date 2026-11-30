@@ -45,3 +45,9 @@ def test_suppression_and_controlled_qpe(compiler):
     baseline = counting_circuit(net, 4, ['00'], 2)
     compact = counting_circuit(net, 4, ['00'], 2, evolution=compiler)
     np.testing.assert_allclose(probabilities(compact), probabilities(baseline), atol=1e-12, rtol=0)
+    baseline_state, compact_state = (Statevector.from_instruction(
+        circuit.remove_final_measurements(inplace=False)).data for circuit in (baseline, compact))
+    active_size = 1 << (2 + net.n)
+    np.testing.assert_allclose(compact_state[:active_size], baseline_state[:active_size], atol=1e-12, rtol=0)
+    np.testing.assert_allclose(compact_state[active_size:], 0, atol=1e-12, rtol=0)
+    np.testing.assert_allclose(baseline_state[active_size:], 0, atol=1e-12, rtol=0)
