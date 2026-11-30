@@ -1,10 +1,11 @@
 import numpy as np
 import pytest
+from qiskit import QuantumCircuit
 from qiskit.quantum_info import Statevector
 
 from atlantis.quantum.ross.circuits import counting_circuit, search_circuit
 from atlantis.quantum.ross.dependency import cone_evolution
-from atlantis.quantum.ross.factored import factored_evolution, shared_layer_evolution
+from atlantis.quantum.ross.factored import factored_evolution, pareto_evolutions, shared_layer_evolution
 from atlantis.quantum.ross.model import Network
 from atlantis.quantum.ross.reversible import direct_evolution, pebbled_evolution
 from atlantis.quantum.tensornet import terminal_measurements
@@ -70,3 +71,18 @@ def test_nontrivial_shared_workspace_is_uncomputed(compiler):
     final = Statevector(vector).evolve(circuit)
     np.testing.assert_allclose(final.data, expected, atol=1e-12)
     np.testing.assert_allclose(final.evolve(circuit.inverse()).data, vector, atol=1e-12)
+    controlled = QuantumCircuit(circuit.num_qubits+1)
+    controlled.append(circuit.to_gate().control(), [circuit.num_qubits, *range(circuit.num_qubits)])
+    superposition = Statevector(np.concatenate([vector, vector])/np.sqrt(2))
+    np.testing.assert_allclose(superposition.evolve(controlled).data,
+                               np.concatenate([vector, expected])/np.sqrt(2), atol=1e-12)
+
+
+def test_pareto_selector_enforces_compiled_cx_limit():
+    net = Network.create('shared', dict(a='a & b & c', b='a & b & c', c='a & b & c'))
+    builders = (factored_evolution, shared_layer_evolution)
+    frontier, rows = pareto_evolutions(net, 2, builders=builders, max_cx=0)
+    assert not frontier
+    assert all(row['cx'] > 0 and not row['eligible'] for row in rows)
+    frontier, rows = pareto_evolutions(net, 2, builders=builders)
+    assert frontier and all(row['eligible'] for row in rows)

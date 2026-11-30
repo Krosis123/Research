@@ -110,6 +110,8 @@ def pareto_evolutions(net, horizon, *, builders=None, memory_mib=4096, dense=Tru
     """Return measured compilation candidates and their width/CX/depth frontier."""
     if not 1 <= horizon <= 16 or not 1 <= memory_mib <= 4096 or not 0 < seconds <= 30 or not 0 <= precision_qubits <= 10:
         raise ValueError('Invalid compiler selection limits')
+    if net.n > 32 or sum(len(rule.anf_terms) for rule in net.rules) > 4096 or not 0 <= max_cx <= 100000:
+        raise ValueError('Compiler selection input exceeds the bounded audit limits')
     if builders is None:
         from .dependency import cone_evolution
 
