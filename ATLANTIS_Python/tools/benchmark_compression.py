@@ -22,7 +22,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('fixture')
     parser.add_argument('policy', choices=['adaptive', 'threshold', 'fixed_cap', 'exact'])
-    parser.add_argument('--cap', type=int, choices=[2, 32, 64])
+    parser.add_argument('--cap', type=int, choices=[2, 32, 64, 128])
     args = parser.parse_args()
     pool = cp.get_default_memory_pool()
     pool.set_limit(size=512*1024**2)
