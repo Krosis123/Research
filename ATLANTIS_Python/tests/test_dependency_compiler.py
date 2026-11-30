@@ -5,7 +5,9 @@ from qiskit.quantum_info import Statevector
 from atlantis.expressions import from_expressions
 from atlantis.quantum.adapter import QuantumNetwork
 from atlantis.quantum.ross.dependency import Limits, _mixed, analyze_cones, cone_evolution, select_evolution
-from atlantis.quantum.ross.model import Network
+from atlantis.quantum.ross.circuits import search_circuit
+from atlantis.quantum.ross.model import Network, exact_truth
+from atlantis.quantum.tensornet import terminal_measurements
 
 
 def test_feedback_constants_and_functional_support():
@@ -53,3 +55,16 @@ def test_sparse_local_compiler_avoids_global_table():
     analysis = analyze_cones(net, 5)
     assert analysis.entries == 200
     assert cone_evolution(net, 5).num_qubits == 40
+
+
+def test_suppression_preserves_complete_cyclic_attractor_labels():
+    net = Network.create('cycles', {'a': '~a', 'b': 'b'})
+    truth = exact_truth(net)
+    cycle = truth.attractors[0]
+    circuit, _ = search_circuit(net, 3, [net.as_bits(x) for x in cycle], truth.basin_sizes[cycle],
+                                evolution=cone_evolution)
+    unitary, modes = terminal_measurements(circuit)
+    expected = np.zeros(4)
+    expected[list(truth.attractors[1])] = 0.5
+    actual = Statevector.from_instruction(unitary).probabilities(tuple(reversed(modes)))
+    np.testing.assert_allclose(actual, expected, atol=1e-12, rtol=0)
