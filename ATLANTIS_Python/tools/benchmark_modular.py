@@ -160,9 +160,14 @@ def basins(successor, weights):
     return [{'cycle': c, 'mass': m} for c, m in sorted(masses.items())]
 
 
-def benchmark(network, net, engine, name):
+def benchmark(network, net, engine, name, *, group_width=None):
     start = perf_counter()
-    modules = plan(net)
+    if group_width is None:
+        modules = plan(net)
+    else:
+        from atlantis.quantum.ross.grouped import grouped_circuit, grouped_plan
+
+        modules = grouped_plan(net, group_width)
     planning = perf_counter()-start
     start = perf_counter()
     classical = [classical_labels(net, m) for m in modules]
@@ -173,8 +178,15 @@ def benchmark(network, net, engine, name):
         count = len(reference)
         expected = np.zeros(1 << module.width)
         expected[reference * count + np.arange(count)] = 1/count
-        probabilities, profile = quantum_joint(circuit_for(net, module), engine, expected)
-        table = decode_joint(probabilities, module)
+        if group_width is None:
+            circuit = circuit_for(net, module)
+        else:
+            circuit = grouped_circuit(net, module, group_width)
+        expected = np.pad(expected, (0, (1 << circuit.num_qubits)-len(expected)))
+        probabilities, profile = quantum_joint(circuit, engine, expected)
+        if np.abs(probabilities-expected).sum() > 1e-9:
+            raise ValueError('Module probability or scratch mismatch')
+        table = decode_joint(probabilities[:1 << module.width], module)
         np.testing.assert_array_equal(table, reference)
         timings.append(dict(profile, max_joint_error=float(max(abs(probabilities-expected))),
                             input_count=count, outputs=module.outputs,
@@ -214,7 +226,7 @@ def benchmark(network, net, engine, name):
         row['cycle_validation_s'] = perf_counter()-start
         labels = binary_to_decimal(runs[2][0][-1])
         terminal = np.bincount(labels, weights, minlength=net.size)
-        if net.n <= 5 and engine == 'statevector':
+        if net.n <= 5 and engine == 'statevector' and group_width is None:
             circuit, _ = search_circuit(net, horizon, [], 0, evolution=cone_evolution)
             p, profile = quantum_joint(circuit.remove_final_measurements(inplace=False), engine)
             joint = p.reshape(net.size, net.size)
@@ -230,10 +242,24 @@ def benchmark(network, net, engine, name):
     return row
 
 
+def gpu_profile(run):
+    smi = ['/usr/lib/wsl/lib/nvidia-smi', '--query-gpu=memory.used', '--format=csv,noheader,nounits']
+    baseline = int(subprocess.check_output(smi+['-i', '0'], text=True).strip())
+    monitor = subprocess.Popen(smi+['-i', '0', '--loop-ms=100'], stdout=subprocess.PIPE, text=True)
+    try:
+        row = run()
+    finally:
+        monitor.terminate()
+        values = [int(value) for value in monitor.communicate(timeout=5)[0].split() if value.isdigit()]
+    return dict(row, gpu_baseline_mib=baseline, gpu_sampled_peak_mib=max(values, default=None),
+                gpu_memory_samples=len(values))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('fixture')
     parser.add_argument('mode', choices=['structure', 'statevector', 'contraction', 'mps_uncapped', 'adaptive'])
+    parser.add_argument('--group-width', type=int, choices=[12, 14, 16])
     args = parser.parse_args()
     overall = perf_counter()
     network = fixture(args.fixture)
@@ -254,16 +280,10 @@ def main():
         if net is None:
             row['blocker'] = blocker
     else:
-        smi = ['/usr/lib/wsl/lib/nvidia-smi', '--query-gpu=memory.used', '--format=csv,noheader,nounits']
-        baseline = int(subprocess.check_output(smi+['-i', '0'], text=True).strip())
-        monitor = subprocess.Popen(smi+['-i', '0', '--loop-ms=100'], stdout=subprocess.PIPE, text=True)
-        try:
-            row.update(benchmark(network, net, args.mode, args.fixture))
-        finally:
-            monitor.terminate()
-            values = [int(value) for value in monitor.communicate(timeout=5)[0].split() if value.isdigit()]
-        row.update(gpu_baseline_mib=baseline, gpu_sampled_peak_mib=max(values, default=None),
-                   gpu_memory_samples=len(values))
+        row.update(gpu_profile(lambda: benchmark(network, net, args.mode, args.fixture,
+                                                 group_width=args.group_width)))
+        if args.group_width is not None:
+            row['group_width'] = args.group_width
     row['end_to_end_s'] = perf_counter()-overall
     row['process_peak_rss_mib'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024
     print(json.dumps(row))
