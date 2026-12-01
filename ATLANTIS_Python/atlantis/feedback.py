@@ -6,6 +6,7 @@ from itertools import combinations
 import networkx as nx
 import numpy as np
 
+from .bnet import BnetRule
 from .expressions import ExpressionRule
 
 
@@ -206,6 +207,17 @@ def residual_polynomials(plan, period):
         rule = plan.network.rules[gene]
         if rule is None:
             return old.get(gene, set())
+        if isinstance(rule, BnetRule):
+            if gene not in rule_tables:
+                rule_tables[gene] = rule.anf(fixed=plan.fixed)
+            result = set()
+            for mask in rule_tables[gene]:
+                term = {0}
+                for bit, source in enumerate(rule.sources):
+                    if mask & (1 << bit):
+                        term = multiply(term, old.get(source, set()))
+                result = bounded(result ^ term)
+            return result
         if isinstance(rule, ExpressionRule):
             def synth(node):
                 if isinstance(node, ast.Name):
