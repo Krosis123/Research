@@ -43,6 +43,12 @@ class Application(GuideWindow):
         self.quantum_button.setGeometry(self.width()-190,38,180,24)
         self.quantum_button.clicked.connect(lambda:self.safe(self.quantum_analysis))
 
+    def bnet_quantum(self):
+        from .bnet_ui import BnetDialog
+        dialog = BnetDialog(self)
+        self.dialogs.append(dialog)
+        dialog.show()
+
     def quantum_analysis(self):
         if not self.networks:
             raise ValueError('No network is loaded. Use Generate Network to import or create a network, then reopen Quantum / Experiments.')
@@ -73,6 +79,7 @@ class Application(GuideWindow):
 
     def context(self,position):
         menu=W.QMenu(self)
+        menu.addAction('BNET GPU Attractor Discovery…', lambda: self.safe(self.bnet_quantum))
         for title,callback in [('Open Python Network...',self.open_network),('Save Network...',self.save_network),('Configure External and Fixed Nodes...',self.configure_inputs),('Edit / Create Network...',self.edit_network),('Export Analysis Results...',self.export_results),('Open Saved Results...',self.open_results),('Recover Classical Job...',self.recover_classical_job),('Load Saved Mapping...',self.load_mapping),('Save Regulatory DOT...',self.save_dot),('User Manual',self.help)]:
             a=menu.addAction(title); a.triggered.connect(lambda _,f=callback:self.safe(f))
         menu.exec(self.mapToGlobal(position))

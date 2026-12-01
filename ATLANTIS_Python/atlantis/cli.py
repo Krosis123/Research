@@ -1,6 +1,7 @@
 """Optional command line interface to the same desktop analysis engines."""
 import argparse
 from pathlib import Path
+import sys
 from .io import load_network,load_rules,load_states,load_mutations,export_results
 from .states import all_states,random_states
 from .fates import load_fate_logic
@@ -8,6 +9,9 @@ from .analysis import deterministic_analysis,probabilistic_analysis
 
 
 def main():
+    if sys.argv[1:2] == ['bnet']:
+        from .bnet_cli import main as bnet_main
+        return bnet_main(sys.argv[2:])
     p=argparse.ArgumentParser(description='ATLANTIS Boolean network analysis')
     p.add_argument('network',help='Weighted CSV/TXT/JSON, or rules node list with --tables')
     p.add_argument('--tables',help='Truth table folder')
