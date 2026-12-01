@@ -1,0 +1,49 @@
+# Phase 6B.3 | Coherent periodic feedback-trace search
+
+Base 7244fed. Oracle c4c24d0. GPU and CPU benchmark 7cf5bb4. All 269 regression tests passed. Exact-period-two GPU search recovered both yeast cycles. An equivalent bounded search on the 371-variable BBM 242 model, with all 85 external inputs held at zero, found no exact period-two cycle. Independent classical enumeration of the reduced trace space resolved that period for the conditioned model. [Phase 6B.1 feasibility](GPU_PHASE6B1_CHECKPOINT.md) | [Phase 6B.2 fixed points](GPU_PHASE6B2_CHECKPOINT.md) | [Raw results](GPU_PERIODIC_FEEDBACK_RESULTS.jsonl)
+
+## Exact predicate and rotations
+
+With k feedback variables and period p, the input register has pk trace bits, time-major with the first feedback variable in the lowest bit. Reconstruct the acyclic vertices using periodic boundary conditions and established bounded GF(2) substitution. Each omitted equation is a residual polynomial. The all-zero residual test marks exactly trajectories of period dividing p. Constant folding, exact cancellation and shared DAG substitution happen before reversible construction. The search never builds a table of satisfying labels.
+
+For a consistent trace, uniqueness of the reconstructed extension implies that its least period equals the trace's least period. For target periods 2, 3 and 4, the largest proper divisor is respectively 1, 1 and 2. Test whether each later time slice equals its representative modulo that divisor. Compare each necessary bit pair once. If G is residual consistency and D is divisor equality, the product of phase flips on G and on G AND D gives a minus sign exactly when G holds and D fails. Both stages use block-local reusable scratch, store equality flags, then reverse the computations. Cyclic rotations remain distinct basis labels. The verifier reconstructs the full cycle, checks the original synchronous equations at every phase, canonicalizes the full-state rotation, and returns every reduced rotation label for the controller's exclusion set. Exclusion phases are conditional on the same predicates, so invalid excluded labels cannot create new marked states.
+
+Independent statevector tests compare controlled complex amplitudes, inverse, cleanup, all periods dividing the target, exact periods and rotation suppression with exhaustive original-network traces. Fixtures include a fixed point, disconnected self-loops with two period-two cycles, a period-three cycle, a period-four cycle and rejection of a period-two divisor at target four. The benchmark also checks every measured GPU proposal law against exact enumeration after the campaign. [Oracle](../atlantis/quantum/ross/feedback_oracle.py) | [Tests](../tests/test_feedback_oracle.py)
+
+## Compiled resources and execution basis
+
+Each CX profile compiles the unexcluded phase oracle with arbitrary input state assumptions and optimization level zero. Native execution profiles compile Grover iterates to the Aer GPU target and retain supported multi-controlled instructions. CX-equivalent profile counts and simulator instruction counts measure distinct representations.
+
+| Case | Trace bits / ancillas / wires | Residual terms | Compiled CX / total gates / depth | Scope |
+|---|---|---:|---|---|
+| Yeast exact p=2 | 10 / 9 / 19 | 590 | 64,264 / 166,462 / 149,877 | GPU tested |
+| BBM 242 exact p=2, held zero | 12 / 9 / 21 | 108 | 6,262 / 15,828 / 13,567 | GPU tested |
+| Yeast exact p=3 | 15 / 11 / 26 | 4,407 | 526,294 / 1,367,327 / 1,236,226 | Compile-only |
+| Yeast full-state compact p=2 | 15 / 12 / 27 | Separate F^2 predicate | 53,486 / 136,419 / 119,946 | Compile-only, 6 GiB dense working estimate |
+
+The reduced layouts need no materialized DAG value register. The nine ancillas at p=2 are four scratch and five flags. The previous feasibility estimate allocated a full second bank, whereas the compiled shift test removes duplicate comparisons, saving one wire on both biological cases. The optional reuse of nonlinear monomials occurring in at least three residuals in a block gave no resource improvement at p=2. At yeast p=3 it increased width to 27 and saved only 248 CX. Estimated dense working bytes use 48 bytes per amplitude including overhead. The 26-wire p=3 candidate admits that memory estimate at 3 GiB, but its CX depth and workload were outside this pilot's execution target. Independent smaller tests verified the p=3 and p=4 logic. No biological higher-period search result is claimed.
+
+Yeast plan preparation took 10-14 ms and symbolic substitution about 3 ms. BBM 242 preparation took 0.41-0.63 s including the pinned model fetch, and substitution about 2 ms. Isolated Python compile peak was about 4.4 MiB and 1.2 MiB, respectively. The raw data record whole-process RSS separately. All simulated campaigns required GPU and cuStateVec metadata. Device-wide 100 ms samples peaked at 2,430 MiB for yeast and 2,454 MiB for BBM 242 from a 2,299 MiB baseline in the native jobs. They include background use and can miss short peaks.
+
+The first yeast probe exposed 0.472656 ancillary probability when an isolated reusable iterate was transpiled assuming all inputs initially zero. Full-vector retrieval reproduced the problem. Setting qubits_initially_zero=False fixed it. The corrected u,cx one-iterate GPU probe gave maximum proposal error 1.54e-15 and scratch leakage 2.79e-26, but took 8.44 s for simulation and retrieval. A literal native basis list then failed Qiskit's MCPhase name validation. Compiling to the Aer backend target preserved supported native gates. The first nonzero-round native yeast call took about 0.18 s. Full-state snapshots are checked directly. Across native jobs, maximum proposal error was 4.17e-17 and ancillary probability below 3.12e-30. The faster path is exact gate-level simulation with a different execution basis. It still implements the same coherent oracle.
+
+## Unknown-count campaigns
+
+The existing controller used seed 401 in both cache modes. It received no cycle identities or marked-state count. Fixed caps were 36 proposals for yeast and 12 for BBM 242, with at most 100 phase-oracle queries. The verification callback returned all rotations of each verified cycle. Cached runs can reuse both a compiled iterate and a previously simulated proposal law. Uncached runs recompile and resimulate every proposal. Every proposal with zero rounds only needs uniform preparation on the trace register. Native execution retains a coherent state until the result snapshot. The host samples a single label from each proposal law.
+
+| Model and mode | Proposals / oracle queries / GPU circuits | Construction / compile / simulation and retrieval / candidate verification | Campaign wall | Total including preparation, profiles and CPU reference | Exact cycles found |
+|---|---|---|---:|---:|---:|
+| Yeast cached | 36 / 62 / 13 | 0.645 / 0.151 / 5.717 / 0.009 s | 6.852 s | 9.033 s | 2 |
+| Yeast uncached | 36 / 62 / 36 | 1.781 / 0.906 / 8.204 / 0.011 s | 11.385 s | 13.266 s | 2 |
+| BBM 242 cached | 12 / 23 / 5 | 0.033 / 0.035 / 2.289 / 0.052 s | 2.463 s | 3.348 s | 0 |
+| BBM 242 uncached | 12 / 23 / 12 | 0.114 / 0.303 / 3.691 / 0.052 s | 4.259 s | 4.915 s | 0 |
+
+All four campaigns reached the proposal cap without an execution failure or timeout. Both yeast modes returned the same discoveries. Proposal 10 returned the cycle (100000011000000, 100001100111111) and excluded rotation labels 28 and 896. Proposal 19 returned (100000010000010, 100000100101111), with labels 540 and 912. The second output came from an oracle with both labels of the first cycle suppressed. Each candidate verification checks two updates of the original full map. The raw rows log full states, rotation labels, proposal events and all circuit profiles. The experiment uses one seed per cache mode for a paired pilot. It gives no population-level success-rate estimate.
+
+Independent enumeration after discovery checked all 1,024 yeast feedback traces and found four exact labels, two per cycle. This matches the saved full-state yeast reference. The same check verified zero exact hits over all 4,096 BBM 242 traces in its held-zero context. By the verified reconstruction bijection that establishes absence of exact period two for that computational model and context. The GPU budget stop alone supplies no absence or completeness result. Other periods and external configurations remain outside that conclusion.
+
+The matched classical predicate cost about 1.15 ms for yeast and 33-35 ms for BBM 242 after the same plan preparation. It batches reconstruction and uses the original rule evaluator on every phase. Classical enumeration remained faster. Feedback reduction brings yeast from a 27-wire compact period-two design to a 19-wire executable design with more compiled CX. The full-state profile exceeded the dense budget, so no paired full-state GPU runtime exists. Existing ATLANTIS Rossini suppression marks terminal images of known cycles and depends on a horizon and a marked-count estimate. This pilot marks periodic consistency directly and excludes verified rotations, so the success probabilities of the two protocols have different meanings. A synchronous SAT solver was unavailable in the existing environment. Uniform or amplified trace probability describes labels in the reduced periodic search, with no inference about biological basin masses.
+
+## Reproduce
+
+From ATLANTIS_Python in WSL Ubuntu set CUDA_VISIBLE_DEVICES=0, PYTHONPATH=., OPENBLAS_NUM_THREADS=1 and OMP_NUM_THREADS=2. Use timeout 230 ~/.venvs/atlantis-gpu-phase2a/bin/python tools/benchmark_periodic_feedback.py FIXTURE MODE --native for cached or uncached mode. Fixtures are budding-yeast-taoma15 and bbm242. Use probe without --native for the u,cx one-query run, profile --period 3 for yeast compile-only, and compact-profile for the full-state baseline. Run tests/test_feedback_oracle.py for independent phase checks. Phase 6B.3 stops here.
