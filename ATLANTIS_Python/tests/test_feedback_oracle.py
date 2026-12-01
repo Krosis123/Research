@@ -68,3 +68,48 @@ def test_feedback_phase_against_complete_fixed_points(name):
         check_controlled(oracle, len(feedback), set(projected)-set(exclusions))
     if name == 'shared':
         assert feedback_phase(residuals, share=True).num_qubits == feedback_phase(residuals).num_qubits+1
+
+@pytest.mark.parametrize('rules,period', [
+    ({'a': '~a', 'b': 'b'}, 2),
+    ({'a': 'a'}, 2),
+    ({'a': '~a & b', 'b': '~a & ~b'}, 3),
+    ({'a': '~a', 'b': 'b ^ a'}, 4),
+    ({'a': '~a'}, 4),
+])
+def test_periodic_phase_and_rotation_suppression(rules, period):
+    from atlantis.quantum.ross.feedback_oracle import feedback_trace_residuals, reconstruct_trace_candidate
+
+    model = from_expressions(rules)
+    graph, _, fixed = conditioned_graphs(model)
+    feedback, order, _ = feedback_vertices(graph)
+    plan = Reconstruction(model, feedback, order, fixed)
+    width = period*len(feedback)
+    expected = {}
+    dividing = set()
+    for state in decimal_to_binary(np.arange(1 << model.n), model.n):
+        path = [state]
+        for _ in range(period):
+            path.append(model.step(path[-1])[0])
+        trace = [x[g] for x in path[:-1] for g in feedback]
+        label = sum(int(bit) << i for i, bit in enumerate(trace))
+        if np.array_equal(path[0], path[-1]):
+            dividing.add(label)
+            if not any(np.array_equal(state, other) for other in path[1:-1]):
+                cycle = tuple(tuple(map(int, row)) for row in path[:-1])
+                expected[label] = min(cycle[i:]+cycle[:i] for i in range(period))
+    verified = {}
+    for label in range(1 << width):
+        result = reconstruct_trace_candidate(plan, label, period)
+        if result is not None:
+            cycle, rotations = result
+            assert set(rotations) == {key for key, value in expected.items() if value == cycle}
+            verified[label] = cycle
+    assert verified == expected
+    residuals, _ = feedback_trace_residuals(plan, period)
+    check_controlled(feedback_phase(residuals, period=period, exact=False), width, dividing)
+    check_controlled(feedback_phase(residuals, period=period), width, expected)
+    if expected and period == 2:
+        _, rotations = reconstruct_trace_candidate(plan, min(expected), period)
+        assert len(rotations) == 2
+        check_controlled(feedback_phase(residuals, rotations, period=period, share=True),
+                         width, set(expected)-set(rotations))
