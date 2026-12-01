@@ -2,6 +2,10 @@
 
 ## Quantum integration (0.2.4)
 
+For BNET models, use [BNET GPU attractor discovery](docs/BNET_EXECUTION.md)
+in the desktop or command line. The [generalization report](docs/BNET_GENERALIZATION.md)
+includes the verified RTX 4060 runs and reproduction commands.
+
 The existing desktop now includes **Quantum / Experiments** for ideal reference,
 Qiskit Aer, noisy Aer and Bring Your Own IBM account execution. Read
 [the integrated setup and user guide](docs/QUANTUM_USER_GUIDE.md) first; use

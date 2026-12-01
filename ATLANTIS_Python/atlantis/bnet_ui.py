@@ -1,6 +1,9 @@
 """Desktop controls for the public BNET GPU API."""
+from dataclasses import fields
 import json
+import os
 from pathlib import Path
+import subprocess
 
 from PySide6 import QtWidgets as W
 
@@ -8,6 +11,43 @@ from .bnet import load_bnet
 from .bnet_cli import configuration
 from .gui import Job
 from .quantum.bnet_engine import BnetSettings, MODES, plan_bnet, run_bnet
+
+
+def run_in_wsl(source, config, settings, planning, distribution):
+    """Invoke the same public CLI from Windows using the existing WSL GPU environments."""
+    command = ["wsl.exe", "-d", distribution, "--exec"]
+    options = dict(encoding="utf-8", errors="replace", capture_output=True,
+                   creationflags=subprocess.CREATE_NO_WINDOW)
+
+    def discover(*arguments):
+        result = subprocess.run([*command, *arguments], timeout=20, **options)
+        if result.returncode:
+            raise RuntimeError(result.stderr.strip() or "WSL path or environment lookup failed")
+        return result.stdout.strip().lstrip("\ufeff")
+
+    root = discover("wslpath", "-a", str(Path(__file__).resolve().parents[1]))
+    model = discover("wslpath", "-a", str(Path(source).resolve()))
+    home = discover("printenv", "HOME")
+    environment = "atlantis-tensornet" if settings.mode in ("tensor", "mps") else "atlantis-gpu-phase2a"
+    args = [*command, "timeout", "-k", "2s", f"{settings.timeout+3}s", "env",
+            f"PYTHONPATH={root}", "PYTHONDONTWRITEBYTECODE=1", "OPENBLAS_NUM_THREADS=1",
+            f"{home}/.venvs/{environment}/bin/python", "-m", "atlantis.bnet_cli", model]
+    if config:
+        args.extend(("--config", discover("wslpath", "-a", str(Path(config).resolve()))))
+    for field in fields(settings):
+        value = getattr(settings, field.name)
+        flag = "--" + field.name.replace("_", "-")
+        if type(value) is bool:
+            if value:
+                args.append(flag)
+        else:
+            args.extend((flag, str(value)))
+    if planning:
+        args.append("--plan")
+    result = subprocess.run(args, timeout=settings.timeout+12, **options)
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip() or f"WSL discovery exited with status {result.returncode}")
+    return json.loads(result.stdout.lstrip("\ufeff"))
 
 
 class BnetDialog(W.QDialog):
@@ -21,6 +61,11 @@ class BnetDialog(W.QDialog):
         layout.addLayout(form)
         self.source = self._file(form, "BNET model", "BNET (*.bnet *.bnet.txt);;All files (*)")
         self.config = self._file(form, "Input / encoding JSON", "JSON (*.json)")
+        self.wsl_distribution = None
+        if os.name == "nt":
+            self.wsl_distribution = W.QLineEdit("Ubuntu")
+            self.wsl_distribution.setPlaceholderText("Leave blank to use the local Python process")
+            form.addRow("WSL distribution", self.wsl_distribution)
         self.mode = W.QComboBox()
         self.mode.addItems(MODES)
         form.addRow("Execution mode", self.mode)
@@ -82,8 +127,11 @@ class BnetDialog(W.QDialog):
                                 allow_classical_rules=self.fallback.isChecked(),
                                 **{name: widget.value() for name, widget in self.options.items()})
         task = plan_bnet if planning else run_bnet
+        wsl = self.wsl_distribution.text().strip() if self.wsl_distribution is not None else ""
 
         def work(progress, cancel):
+            if wsl:
+                return run_in_wsl(source, config, settings, planning, wsl)
             return task(load_bnet(source, **configuration(config or None)), settings)
 
         self.output.setPlainText("Planning…" if planning else "Running GPU discovery…")

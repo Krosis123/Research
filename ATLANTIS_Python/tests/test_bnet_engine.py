@@ -97,3 +97,29 @@ def test_refuse_identified_cpu_execution():
     with pytest.raises(engine.ExecutionUnavailable, match="did not confirm GPU"):
         engine._timed_statevectors(backend, [object()], lambda: 1., stats)
     assert stats["circuits"] == 0
+
+
+def test_windows_bridge_passes_paths_and_policy_as_arguments(tmp_path, monkeypatch):
+    import subprocess
+    from atlantis.bnet_ui import run_in_wsl
+
+    commands = []
+
+    def execute(args, **kwargs):
+        commands.append(args)
+        if args[4] == "wslpath":
+            return SimpleNamespace(returncode=0, stdout="/mnt/c/path with spaces\n", stderr="")
+        if args[4] == "printenv":
+            return SimpleNamespace(returncode=0, stdout="/home/test\n", stderr="")
+        return SimpleNamespace(returncode=0, stdout='{"actual_mode":"mps"}', stderr="")
+
+    monkeypatch.setattr(subprocess, "CREATE_NO_WINDOW", 0, raising=False)
+    monkeypatch.setattr(subprocess, "run", execute)
+    settings = engine.BnetSettings(mode="mps", allow_classical_rules=True)
+    result = run_in_wsl(tmp_path / "quoted name.bnet", None, settings, True, "Test")
+    command = commands[-1]
+    assert command[:5] == ["wsl.exe", "-d", "Test", "--exec", "timeout"]
+    assert "/home/test/.venvs/atlantis-tensornet/bin/python" in command
+    assert "/mnt/c/path with spaces" in command
+    assert "--allow-classical-rules" in command and "--plan" in command
+    assert result == {"actual_mode": "mps"}
