@@ -35,11 +35,11 @@ def saved_plan(name):
     return Reconstruction(model, feedback, order, fixed)
 
 
-def compiled_profile(oracle):
+def compiled_profile(oracle, *, qubits_initially_zero=True):
     tracemalloc.start()
     started = perf_counter()
     try:
-        compiled = transpile(oracle, basis_gates=['u', 'cx'], optimization_level=0, seed_transpiler=17)
+        compiled = transpile(oracle, basis_gates=['u', 'cx'], optimization_level=0, seed_transpiler=17, qubits_initially_zero=qubits_initially_zero)
         duration = perf_counter()-started
         _, python_peak = tracemalloc.get_traced_memory()
     finally:
