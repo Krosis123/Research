@@ -75,7 +75,7 @@ def _validate(network, settings):
         raise ValueError("Provide explicit fixed input values for: " + ", ".join(missing))
 
 
-def _local_plan(network):
+def _local_plan(network, max_width=16):
     from .ross.grouped import grouped_plan
     from .ross.model import Rule
     from .ross.modular import graph_from_supports, supports
@@ -91,14 +91,14 @@ def _local_plan(network):
             mask = 0
             for term in terms:
                 mask |= term
-            if mask.bit_count() > 15:
-                raise ValueError("Local support exceeds 15 inputs")
+            if mask.bit_count() >= max_width:
+                raise ValueError(f"Local support exceeds {max_width-1} inputs")
         except ValueError as error:
             fallback[target] = str(error)
             terms = ()
         rules.append(Rule("", tuple(rule.sources), (), terms))
     net = SimpleNamespace(rules=rules, n=network.n)
-    modules = tuple(m for m in grouped_plan(net, max_width=16)
+    modules = tuple(m for m in grouped_plan(net, max_width=max_width)
                     if all(i not in fixed and i not in fallback for i in m.outputs))
     deps = list(supports(net))
     for i in fallback:
@@ -111,7 +111,8 @@ def _local_plan(network):
         feedback_candidate_size=len(cut),
         max_fanin=max(map(len, deps), default=0),
         max_two_tick_cone=max((len(cs.union(*(deps[i] for i in cs))) for cs in deps), default=0),
-        module_count=len(modules), max_module_wires=min(16, max((m.width+1 for m in modules), default=0)),
+        module_count=len(modules), max_module_wires=min(max_width, max((m.width+1 for m in modules), default=0)),
+        module_width_limit=max_width,
         local_anf_terms=sum(len(r.anf_terms) for r in rules),
     )
     return net, modules, fallback, stats
@@ -120,6 +121,8 @@ def _local_plan(network):
 def _coherent_plan(network, period, memory, mode):
     from .ross.feedback_oracle import feedback_phase, feedback_trace_residuals
 
+    if network.metadata.get("threshold_groups"):
+        raise ExecutionUnavailable("Explicit threshold groups require hybrid execution; the coherent oracle scans unrestricted feedback bits")
     graph, _, fixed = conditioned_graphs(network)
     cut, order, _ = feedback_vertices(graph, exact_limit=0)
     trace_width = len(cut) * period
@@ -175,7 +178,8 @@ def _plan(network, s, device, memory):
     if any(find_spec(name) is None for name in dependencies):
         reasons.append(f"Install the existing isolated GPU environment with {', '.join(dependencies)}")
     if mode in ("direct", "tables"):
-        local = _local_plan(network)
+        max_width = min(16, max(1, (memory*1024**2//48).bit_length()-1))
+        local = _local_plan(network, max_width)
         _, modules, fallback, stats = local
         details.update(stats, classical_rules={network.names[i]: reason for i, reason in fallback.items()})
         if not modules:
@@ -250,13 +254,13 @@ def _hybrid(network, local, mode, s, memory, initial, validate, wait, stats):
     from .ross.grouped import grouped_circuit
     from .ross.modular import decode_joint, step
 
-    net, modules, fallback, _ = local
+    net, modules, fallback, plan = local
     backend = AerSimulator(method="statevector", device="GPU", cuStateVec_enable=True,
                            max_memory_mb=memory, max_parallel_threads=2, max_parallel_experiments=1)
     if "GPU" not in backend.available_devices():
         raise ExecutionUnavailable("Qiskit Aer GPU is unavailable in this environment")
     started = perf_counter()
-    circuits = [grouped_circuit(net, m, max_width=16) for m in modules]
+    circuits = [grouped_circuit(net, m, max_width=plan["module_width_limit"]) for m in modules]
     if mode == "direct":
         for circuit, m in zip(circuits, modules, strict=True):
             del circuit.data[:len(m.inputs)]
@@ -473,6 +477,7 @@ def run_bnet(network, settings=BnetSettings(), *, initial_states=None):
                 sampled_gpu_peak_mib=max(sample["used_mib"] for sample in samples),
                 sampled_gpu_utilization=max(sample["utilization"] for sample in samples),
                 unresolved_trajectories=unresolved, coverage=coverage, **stats,
+                verification="Classical replay of original synchronous regulatory rules",
                 attractors=[dict(period=len(cycle), states=cycle.tolist(), verified=True,
                                  sampled_starts=count,
                                  sampled_frequency=count/settings.starts if count is not None else None)

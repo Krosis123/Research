@@ -123,3 +123,22 @@ def test_windows_bridge_passes_paths_and_policy_as_arguments(tmp_path, monkeypat
     assert "/mnt/c/path with spaces" in command
     assert "--allow-classical-rules" in command and "--plan" in command
     assert result == {"actual_mode": "mps"}
+
+
+def test_plan_adapts_group_width_to_gpu_budget(tmp_path, monkeypatch):
+    names = [f"A{i}" for i in range(14)]
+    path = model(tmp_path, "".join(f"{name},{name}\n" for name in names)
+                 + "out,"+" & ".join(names)+"\n")
+    network = load_bnet(path)
+    monkeypatch.setattr(engine, "_device", lambda: {"free_mib": 4096})
+    assert not engine.plan_bnet(network)["classical_rules"]
+    result = engine.plan_bnet(network, engine.BnetSettings(memory_mib=1))
+    assert result["module_width_limit"] == 14
+    assert result["classical_rules"] == {"out": "Local support exceeds 13 inputs"}
+
+
+def test_coherent_search_does_not_admit_unconstrained_threshold_bits(tmp_path):
+    path = model(tmp_path, "L,L\nH,H\n")
+    network = load_bnet(path, threshold_groups=[["L", "H"]])
+    result = engine.plan_bnet(network, engine.BnetSettings(mode="dense"))
+    assert any("threshold groups require hybrid" in reason for reason in result["rejection_reasons"])
