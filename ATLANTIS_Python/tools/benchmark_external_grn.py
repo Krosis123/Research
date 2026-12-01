@@ -5,7 +5,6 @@ from hashlib import sha256
 from io import StringIO
 import json
 import re
-import resource
 from time import perf_counter
 from urllib.parse import quote
 from urllib.request import urlopen
@@ -38,6 +37,8 @@ def import_model(raw):
 
 
 def main():
+    import resource
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('mode', choices=['structure', 'statevector'])
     args = parser.parse_args()

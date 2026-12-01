@@ -2,7 +2,6 @@
 import argparse
 import json
 from pathlib import Path
-import resource
 import subprocess
 from time import perf_counter
 
@@ -275,6 +274,8 @@ def gpu_profile(run):
 
 
 def main():
+    import resource
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('fixture')
     parser.add_argument('mode', choices=['structure', 'statevector', 'contraction', 'mps_uncapped', 'adaptive'])
