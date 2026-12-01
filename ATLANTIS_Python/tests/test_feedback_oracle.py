@@ -113,3 +113,10 @@ def test_periodic_phase_and_rotation_suppression(rules, period):
         assert len(rotations) == 2
         check_controlled(feedback_phase(residuals, rotations, period=period, share=True),
                          width, set(expected)-set(rotations))
+
+def test_compile_width_for_period_four_with_six_feedback_bits():
+    residuals = tuple(frozenset({frozenset({i})}) for i in range(24))
+    oracle = feedback_phase(residuals, period=4)
+    assert oracle.num_qubits == 37
+    with pytest.raises(ValueError, match='trace bits'):
+        feedback_phase(residuals + residuals[:4], period=4)

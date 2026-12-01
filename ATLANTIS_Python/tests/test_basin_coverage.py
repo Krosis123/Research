@@ -79,3 +79,14 @@ def test_reject_invalid_proposals_and_condition_mismatch():
     with pytest.raises(ValueError, match='conditioning'):
         audit(net, [], [Stratum('s', 1, 1, 1, draw_bits([0, 1]))],
               np.random.default_rng(1), horizon=1)
+
+def test_batch_transients_distinguish_entry_from_first_repeat():
+    from atlantis.basin_trajectories import batch_cycle_details
+
+    net = from_expressions({'a': '0', 'b': 'a', 'c': '~c'})
+    starts = np.array([[1, 1, 0], [0, 0, 1]], dtype=np.uint8)
+    cycles, updates, entry = batch_cycle_details(net, starts, 4)
+    assert cycles[0] == cycles[1]
+    assert entry == [2, 0] and updates == 6
+    cycles, _, entry = batch_cycle_details(net, starts, 3)
+    assert cycles[0] is None and entry == [None, 0]

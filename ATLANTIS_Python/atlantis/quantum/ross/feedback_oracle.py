@@ -43,8 +43,9 @@ def feedback_phase(residuals, excluded=(), *, block_size=4, share=False, period=
     """
     n = len(residuals)
     excluded = tuple(excluded)
-    if not 1 <= n <= 20 or not 1 <= block_size <= 4:
-        raise ValueError('Expected 1-20 feedback bits and a block size of 1-4')
+    limit = 24 if period == 4 else 20
+    if not 1 <= n <= limit or not 1 <= block_size <= 4:
+        raise ValueError(f'Expected 1-{limit} trace bits and a block size of 1-4')
     if len(excluded) != len(set(excluded)) or any(not 0 <= x < 1 << n for x in excluded):
         raise ValueError('Invalid exclusions')
     if any(not 0 <= i < n for poly in residuals for term in poly for i in term):
