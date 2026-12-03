@@ -83,7 +83,7 @@ Use `--help` for truth-table folders, custom states, mutations, sampling, seeds,
 - `reference/`: original MATLAB software and manual in the distribution ZIP. The development workspace uses `original/ATLANTIS/` instead.
 - `tests/`: algorithm, compatibility, MATLAB-reference, renderer, and GUI tests.
 - `validation/`: actual MATLAB fixtures, comparison metrics, test results, and rendered images.
-- `docs/`: architecture, full inventory, function mapping, checklist, and comparison report.
+- [Documentation and research index](docs/README.md): user guides, architecture, phase reports and reproducibility evidence.
 - `tools/`: audit, reference-generation, rendering, and packaging scripts. MATLAB scripts are development-only; ordinary application execution never calls MATLAB.
 
 The exact transition matrix scales quadratically in the number of analyzed states. Enumeration and matrix memory checks reject excessive requests and ask you to choose sampling or pruning explicitly. The software never silently replaces exact computations with an approximation.
