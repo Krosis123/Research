@@ -157,8 +157,8 @@ def reduce_trace(plan, period, *, max_products=500_000, max_terms=4096):
     k = len(plan.feedback)
     divisors = maximal_divisors(period)
     n = k*period
-    if not 1 <= n <= 160:
-        raise ValueError("Original trace exceeds the bounded 1–160-bit symbolic envelope")
+    if n > 160:
+        raise ValueError("Original trace exceeds the bounded 160-bit symbolic envelope")
     equations,products = residual_polynomials(plan,period)
     work = Work(max_products,max_terms)
     system = eliminate(equations,n,work)

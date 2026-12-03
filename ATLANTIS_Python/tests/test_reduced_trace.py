@@ -80,3 +80,13 @@ def test_tensor_event_guard_fails_closed():
     assert not probability_admission(.001,certified_total_variation=.001)["accepted"]
     assert probability_admission(.1,certified_total_variation=.005)["accepted"]
     assert probability_admission(.1,reference=.099)["accepted"]
+
+
+def test_acyclic_conditioned_network_uses_no_search_bits():
+    net=from_expressions({"a":"1","b":"a"})
+    plan=Reconstruction(net,(),(0,1),{})
+    fixed=reduce_trace(plan,1)
+    assert fixed.width==0 and not fixed.empty
+    assert fixed.verify(0)[0] == (((1,1),),(0,))
+    period_two=reduce_trace(plan,2)
+    assert period_two.empty and period_two.verify(0)[0] is None

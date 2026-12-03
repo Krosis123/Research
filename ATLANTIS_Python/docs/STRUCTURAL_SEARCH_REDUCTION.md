@@ -1,0 +1,27 @@
+# Phase 9B | Structural reduction of the search space
+
+## Exact Boolean elimination
+
+Represent a multilinear Boolean polynomial as the set of its monomial masks over GF(2). The empty polynomial means zero and the empty monomial means one. XOR is symmetric difference and multiplication takes the bitwise union of monomial supports, with cancellation modulo two. The Boolean identity `x²=x` holds throughout.
+
+The original system requires every periodic feedback residual to vanish. A reversible row operation XORs two constraint polynomials. It preserves their joint zero set whether their columns are individual bits or nonlinear monomials. Gaussian elimination on the affine rows is a special case. Pivoting with a nonlinear column is an equation operation only. It does not assert algebraic independence of monomial values.
+
+Suppose one current equation is `x_i ⊕ g(y)=0` and `x_i` is absent from `g`. Let the other equations be `Q_j(x_i,y)=0`. The map `y ↦ (g(y),y)` is a bijection from solutions of every `Q_j(g(y),y)=0` onto the old solutions. Projection forgets `x_i` and is its inverse. Writing `Q_j=A_j(y)x_i ⊕ B_j(y)` gives the exact substitution `A_j g ⊕ B_j`. Repeating these bijections proves the final correspondence. Recorded definitions depend only on coordinates still present at that step. Reversing their order reconstructs the original trace. A constant pivot specializes this argument to propagation of a fixed value. An equation equal to one proves infeasibility.
+
+The implementation interleaves sparse row reduction and explicit functional substitution. It chooses a shortest eligible row, with a deterministic preference for later trace coordinates when tied. It records eliminated constants, affine functions and nonlinear functions. It does not collect attractor witnesses during construction or choose predicates by observed marks. Some systems expose no eligible pivot. In others, expansion grows exponentially. The research implementation admits up to 160 original trace bits, 4,096 intermediate terms per polynomial and 500,000 substitution products on top of the existing residual synthesis caps. These are resource guards. A rejected reduction supplies no evidence about whether the period exists.
+
+The existing trace searches `2^(kp)` assignments. If `e` pivots succeed, the new search has `r=kp−e` bits and `2^r` assignments, with the same number of marked rotations. In contrast, workspace recycling alone preserves that search cardinality. Some reductions prove emptiness or reduce the system to a single candidate. Those cases are resolved classically rather than submitted as quantum discovery. A larger marked fraction can make uniform proposals competitive. The same structural reduction also accelerates classical candidate enumeration.
+
+## Period constraints and round-trip rotations
+
+The reduced variables are coordinates of the original feedback trace, not a canonical phase. After elimination, each old comparison bit for a shift `d=p/q` is substituted through the same recorded functional equations. The requirement is that some comparison in each divisor bank be nonzero. Row operations preserve the bank's simultaneous-zero predicate. An all-zero bank kills the exact-period predicate. A contradiction in that bank means the trace can never have that smaller period, so that bank can be omitted.
+
+Full original-rule replay verifies equations and the exact number of distinct full states. For each of the `p` rotations of a verified orbit, project the rotated full feedback trace onto the selected coordinates. Because each rotation satisfies the original residual equations, it survives reconstruction and produces its corresponding distinct reduced label. Return every projected label for suppression and use the lexicographically canonical full orbit as the identity.
+
+## SCC-conditioned alternative
+
+An upstream periodic trace of minimal period `L` induces a periodic sequence of downstream Boolean updates. Compose those updates over `L` steps to get a stroboscopic map on the downstream state. A downstream cycle of minimal period `d` in that map produces a combined cycle of period `Ld`. The upstream trace forces global repeats to be multiples of `L`, and no smaller such repeat can return the downstream state. Independent downstream responses under the same upstream forcing combine by the least common multiple of their response periods, with relative phases retained.
+
+Exact global enumeration can proceed through the condensation DAG, carrying every admissible predecessor trace and every compatible phase alignment. For a target period `p`, keep response periods dividing `p/L` and check the exact global period after composition. Omitting lower local periods, keeping only one response to each forcing sequence, or identifying relative phases independently can lose solutions. Cost includes the sum of all branch solve costs, with a product of response-count and phase-alignment factors as an upper bound on branching. Constant or uniquely forced branches can help, while several cyclic upstream branches can dominate.
+
+This analysis supports a bounded classical conditional compiler on networks with few upstream responses. This milestone does not add it as a second production or research oracle. Independent local searches do not implement the required joint phase predicate and cannot inherit the law of global Grover search. The implemented and measured prototype is the functional feedback reduction. [Resource and execution results](PHASE9B_RESULTS.md)
