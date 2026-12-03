@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import networkx as nx
 import numpy as np
 
-from ..basin_trajectories import batch_cycles, canonical
+from ..basin_trajectories import batch_cycle_details, canonical
 from ..bnet import BnetRule
 from ..coverage import Stratum, audit, verify_proposals
 from ..feedback import Reconstruction, conditioned_graphs, feedback_vertices
@@ -32,6 +32,8 @@ class BnetSettings:
     period: int = 1
     circuit_budget: int = 12000
     audit_samples: int = 0
+    compiler: str = "anf"
+    confidence: float = .95
 
 
 class ExecutionUnavailable(RuntimeError):
@@ -55,8 +57,14 @@ def _device():
 
 def _validate(network, settings):
     s = settings
-    if s.mode not in MODES or s.distribution not in ("uniform", "zero"):
+    if s.mode not in MODES or s.distribution not in ("uniform", "zero", "boolean", "threshold"):
         raise ValueError("Unsupported execution mode or initial distribution")
+    if s.compiler not in ("anf", "adaptive"):
+        raise ValueError("Unsupported BNET compiler policy")
+    if not .5 <= s.confidence < 1:
+        raise ValueError("Confidence must be at least 0.5 and below 1")
+    if s.distribution == "threshold" and not network.metadata.get("threshold_groups"):
+        raise ValueError("Threshold sampling requires a declared encoding")
     limits = {"starts": (1, 256), "horizon": (1, 4096), "memory_mib": (1, 4096),
               "timeout": (1, 295), "period": (1, 4), "circuit_budget": (1, 50000),
               "audit_samples": (0, 10000), "seed": (0, (1 << 32)-1)}
@@ -75,13 +83,14 @@ def _validate(network, settings):
         raise ValueError("Provide explicit fixed input values for: " + ", ".join(missing))
 
 
-def _local_plan(network, max_width=16):
+def _local_plan(network, max_width=16, *, compiler="anf", alternative_width=21):
     from .ross.grouped import grouped_plan
     from .ross.model import Rule
-    from .ross.modular import graph_from_supports, supports
+    from .ross.modular import Module, graph_from_supports, supports
+    from .reversible_bnet import anf_lowering, select
 
     fixed = {network.names.index(name): bit for name, bit in network.clamped.items()}
-    rules, fallback = [], {}
+    rules, fallback, alternatives, decisions = [], {}, {}, {}
     for target, rule in enumerate(network.rules):
         if target in fixed:
             rules.append(Rule("", (), (), (0,) if fixed[target] else ()))
@@ -96,11 +105,24 @@ def _local_plan(network, max_width=16):
         except ValueError as error:
             fallback[target] = str(error)
             terms = ()
+        if compiler == "adaptive" and (target in fallback or len(terms) >= 64):
+            baseline = None if target in fallback else anf_lowering(rule.sources, terms)
+            choice, profile = select(rule, fixed, alternative_width, baseline)
+            decisions[network.names[target]] = dict(
+                profile, anf_rejection=fallback.get(target),
+                selected=choice.strategy if choice else "classical")
+            if choice and choice.strategy != "anf":
+                alternatives[target] = choice
+                fallback.pop(target, None)
+                terms = ()
         rules.append(Rule("", tuple(rule.sources), (), terms))
-    net = SimpleNamespace(rules=rules, n=network.n)
+    net = SimpleNamespace(rules=rules, n=network.n, alternatives=alternatives)
     modules = tuple(m for m in grouped_plan(net, max_width=max_width)
-                    if all(i not in fixed and i not in fallback for i in m.outputs))
+                    if all(i not in fixed and i not in fallback and i not in alternatives for i in m.outputs))
+    modules += tuple(Module(rule.inputs, (i,)) for i, rule in alternatives.items())
     deps = list(supports(net))
+    for i, rule in alternatives.items():
+        deps[i] = frozenset(rule.inputs)
     for i in fallback:
         deps[i] = frozenset(network.rules[i].sources)-fixed.keys()
     graph = graph_from_supports(deps)
@@ -111,8 +133,11 @@ def _local_plan(network, max_width=16):
         feedback_candidate_size=len(cut),
         max_fanin=max(map(len, deps), default=0),
         max_two_tick_cone=max((len(cs.union(*(deps[i] for i in cs))) for cs in deps), default=0),
-        module_count=len(modules), max_module_wires=min(max_width, max((m.width+1 for m in modules), default=0)),
+        module_count=len(modules), max_module_wires=max(
+            max((r.width for r in alternatives.values()), default=0),
+            min(max_width, max((m.width+1 for m in modules if m.outputs[0] not in alternatives), default=0))),
         module_width_limit=max_width,
+        compiler_policy=compiler, compiler_decisions=decisions,
         local_anf_terms=sum(len(r.anf_terms) for r in rules),
     )
     return net, modules, fallback, stats
@@ -179,7 +204,8 @@ def _plan(network, s, device, memory):
         reasons.append(f"Install the existing isolated GPU environment with {', '.join(dependencies)}")
     if mode in ("direct", "tables"):
         max_width = min(16, max(1, (memory*1024**2//48).bit_length()-1))
-        local = _local_plan(network, max_width)
+        local = _local_plan(network, max_width, compiler=s.compiler,
+                            alternative_width=min(21, max(1, (memory*1024**2//48).bit_length()-1)))
         _, modules, fallback, stats = local
         details.update(stats, classical_rules={network.names[i]: reason for i, reason in fallback.items()})
         if not modules:
@@ -200,9 +226,10 @@ def _plan(network, s, device, memory):
     return details, local, coherent
 
 
-def _encoding(network):
+def _encoding(network, distribution="uniform"):
+    declared = distribution != "boolean"
     groups = [tuple(network.names.index(name) for name in group)
-              for group in network.metadata.get("threshold_groups", ())]
+              for group in network.metadata.get("threshold_groups", ()) if declared]
     fixed = {network.names.index(name): bit for name, bit in network.clamped.items()}
 
     def validate(rows):
@@ -260,7 +287,17 @@ def _prepare_hybrid(network, local, mode, memory, validate, wait, stats):
     if "GPU" not in backend.available_devices():
         raise ExecutionUnavailable("Qiskit Aer GPU is unavailable in this environment")
     started = perf_counter()
-    circuits = [grouped_circuit(net, m, max_width=plan["module_width_limit"]) for m in modules]
+    circuits = []
+    for module in modules:
+        lowering = net.alternatives.get(module.outputs[0])
+        if lowering is None:
+            circuits.append(grouped_circuit(net, module, max_width=plan["module_width_limit"]))
+            continue
+        circuit = QuantumCircuit(lowering.width)
+        for i in range(len(lowering.inputs)):
+            circuit.h(i)
+        lowering.append(circuit, tuple(range(lowering.width)))
+        circuits.append(circuit)
     if mode == "direct":
         for circuit, m in zip(circuits, modules, strict=True):
             del circuit.data[:len(m.inputs)]
@@ -271,6 +308,8 @@ def _prepare_hybrid(network, local, mode, memory, validate, wait, stats):
     stats["max_wires"] = max(c.num_qubits for c in circuits)
     stats["compiled_gates"] = sum(c.size() for c in circuits)
     stats["compiled_cx"] = sum(c.count_ops().get("cx", 0) for c in circuits)
+    stats["compiled_mcx"] = sum(c.count_ops().get("mcx", 0) for c in circuits)
+    stats["compiled_max_depth"] = max(c.depth() for c in circuits)
     stats["gpu_rules"] = [network.names[i] for m in modules for i in m.outputs]
     tables = None
     if mode == "tables":
@@ -329,9 +368,14 @@ def _hybrid(network, local, mode, s, memory, initial, validate, wait, stats):
     transition = _prepare_hybrid(network, local, mode, memory, validate, wait, stats)
     started = perf_counter()
     proxy = SimpleNamespace(step=transition, clamped=network.clamped, names=network.names)
-    cycles, updates = batch_cycles(proxy, initial, s.horizon)
+    cycles, updates, transients = batch_cycle_details(proxy, initial, s.horizon)
     stats["trajectory_seconds"] = perf_counter()-started
     stats["updates"] = updates
+    resolved = [value for value in transients if value is not None]
+    stats["transient_lengths"] = transients
+    stats["transient_summary"] = dict(minimum=min(resolved, default=None),
+                                      mean=sum(resolved)/len(resolved) if resolved else None,
+                                      maximum=max(resolved, default=None))
     found = Counter(cycle for cycle in cycles if cycle is not None)
     rows = [_unpack(cycle, network.n) for cycle in found]
     result, rejected = verify_proposals(network, rows)
@@ -419,7 +463,8 @@ def run_bnet(network, settings=BnetSettings(), *, initial_states=None):
             raise ExecutionUnavailable("Quantum execution deadline reached")
         return remaining
 
-    validate, draw = _encoding(network)
+    validate, draw = _encoding(network, settings.distribution)
+    law = ("threshold" if network.metadata.get("threshold_groups") else "boolean") if settings.distribution == "uniform" else settings.distribution
     discovery_seed, audit_seed = np.random.SeedSequence(settings.seed).spawn(2)
     rng = np.random.default_rng(discovery_seed)
     mode = plan["selected_mode"]
@@ -469,14 +514,16 @@ def run_bnet(network, settings=BnetSettings(), *, initial_states=None):
         audited = SimpleNamespace(**vars(network), n=network.n, step=audited_step,
                                   require_resolved_rules=network.require_resolved_rules)
         coverage = audit(audited, cycles,
-                         [Stratum(settings.distribution, 1., settings.audit_samples, 1.,
+                         [Stratum(law, 1., settings.audit_samples, 1.,
                                   lambda r, n: draw(r, n, settings.distribution == "zero"))],
-                         np.random.default_rng(audit_seed), horizon=settings.horizon)
+                         np.random.default_rng(audit_seed), horizon=settings.horizon,
+                         delta=1-settings.confidence)
     return dict(requested_mode=settings.mode, actual_mode=mode, resource_plan=plan,
                 execution=("hybrid trajectories" if local else "global coherent proposals"),
                 backend={"dense": "Aer cuStateVec", "tensor": "cuTensorNet", "mps": "cuTensorNet MPS"}
                         .get(mode, "Aer cuStateVec"),
                 provenance=network.metadata.get("source"), state_order=network.names,
+                sampling_law=law, encoding_provenance=network.metadata.get("encoding_provenance"),
                 fixed_inputs=network.clamped, gpu_device=device["name"],
                 cpu_rules=plan["classical_rules"], sampled_gpu_baseline_mib=device["used_mib"],
                 sampled_gpu_peak_mib=max(sample["used_mib"] for sample in samples),

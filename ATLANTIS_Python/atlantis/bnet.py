@@ -125,13 +125,25 @@ class BnetRule(ExpressionRule):
         return tuple(sorted(values[self.result]))
 
 
-def load_bnet(path, *, inputs=None, threshold_groups=()):
+def load_bnet(path, *, inputs=None, threshold_groups=(), encoding=None):
     """Load rules and record missing inputs. A fixed configuration is explicit."""
     path = Path(path)
     with path.open("rb") as handle:
         data = handle.read(4 * 1024**2 + 1)
     if len(data) > 4 * 1024**2:
         raise ValueError("BNET exceeds the 4 MiB import limit")
+    fingerprint = sha256(data).hexdigest()
+    encoding_provenance = None
+    if encoding is not None:
+        if threshold_groups or not isinstance(encoding, dict):
+            raise ValueError("Use a single threshold declaration")
+        if encoding.get("scheme") != "van-ham" or encoding.get("model_sha256") != fingerprint:
+            raise ValueError("Encoding manifest scheme or BNET fingerprint does not match")
+        if not encoding.get("source") or not encoding.get("threshold_groups"):
+            raise ValueError("Encoding manifest requires a source and ordered threshold groups")
+        threshold_groups = encoding["threshold_groups"]
+        encoding_provenance = {key: value for key, value in encoding.items()
+                               if key != "threshold_groups"}
     # Split only on the target separator. Boolean expressions contain no CSV fields.
     rules = {}
     first = True
@@ -180,5 +192,5 @@ def load_bnet(path, *, inputs=None, threshold_groups=()):
             raise ValueError(f"Invalid rule for {name}: {error}") from error
     return Network(names, rules=compiled, name=path.name, clamped=fixed,
                    metadata={"external_inputs": missing, "unspecified_rules": missing,
-                             "threshold_groups": groups, "source": {"format": "bnet",
-                             "basename": path.name, "sha256": sha256(data).hexdigest()}})
+                             "threshold_groups": groups, "encoding_provenance": encoding_provenance,
+                             "source": {"format": "bnet", "basename": path.name, "sha256": fingerprint}})

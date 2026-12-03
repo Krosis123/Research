@@ -12,8 +12,8 @@ def configuration(path):
     if path is None:
         return {}
     data = json.loads(Path(path).read_text(encoding="utf-8"))
-    if not isinstance(data, dict) or data.keys()-{"inputs", "threshold_groups"}:
-        raise ValueError("Model configuration must contain inputs and/or threshold_groups")
+    if not isinstance(data, dict) or data.keys()-{"inputs", "threshold_groups", "encoding"}:
+        raise ValueError("Model configuration accepts inputs, threshold_groups, or a verified encoding manifest")
     return data
 
 
@@ -22,7 +22,9 @@ def main(argv=None):
     parser.add_argument("network", type=Path)
     parser.add_argument("--config", help="JSON with explicit inputs and optional threshold_groups")
     parser.add_argument("--mode", choices=MODES, default="auto")
-    parser.add_argument("--distribution", choices=("uniform", "zero"), default="uniform")
+    parser.add_argument("--distribution", choices=("uniform", "zero", "boolean", "threshold"), default="uniform")
+    parser.add_argument("--compiler", choices=("anf", "adaptive"), default="anf")
+    parser.add_argument("--confidence", type=float, default=.95)
     parser.add_argument("--allow-classical-rules", action="store_true")
     for field in fields(BnetSettings):
         if type(field.default) is int:
