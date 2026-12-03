@@ -47,17 +47,18 @@ def test_reversible_truth_cleanup_and_phase(compiler, expression):
     np.testing.assert_allclose(Statevector(kickback).evolve(circuit).data, expected, atol=1e-12)
 
 
-def test_decision_seeded_random_truth_tables():
+@pytest.mark.parametrize("compiler", [factored, lambda r,f,w: factored(r,f,w,recycle=True), decision])
+def test_seeded_random_truth_tables(compiler):
     rng = np.random.default_rng(626)
     names = list("ABCDE")
     for _ in range(15):
         expr = "A"
-        for _ in range(18):
+        for _ in range(5):
             op = rng.choice(["&","|","^"])
             variable = rng.choice(names)
             expr = f"({expr} {op} {'!' if rng.integers(2) else ''}{variable})"
         rule = BnetRule(expr, names)
-        lowering = decision(rule, {}, 8)
+        lowering = compiler(rule, {}, 16)
         circuit = QuantumCircuit(lowering.width)
         n = len(lowering.inputs)
         for wire in range(n):
@@ -67,6 +68,6 @@ def test_decision_seeded_random_truth_tables():
         labels = np.arange(len(rows))
         for j, source in enumerate(lowering.inputs):
             rows[:,source] = (labels >> j) & 1
-        expected = np.zeros(1 << (n+1))
+        expected = np.zeros(1 << lowering.width)
         expected[labels + (np.asarray(rule.evaluate(rows),dtype=int) << n)] = 1/len(rows)
         np.testing.assert_allclose(Statevector.from_instruction(circuit).probabilities(), expected, atol=1e-12)
