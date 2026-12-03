@@ -1,0 +1,337 @@
+{
+  "files": {
+    "EPIDERMIS2D_THRESHOLD_INPUTS.json": {
+      "records": 1,
+      "sha256_canonical_lf": "686941ee83ef868b4460be6c7b118ed192727f2a3132b8ac13c99de38cf8f63d"
+    },
+    "GPU_BASIN_COVERAGE_RESULTS.jsonl": {
+      "records": 7,
+      "sha256_canonical_lf": "fdf7fa11b1c6adbe3a016968e0550545fadda602bebcebb3b45995d87be2133f"
+    },
+    "GPU_BIOLOGICAL_BASIN_RESULTS.jsonl": {
+      "records": 3,
+      "sha256_canonical_lf": "b0ec25ad4218b62c56f4969d63ccb840e2acbbfc6d5fe5ba45153dab96063a12"
+    },
+    "GPU_COMPACT_SEARCH_RESULTS.jsonl": {
+      "records": 8,
+      "sha256_canonical_lf": "3e2579f2b220c19cc11911de60aa6e6d5158f40103b1d20eb098d0ff78394962"
+    },
+    "GPU_COMPETITIVE_COVERAGE_RESULTS.jsonl": {
+      "records": 2,
+      "sha256_canonical_lf": "b58f020621720036979bc018eb67c3d2ce204b707b0a8e1e7f4495f940fdc223"
+    },
+    "GPU_COMPETITIVE_SAT_RESULTS.jsonl": {
+      "records": 5,
+      "sha256_canonical_lf": "0a43f6f0c8493c6c6d6f8676d691099fbd6c37b3d9baa7e96be5f462fa8d46c7"
+    },
+    "GPU_COMPETITIVE_SCALING_RESULTS.jsonl": {
+      "records": 1,
+      "sha256_canonical_lf": "946db7bcc72899b3b2f945277fdda469b04fa4cd7c65d4fed5549cc6a10ba488"
+    },
+    "GPU_COMPRESSION_RESULTS.jsonl": {
+      "records": 15,
+      "sha256_canonical_lf": "f1ee49c70ceda5100fc45831579db61ce0063347ef753e6d7964703a9e65155e"
+    },
+    "GPU_CPU_MPS_RESULTS.json": {
+      "records": 1,
+      "sha256_canonical_lf": "7f58faec65765bbccd653a8f5a6b109fb71b0f85933ebbc688359bc6908ec559"
+    },
+    "GPU_DEPENDENCY_STATEVECTOR.jsonl": {
+      "records": 24,
+      "sha256_canonical_lf": "97436b3747ee4c3104637220eea0ab0360cabf579638cc9024d6636c58e1b073"
+    },
+    "GPU_DEPENDENCY_TENSOR.jsonl": {
+      "records": 24,
+      "sha256_canonical_lf": "cf68961bc7c3ffc95bbeba4968d15246e3e2a1d863202db4f4a0aac4448ff9b1"
+    },
+    "GPU_DEPENDENCY_YEAST_COMPILE.jsonl": {
+      "records": 4,
+      "sha256_canonical_lf": "4acb0be34583a92f7d83b693bce577ded1740ecdf69623c22ea3e89fc54984fd"
+    },
+    "GPU_EXTERNAL_GRN_RESULTS.jsonl": {
+      "records": 2,
+      "sha256_canonical_lf": "eb8a358c1c6f7cf8dc0a29396f6f146f3ba8b962ca8cc8055abd1b8eb0238936"
+    },
+    "GPU_FACTORED_SEARCH_AUDIT.jsonl": {
+      "records": 6,
+      "sha256_canonical_lf": "80076c63ca05fe292c43a4a5e535099a5bc6100858032d6edde8ed2c6f4c8b3b"
+    },
+    "GPU_FACTORED_TENSOR.jsonl": {
+      "records": 21,
+      "sha256_canonical_lf": "67628d0b4f25633d4c48288e196d63b24f93a4011181f20d5db269d11508b5d7"
+    },
+    "GPU_FACTORED_VALIDATION.jsonl": {
+      "records": 6,
+      "sha256_canonical_lf": "6874effccd30704b5d5010797a4c4cb4e33ff2c96aef7d9147b1759ed0533c5b"
+    },
+    "GPU_FEEDBACK_ORACLE_RESULTS.jsonl": {
+      "records": 4,
+      "sha256_canonical_lf": "26713e4594ae824a362e8699ea9d62a654c959cf1f6f3c772a82f44fba96f34d"
+    },
+    "GPU_FEEDBACK_STRUCTURE_RESULTS.jsonl": {
+      "records": 9,
+      "sha256_canonical_lf": "e780bb402ea66f4d523c4b2b402ff8821d585df411e3854bcd8bc200aac87fff"
+    },
+    "GPU_FINAL_BIOLOGY_RESULTS.jsonl": {
+      "records": 2,
+      "sha256_canonical_lf": "5eb35f12cce88f9aa0e137d5ad9bb3c329d92778f7459c27337ea1b9abeabdd9"
+    },
+    "GPU_GRN_ORDERING_RESULTS.jsonl": {
+      "records": 54,
+      "sha256_canonical_lf": "a6997f3165d96ef3c6bfb8923b14bfcd20f1ef2aadb013795538dea659bfa338"
+    },
+    "GPU_GROUPED_RESULTS.jsonl": {
+      "records": 6,
+      "sha256_canonical_lf": "13728a7c36c419e7734811cb76f62d76e56589dcb410482a665a4ca8916e15f8"
+    },
+    "GPU_GROUPED_SEARCH_RESULTS.jsonl": {
+      "records": 2,
+      "sha256_canonical_lf": "7a5f8a0317d575cdc37f6c33a7596e3d64ff3737e79475cf21df5011ec4f6965"
+    },
+    "GPU_LIFETIME_AUDIT.jsonl": {
+      "records": 18,
+      "sha256_canonical_lf": "739cadb5d992eb17fe665e3c3a23409e84dfa2141464f9bdb95cbf6cce29a6c2"
+    },
+    "GPU_LIFETIME_DISCOVERY.jsonl": {
+      "records": 11,
+      "sha256_canonical_lf": "d95ff77fff25ba1300a657b04c5ad574dedb574ab089647591b1d40958f25325"
+    },
+    "GPU_LIFETIME_STATEVECTOR.jsonl": {
+      "records": 6,
+      "sha256_canonical_lf": "e61f9d3d8dfa73e308737e29359d6ecc29599255b44e58790a395aae3aca47a2"
+    },
+    "GPU_LIFETIME_TENSOR.jsonl": {
+      "records": 41,
+      "sha256_canonical_lf": "fd850624c6b5b416bccef55a979e47c87a2d33a8aeafd003e0750967f998087d"
+    },
+    "GPU_MODULAR_RESULTS.jsonl": {
+      "records": 17,
+      "sha256_canonical_lf": "0330eec29cf07cb10516a2b42f785a15db72d731f5eee341d87f277c0e9d016f"
+    },
+    "GPU_MPS_RESULTS.json": {
+      "records": 1,
+      "sha256_canonical_lf": "cc79e0e412d21a091b74dc7c3dca16e882f3cce61b051e3905dd27f7b43997d3"
+    },
+    "GPU_PERIODIC_FEEDBACK_RESULTS.jsonl": {
+      "records": 7,
+      "sha256_canonical_lf": "1755d79cbd185ace72b9d005c5f59c89bf32ea01b8db1b86bbfe25769bd68842"
+    },
+    "GPU_PHASE2A_RESULTS.json": {
+      "records": 1,
+      "sha256_canonical_lf": "57369fb4bbd1b6822bbbbb41b5505690bb6b9c9c8a35be3d49c7eb02968d4663"
+    },
+    "GPU_PILOT_CAPPED_RESULTS.jsonl": {
+      "records": 4,
+      "sha256_canonical_lf": "88b365229d0786bd24a0160115e753800ccab3d7145d1426f6f356b41b1e1dc0"
+    },
+    "GPU_PILOT_RESULTS.jsonl": {
+      "records": 50,
+      "sha256_canonical_lf": "b4018eb394414f03653ee589b3ec85c173adb3b7245647498f8bcb0265ed2b5b"
+    },
+    "GPU_REVERSIBLE_STATEVECTOR.jsonl": {
+      "records": 36,
+      "sha256_canonical_lf": "7f421c965d61e2cc55ce74364ae82811dd7ee09672fbf379acbb43e05ccce0ed"
+    },
+    "GPU_REVERSIBLE_TENSOR.jsonl": {
+      "records": 36,
+      "sha256_canonical_lf": "6241ff70e5e7670817aedad414e34f8d29cf7737e447f315051216e6c806a109"
+    },
+    "GPU_TENSORNET_RESULTS.json": {
+      "records": 1,
+      "sha256_canonical_lf": "a6316b5a4fe676e2fdfb7affea8417097ecb03296b43fa79aecd491123df1525"
+    },
+    "GPU_UNKNOWN_SEARCH_RESULTS.jsonl": {
+      "records": 5,
+      "sha256_canonical_lf": "c37b1876887ba6ae0c0c6b6e176a1a2859c6afcb2b15588519f6a74f419f5295"
+    },
+    "PHASE8C_NETWORK_BENCHMARK.json": {
+      "records": 1,
+      "sha256_canonical_lf": "e2371f12ac0587e2aa0fe41391cc91ac1aabe5acec0b82a209b86096d284c87d"
+    },
+    "PHASE8C_RULE_BENCHMARK.json": {
+      "records": 1,
+      "sha256_canonical_lf": "7b967d8cd9b31875b34dec3e2bf41a8a4938ce71281804a76c466f9011e4e6a1"
+    },
+    "PHASE8C_TRANSFER.json": {
+      "records": 1,
+      "sha256_canonical_lf": "4b9dd947ea9942fbf58190af6aa0748c3dc244fcb05f663ac205fd9234d8efd1"
+    },
+    "PHASE8D_VALIDATION.json": {
+      "records": 1,
+      "sha256_canonical_lf": "153e07cc0c163eb8e614d1caa538d4108892719630c052c4c5dcfa31d87cbb70"
+    },
+    "PHASE8_BATCH_COMPARISON.jsonl": {
+      "records": 2,
+      "sha256_canonical_lf": "9f4c4d19c67b3500faf9bab792cd59036ef1cd1400cb0109051a2d8879c7374a"
+    },
+    "PHASE8_CANCER_DESKTOP.json": {
+      "records": 1,
+      "sha256_canonical_lf": "3f3907ea9c421621abedd3dbe251a921d6c00d63ec901e4098da3e1c7008d5ae"
+    },
+    "PHASE8_COHERENT.json": {
+      "records": 1,
+      "sha256_canonical_lf": "4706ec61166974bd433743e22be4da1b2ddd4159616925adb0fde394d50e1151"
+    },
+    "PHASE8_COMPARISON.jsonl": {
+      "records": 12,
+      "sha256_canonical_lf": "cfddaa6085fc890f08b73286353d4a32923b823e4598081705b034064a1d92d8"
+    },
+    "PHASE8_REPRODUCIBILITY.json": {
+      "records": 1,
+      "sha256_canonical_lf": "a3781cf699b6dde2d687003708308c38e29d7ef12ae6484622477303b835d2a1"
+    },
+    "PHASE9A_CLASSICAL.jsonl": {
+      "records": 5,
+      "sha256_canonical_lf": "ef02ca09db3e1f4f9940282ec917eddb8fe62d201deebdf005f8944bbbf9a60c"
+    },
+    "PHASE9A_ENTANGLEMENT.jsonl": {
+      "records": 2,
+      "sha256_canonical_lf": "36f438f1871d2f47d8480ad1990d2ea8ddfbef5eafcc9902023af7f2742a4d48"
+    },
+    "PHASE9A_MATRIX.jsonl": {
+      "records": 20,
+      "sha256_canonical_lf": "ca1461e70ab29a9d653dbfbfce721ed2859474b5e656d6e44662a5fe03bd7094"
+    },
+    "PHASE9A_PERIODIC_SEARCH.jsonl": {
+      "records": 1,
+      "sha256_canonical_lf": "cb1e120dec3a2c78edca871b2b0cce68bb480ca78e6e846232ac1701f7c57b8e"
+    },
+    "PHASE9A_SEARCH.jsonl": {
+      "records": 2,
+      "sha256_canonical_lf": "8835d4f95345b2d3073ca98711d97b1cf0817d9d92cd74a0bf510431ec74ea7c"
+    },
+    "PHASE9A_TENSOR.jsonl": {
+      "records": 2,
+      "sha256_canonical_lf": "debe775654389c3305c81a467ac09ad6857b9db28fc3a82376caa876aab16834"
+    },
+    "PHASE9B_CLASSICAL.jsonl": {
+      "records": 14,
+      "sha256_canonical_lf": "f7bccdb698d2f378805331c8ba5231bb716c36efeeee28b269273d92d15e4b74"
+    },
+    "PHASE9B_MATRIX.jsonl": {
+      "records": 14,
+      "sha256_canonical_lf": "3abb9b02a8072870beb2d4a55eb83310d03737fc00c496f7a1893d32293b8bc7"
+    },
+    "PHASE9B_SEARCH.jsonl": {
+      "records": 3,
+      "sha256_canonical_lf": "6cac6f4e18ec9c9d5e783fc0d34f55b1e0d0cec362288a246c7662b77b1f3a24"
+    },
+    "PHASE9B_TENSOR.jsonl": {
+      "records": 2,
+      "sha256_canonical_lf": "d4aaca1d5fc60f5057afbb1c2e70bbf2f370198d7d5ec022fe74a87069e86f3a"
+    },
+    "PHASE9C_PANEL.jsonl": {
+      "records": 31,
+      "sha256_canonical_lf": "81a59ad14cd57de260a3912671f90e40a7034856cbc00359c1a030af5b8c4927"
+    },
+    "PHASE9D_GPU_PARITY.json": {
+      "records": 1,
+      "sha256_canonical_lf": "71c4c3ced88bafc3a8a54be3ccfded8fa2564864d4b9022c63cbe6b8ba93ad90"
+    },
+    "inventory.json": {
+      "records": 1,
+      "sha256_canonical_lf": "a8f4c3e89c10fd74f81ef673caba89dad90c609876da61a8ceaf2d7ddd4185cc"
+    },
+    "source_symbols.json": {
+      "records": 1,
+      "sha256_canonical_lf": "dce38695bfff346a771e6a1b8ba4d1b53751b2cf260553b4cb5028c93ebad6a1"
+    }
+  },
+  "independent_periodic": {
+    "networks": 24,
+    "period_checks": 96,
+    "seed": 91004
+  },
+  "model_sha256_raw_bytes": {
+    "084.bnet": "1c6762ad3375379a13af83388d399abd73cb0be200b4976d2ea45238f2f42d80",
+    "133.bnet": "92aaa9282e97d878551dca965e1a944c56cb854416386f5a77332713a1ee1d38",
+    "big_model.bnet": "9daed797b2040d48640a3e0985c3bbdba5ce610d2e3287039a47baa1eef79323",
+    "budding-yeast-taoma15.json": "8cf4ee90e02b0e15e6a8405e9338dcb8410847aeed0006dbb0ba802a14eef30d",
+    "cancer183.bnet": "525f0d1d5429ef0a7eafc2d56705e90bb7d2d9434fddca8bda772d245312fa58",
+    "metabolism.bnet": "edfd81476c40ef3d946d44b426c1b8d9b34a4c95ae5e1ff5398adbfdadca01d6",
+    "model3.bnet.txt": "9daed797b2040d48640a3e0985c3bbdba5ce610d2e3287039a47baa1eef79323"
+  },
+  "phase9c": {
+    "cases_with_trials": 17,
+    "circuit_metadata_records": 403,
+    "headline": {
+      "aer-delay-short": {
+        "return_witness": [
+          32,
+          21,
+          32
+        ],
+        "terminal": [
+          3,
+          0,
+          3
+        ],
+        "uniform": [
+          3,
+          2,
+          3
+        ]
+      },
+      "aer-sink10": {
+        "return_witness": [
+          32,
+          10,
+          32
+        ],
+        "terminal": [
+          32,
+          23,
+          32
+        ],
+        "uniform": [
+          1,
+          1,
+          1
+        ]
+      },
+      "aer-sink13": {
+        "return_witness": [
+          19,
+          0,
+          19
+        ],
+        "terminal": [
+          19,
+          4,
+          19
+        ],
+        "uniform": [
+          0,
+          0,
+          0
+        ]
+      },
+      "aer-sink7": {
+        "return_witness": [
+          32,
+          32,
+          32
+        ],
+        "terminal": [
+          32,
+          32,
+          32
+        ],
+        "uniform": [
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    "max_probability_discrepancy": 1.5543122344752192e-15,
+    "native_cuda_matched_proposals": 3840,
+    "raw_trial_recounts": 3944,
+    "resource_rejections": [
+      "aer-084",
+      "cuda-084"
+    ]
+  },
+  "zero_failure_coverage_3000": 0.9990019209880034,
+  "zero_failure_coverage_512": 0.9941660443994438
+}
