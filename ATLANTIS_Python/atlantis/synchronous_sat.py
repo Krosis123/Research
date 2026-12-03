@@ -5,14 +5,28 @@ from time import perf_counter
 import numpy as np
 import z3
 
+from .bnet import BnetRule
 from .expressions import ExpressionRule
-from .feedback import canonical_cycle
+from .feedback import canonical_cycle, maximal_divisors
 
 
 def rule_formula(network, gene, old):
     rule = network.rules[gene]
     if rule is None:
         return old[gene]
+    if isinstance(rule, BnetRule):
+        values = []
+        for op, a, *rest in rule.instructions:
+            if op == 'input':
+                value = old[a]
+            elif op == 'constant':
+                value = z3.BoolVal(bool(a))
+            elif op == '!':
+                value = z3.Not(values[a])
+            else:
+                value = {'&': z3.And, '|': z3.Or, '^': z3.Xor}[op](values[a], values[rest[0]])
+            values.append(value)
+        return values[rule.result]
     if isinstance(rule, ExpressionRule):
         def convert(node):
             if isinstance(node, ast.Name):
@@ -38,7 +52,8 @@ def rule_formula(network, gene, old):
 
 def enumerate_cycles(network, period, fixed, *, plan=None, cap=32, seconds=3., seed=17):
     """Return independently replayed witnesses and the terminal solver status."""
-    if not 1 <= period <= 4 or cap < 1 or seconds <= 0:
+    divisors = maximal_divisors(period)
+    if period*network.n > 8000 or cap < 1 or seconds <= 0:
         raise ValueError('Invalid SAT period, witness cap or deadline')
     network.require_resolved_rules()
     if network.weights is not None:
@@ -77,9 +92,10 @@ def enumerate_cycles(network, period, fixed, *, plan=None, cap=32, seconds=3., s
     for t in range(period):
         for g in genes:
             solver.add(states[t][g] == rule_formula(network, g, states[t-1]))
-    for d in range(1, period):
-        if period % d == 0:
-            solver.add(z3.Or(*[u != v for u, v in zip(projected[0], projected[d], strict=True)]))
+    for d in divisors:
+        frames = range(period-d) if plan is not None else range(1)
+        solver.add(z3.Or(*[u != v for t in frames
+                           for u, v in zip(projected[t], projected[t+d], strict=True)]))
 
     construction_s = perf_counter()-started
     deadline = perf_counter()+seconds

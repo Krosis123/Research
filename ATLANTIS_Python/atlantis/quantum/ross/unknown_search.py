@@ -29,7 +29,8 @@ def verify_candidate(network, label, period):
 def search(network, period, propose, rng, *, proposal_budget, oracle_budget, randomized=True, on_event=None,
            candidate_verifier=None):
     """Propose receives only a round count, observed exclusions and the measurement RNG."""
-    if period not in (1, 2) or proposal_budget < 0 or oracle_budget < 0:
+    if (type(period) is not int or period < 1 or (period > 2 and candidate_verifier is None)
+            or proposal_budget < 0 or oracle_budget < 0):
         raise ValueError('Invalid search period or budget')
     width = 1 << network.n
     max_window = 1 + isqrt(width-1)

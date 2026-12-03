@@ -9,6 +9,25 @@ import numpy as np
 from .bnet import BnetRule
 from .expressions import ExpressionRule
 
+MAX_TRACE_PERIOD = 20
+
+
+def maximal_divisors(period):
+    """Return p/q for each distinct prime divisor q."""
+    from math import isqrt
+    if type(period) is not int or not 1 <= period <= MAX_TRACE_PERIOD:
+        raise ValueError(f"Target period must be between 1 and {MAX_TRACE_PERIOD}")
+    value = period
+    result = []
+    for q in range(2, isqrt(period)+1):
+        if value % q == 0:
+            result.append(period//q)
+            while value % q == 0:
+                value //= q
+    if value > 1:
+        result.append(period//value)
+    return tuple(result)
+
 
 def evaluate_rule(network, gene, states):
     rule = network.rules[gene]
@@ -124,7 +143,7 @@ class Reconstruction:
         """Extend candidates without checking their feedback equations."""
         traces = np.asarray(traces)
         if (traces.ndim != 3 or traces.shape[-1] != len(self.feedback)
-                or not 1 <= traces.shape[1] <= 4 or np.any((traces != 0) & (traces != 1))):
+                or not 1 <= traces.shape[1] <= MAX_TRACE_PERIOD or np.any((traces != 0) & (traces != 1))):
             raise ValueError('Expected binary batch by period by feedback traces')
         states = np.zeros((*traces.shape[:2], self.network.n), dtype=np.uint8)
         states[..., self.feedback] = traces
@@ -154,12 +173,13 @@ def canonical_cycle(states):
 def exact_cycles(plan, period, *, max_trace_bits=20):
     """Enumerate trace assignments in bounded batches and deduplicate rotations."""
     width = period*len(plan.feedback)
-    if not 1 <= period <= 4 or width > max_trace_bits or width > 20:
+    if not 1 <= period <= MAX_TRACE_PERIOD or width > max_trace_bits or width > 20:
         raise ValueError('Feedback trace enumeration exceeds its configured limit')
     cycles = set()
     consistent = 0
-    for start in range(0, 1 << width, 4096):
-        labels = np.arange(start, min(start+4096, 1 << width))
+    batch = max(1,min(4096,4*1024**2//(period*plan.network.n)))
+    for start in range(0, 1 << width, batch):
+        labels = np.arange(start, min(start+batch, 1 << width))
         traces = ((labels[:, None] >> np.arange(width)) & 1).reshape(len(labels), period, len(plan.feedback))
         states, valid = plan.reconstruct(traces)
         consistent += int(valid.sum())
