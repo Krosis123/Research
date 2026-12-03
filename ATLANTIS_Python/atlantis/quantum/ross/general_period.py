@@ -139,25 +139,11 @@ def checkpoint_resources(count, period, rule_scratch=0, *, full_history=False):
                 rule_scratch=rule_scratch)
 
 
-def checkpoint_plan(network, period, *, compiler="anf", full_history=False, max_wires=64):
-    """Check comparisons with shared workspace and nested reversible checkpoints."""
+def trajectory_writer(dynamic, writers, rule_work, *, full_history=False):
+    """Return a clean XOR writer for a specified reversible trajectory."""
     from ..reversible_bnet import Lowering
 
-    lower = checkpoint_resources(network.n-len(network.clamped),period,full_history=full_history)
-    if lower["total_wires"] > max_wires:
-        raise ValueError(f"Checkpoint needs at least {lower['total_wires']} wires, above {max_wires} construction cap")
-    dynamic,writers,scratch = update_plan(network,compiler)
-    n = len(dynamic)
     positions = {gene:j for j,gene in enumerate(dynamic)}
-    profile = checkpoint_resources(n,period,scratch,full_history=full_history)
-    if profile["total_wires"] > max_wires:
-        raise ValueError(f"Checkpoint needs {profile['total_wires']} wires, above {max_wires} construction cap")
-    compute = QuantumCircuit(profile["total_wires"], name="direct_history" if full_history else "checkpoint")
-    states = tuple(tuple(range(i*n,(i+1)*n)) for i in range(2+profile["checkpoint_registers"]))
-    start, destination,*work = states
-    flag_start = states[-1][-1]+1
-    flags = list(range(flag_start,flag_start+1+len(profile["divisors"])))
-    rule_work = list(range(flags[-1]+1,compute.num_qubits))
 
     def xor_update(body, source, target):
         for j,rule in enumerate(writers):
@@ -186,6 +172,27 @@ def checkpoint_plan(network, period, *, compiler="anf", full_history=False, max_
         body.compose(first,inplace=True)
         advance(body,mid,target,rest,duration-a)
         body.compose(first.inverse(),inplace=True)
+
+    return advance
+
+
+def checkpoint_plan(network, period, *, compiler="anf", full_history=False, max_wires=64):
+    """Check comparisons with shared workspace and nested reversible checkpoints."""
+    lower = checkpoint_resources(network.n-len(network.clamped),period,full_history=full_history)
+    if lower["total_wires"] > max_wires:
+        raise ValueError(f"Checkpoint needs at least {lower['total_wires']} wires, above {max_wires} construction cap")
+    dynamic,writers,scratch = update_plan(network,compiler)
+    n = len(dynamic)
+    profile = checkpoint_resources(n,period,scratch,full_history=full_history)
+    if profile["total_wires"] > max_wires:
+        raise ValueError(f"Checkpoint needs {profile['total_wires']} wires, above {max_wires} construction cap")
+    compute = QuantumCircuit(profile["total_wires"], name="direct_history" if full_history else "checkpoint")
+    states = tuple(tuple(range(i*n,(i+1)*n)) for i in range(2+profile["checkpoint_registers"]))
+    start, destination,*work = states
+    flag_start = states[-1][-1]+1
+    flags = list(range(flag_start,flag_start+1+len(profile["divisors"])))
+    rule_work = list(range(flags[-1]+1,compute.num_qubits))
+    advance = trajectory_writer(dynamic,writers,rule_work,full_history=full_history)
 
     for duration,flag in zip((period,*profile["divisors"]),flags,strict=True):
         update = compute.copy_empty_like()
