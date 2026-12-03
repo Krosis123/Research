@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+from tempfile import TemporaryDirectory
 
 from PySide6 import QtWidgets as W
 
@@ -61,6 +62,12 @@ class BnetDialog(W.QDialog):
         layout.addLayout(form)
         self.source = self._file(form, "BNET model", "BNET (*.bnet *.bnet.txt);;All files (*)")
         self.config = self._file(form, "Input / encoding JSON", "JSON (*.json)")
+        self.input_overrides = None
+        self.source.textChanged.connect(self._clear_inputs)
+        self.config.textChanged.connect(self._clear_inputs)
+        inspect = W.QPushButton("Configure external inputs…")
+        inspect.clicked.connect(self._configure_inputs)
+        form.addRow(inspect)
         self.wsl_distribution = None
         if os.name == "nt":
             self.wsl_distribution = W.QLineEdit("Ubuntu")
@@ -70,8 +77,18 @@ class BnetDialog(W.QDialog):
         self.mode.addItems(MODES)
         form.addRow("Execution mode", self.mode)
         self.distribution = W.QComboBox()
-        self.distribution.addItems(("uniform", "zero"))
+        self.distribution.addItems(("uniform", "boolean", "threshold", "zero"))
+        self.distribution.setToolTip("Boolean samples individual bits. Threshold samples declared levels.")
         form.addRow("Initial distribution", self.distribution)
+        self.compiler = W.QComboBox()
+        self.compiler.addItems(("anf", "adaptive"))
+        form.addRow("Reversible compiler", self.compiler)
+        self.confidence = W.QDoubleSpinBox()
+        self.confidence.setDecimals(4)
+        self.confidence.setRange(.5, .9999)
+        self.confidence.setSingleStep(.01)
+        self.confidence.setValue(.95)
+        form.addRow("Audit confidence", self.confidence)
         self.fallback = W.QCheckBox("Permit reported CPU rules in a GPU hybrid run")
         form.addRow(self.fallback)
         self.options = {}
@@ -124,15 +141,25 @@ class BnetDialog(W.QDialog):
             self.output.setPlainText("Choose a BNET model.")
             return
         settings = BnetSettings(mode=self.mode.currentText(), distribution=self.distribution.currentText(),
+                                compiler=self.compiler.currentText(), confidence=self.confidence.value(),
                                 allow_classical_rules=self.fallback.isChecked(),
                                 **{name: widget.value() for name, widget in self.options.items()})
         task = plan_bnet if planning else run_bnet
         wsl = self.wsl_distribution.text().strip() if self.wsl_distribution is not None else ""
+        overrides = self.input_overrides
 
         def work(progress, cancel):
+            payload = configuration(config or None)
+            if overrides is not None:
+                payload = dict(payload, inputs=overrides)
+                if wsl:
+                    with TemporaryDirectory() as directory:
+                        path = Path(directory)/"bnet-inputs.json"
+                        path.write_text(json.dumps(payload), encoding="utf-8")
+                        return run_in_wsl(source, str(path), settings, planning, wsl)
             if wsl:
                 return run_in_wsl(source, config, settings, planning, wsl)
-            return task(load_bnet(source, **configuration(config or None)), settings)
+            return task(load_bnet(source, **payload), settings)
 
         self.output.setPlainText("Planning…" if planning else "Running GPU discovery…")
         for button in (self.plan, self.run, self.export):
@@ -142,6 +169,54 @@ class BnetDialog(W.QDialog):
         self.job.failure.connect(lambda details, _: self.output.setPlainText(details))
         self.job.finished.connect(self._finished)
         self.job.start()
+
+    def _clear_inputs(self):
+        self.input_overrides = None
+
+    def _configure_inputs(self):
+        source = self.source.text().strip()
+        try:
+            payload = configuration(self.config.text().strip() or None)
+            network = load_bnet(source, **payload)
+        except (OSError, ValueError) as error:
+            self.output.setPlainText(str(error))
+            return
+        missing = network.metadata["external_inputs"]
+        encoding = network.metadata["threshold_groups"]
+        status = f"Declared threshold groups: {len(encoding)}."
+        if not missing:
+            self.output.setPlainText(f"All variables have update rules. {status}")
+            return
+        dialog = W.QDialog(self)
+        dialog.setWindowTitle("External inputs")
+        dialog.resize(460, 520)
+        layout = W.QVBoxLayout(dialog)
+        scroll = W.QScrollArea()
+        container = W.QWidget()
+        form = W.QFormLayout(container)
+        scroll.setWidget(container)
+        scroll.setWidgetResizable(True)
+        layout.addWidget(scroll)
+        choices = {}
+        values = network.clamped if self.input_overrides is None else self.input_overrides
+        for name in missing:
+            field = W.QComboBox()
+            field.addItems(("Unset", "0", "1"))
+            field.setCurrentIndex(values[name]+1 if name in values else 0)
+            form.addRow(name, field)
+            choices[name] = field
+        buttons = W.QDialogButtonBox(W.QDialogButtonBox.StandardButton.Ok |
+                                     W.QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+        if dialog.exec():
+            self.input_overrides = {name: int(field.currentText()) for name,field in choices.items()
+                                    if field.currentIndex()}
+            unset = [name for name in missing if name not in self.input_overrides]
+            inputs = ("Unset inputs: "+", ".join(unset) if unset else
+                      f"Explicit values selected for {len(missing)} external inputs.")
+            self.output.setPlainText(f"{inputs}\n{status}")
 
     def _result(self, value):
         self.output.setPlainText(json.dumps(value, indent=2, default=str))

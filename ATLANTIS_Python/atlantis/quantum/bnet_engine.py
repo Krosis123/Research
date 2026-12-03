@@ -1,6 +1,6 @@
 """Public bounded GPU execution for imported synchronous BNET networks."""
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from importlib.util import find_spec
 import shutil
 import subprocess
@@ -233,8 +233,9 @@ def _encoding(network, distribution="uniform"):
     fixed = {network.names.index(name): bit for name, bit in network.clamped.items()}
 
     def validate(rows):
-        if any(np.any(rows[:, group[1:]] > rows[:, group[:-1]]) for group in groups):
-            raise ValueError("Original update or provided state violates the explicit threshold encoding")
+        for group in groups:
+            if np.any(rows[:, group[1:]] > rows[:, group[:-1]]):
+                raise ValueError(f"Original update or provided state violates the explicit threshold encoding at {network.names[group[0]]}")
         return rows
 
     def draw(rng, count, zero=False):
@@ -519,6 +520,7 @@ def run_bnet(network, settings=BnetSettings(), *, initial_states=None):
                          np.random.default_rng(audit_seed), horizon=settings.horizon,
                          delta=1-settings.confidence)
     return dict(requested_mode=settings.mode, actual_mode=mode, resource_plan=plan,
+                settings=asdict(settings),
                 execution=("hybrid trajectories" if local else "global coherent proposals"),
                 backend={"dense": "Aer cuStateVec", "tensor": "cuTensorNet", "mps": "cuTensorNet MPS"}
                         .get(mode, "Aer cuStateVec"),
