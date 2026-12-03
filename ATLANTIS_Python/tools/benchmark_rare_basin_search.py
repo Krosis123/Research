@@ -272,36 +272,45 @@ def exact_reference(network,starts,n,known):
     return counts,rare,by_label,perf_counter()-clock
 
 
-def split_metrics(records,known,rare,audit,setup,*,cold_cost=True):
+def freeze_prefixes(records,known,setup,*,cold_cost=True):
     limits={"proposals":lambda row: row["proposal"]<=PROPOSALS,
             "work128":lambda row: row["work"]<=UPDATE_CAP,
             "warm50ms":lambda row: row["warm_s"]<=WALL,
             "cold50ms":lambda row: row["wall_s"]+setup<=WALL}
     if not cold_cost:
         del limits["cold50ms"]
-    metrics={}
+    frozen={}
     for name,admits in limits.items():
+        groups=[]
+        for events in records:
+            accepted=[row for row in events if admits(row)]
+            candidates=frozenset({known,*[row["cycle"] for row in accepted if row["novel"]]})
+            groups.append((accepted,candidates))
+        frozen[name]=groups
+    return frozen
+
+
+def split_metrics(prefixes,rare,audit,setup):
+    metrics={}
+    for name,groups in prefixes.items():
         successes=[]
         coverage=[]
         unresolved=0
         distinct=0
         first_wall=[]
-        for events in records:
-            accepted=[row for row in events if admits(row)]
-            # Each policy produces monotone prefix budgets.
+        for accepted,frozen in groups:
             first=next((row for row in accepted if row["cycle"] in rare),None)
             successes.append(first is not None)
             if first:
                 first_wall.append(first["warm_s"] if name=="warm50ms" else first["wall_s"]+setup)
-            frozen={known,*[row["cycle"] for row in accepted if row["novel"]]}
             misses=sum(count for cycle,count in audit.items() if cycle not in frozen)
             coverage.append(1-upper_binomial(misses,AUDIT_SIZE,.05))
             unresolved+=sum(row["unresolved"] for row in accepted)
             distinct+=len(frozen)-1
         hits=sum(successes)
-        metrics[name]=dict(hits=hits,trials=len(records),ci95=wilson(hits,len(records)),
+        metrics[name]=dict(hits=hits,trials=len(groups),ci95=wilson(hits,len(groups)),
             median_first_success_s=float(np.median(first_wall)) if first_wall else None,
-            average_distinct=distinct/len(records),unresolved=unresolved,
+            average_distinct=distinct/len(groups),unresolved=unresolved,
             mean_coverage_lower=float(np.mean(coverage)))
     return metrics
 
@@ -348,7 +357,7 @@ def summarize_case(name,config,engine):
                 qc,profile=build()
                 if qc.num_qubits>22:
                     raise ValueError("Phase 9C pilot declines GPU execution above 22 wires")
-                cost=(profile.get("xor_update_calls") or 2*(profile["horizon"]+
+                cost=(profile.get("live_reversible_updates") or 2*(profile["horizon"]+
                       (profile.get("return_lag") or 0)))
                 setup[mode]=bootstrap_s+profile["construction_s"]
                 sampler=Sampler(qc,n,backend)
@@ -374,12 +383,14 @@ def summarize_case(name,config,engine):
                 profiles[mode]=dict(status="rejected_or_failed",reason=str(error))
 
     # No scoring labels enter discovery. All prefixes are frozen before new draws.
+    prefixes={method:freeze_prefixes(rows,known,setup[method],cold_cost=method not in backends)
+              for method,rows in records.items()}
     counts,rare,by_label,exact_s=exact_reference(network,starts,n,known)
     audit_labels=np.random.default_rng(AUDIT_SEED).integers(1<<n,size=AUDIT_SIZE)
     audit_cycles,_=batch_cycle_details(network,starts(audit_labels),VERIFY_H)[:2]
     audit=Counter(audit_cycles)
-    result={method:split_metrics(rows,known,rare,audit,setup[method],
-            cold_cost=(method not in backends)) for method,rows in records.items()}
+    result={method:split_metrics(groups,rare,audit,setup[method])
+            for method,groups in prefixes.items()}
     crosscheck={}
     if backends:
         # Analytical Grover laws checked against the original classical equations.
@@ -423,6 +434,7 @@ def summarize_case(name,config,engine):
 
 
 def exact_baselines(config):
+    from atlantis.quantum.ross.reduced_trace import reduce_trace
     from atlantis.synchronous_sat import enumerate_cycles
     net=config.network
     tick=perf_counter()
@@ -430,14 +442,27 @@ def exact_baselines(config):
     structure=perf_counter()-tick
     sat=[]
     enumerated=[]
+    reduced=[]
     for period in (1,2):
         sat.append(dict(period=period,**enumerate_cycles(net,period,plan.fixed,seconds=1,cap=32)))
         if period*len(plan.feedback)<=14:
             tick=perf_counter()
             found,_=exact_cycles(plan,period)
             enumerated.append(dict(period=period,cycles=len(found),seconds=perf_counter()-tick))
+        try:
+            tick=perf_counter()
+            reduction=reduce_trace(plan,period)
+            if reduction.width<=14:
+                verified={hit[0] for label in range(1<<reduction.width)
+                          if (hit:=reduction.verify(label)[0]) is not None}
+                if sat[-1]["status"] in ("exhausted","unsat"):
+                    assert sorted(verified)==sat[-1]["cycles"]
+                reduced.append(dict(period=period,cycles=len(verified),bits=reduction.width,
+                                    seconds=perf_counter()-tick))
+        except ValueError as error:
+            reduced.append(dict(period=period,rejected=str(error)))
     return dict(structure_s=structure,cut=len(plan.feedback),minimum_cut=exact,
-                sat=sat,feedback_enumeration=enumerated)
+                sat=sat,feedback_enumeration=enumerated,reduced_enumeration=reduced)
 
 
 def main():
@@ -448,7 +473,16 @@ def main():
     args=parser.parse_args()
     with TemporaryDirectory() as directory:
         config=design(args.case,directory)
-        result=exact_baselines(config) if args.mode=="classical" else summarize_case(args.case,config,args.mode)
+        if args.mode=="classical":
+            result=exact_baselines(config)
+        else:
+            try:
+                domain(config.network,[])
+            except ValueError as error:
+                result=dict(case=Path(args.case).stem,panel=config.panel,
+                            variables=config.network.n,status="rejected",reason=str(error))
+            else:
+                result=summarize_case(Path(args.case).stem,config,args.mode)
         args.output.write_text(json.dumps(result,separators=(",",":"))+"\n",encoding="utf-8")
         print(args.case,args.mode,args.output,flush=True)
 
