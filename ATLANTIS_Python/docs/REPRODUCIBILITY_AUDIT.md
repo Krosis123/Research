@@ -22,7 +22,7 @@ The same desktop GPU configuration reproduced 688 GPU rules, seven CPU rules, 37
 
 The engine creates separate NumPy SeedSequence children with spawn keys 0 and 1 for discovery and audit. It verifies and freezes the discovery cycle set before the audit samples any starts. The audit uses 128-row independent batches and scores every unresolved path and every cycle outside the frozen set as a failure. The resulting one-sided exact binomial lower bound at zero failures in 3,000 is `0.05**(1/3000) = 0.999001920988003` at 95% confidence. The test suite explicitly exercises unknown, unresolved and unsampled cases. The assurance requires the stated i.i.d. draw law, input context and horizon. It measures mass, and the two models' quoted confidence levels are per-model.
 
-The earlier 183-variable result and the desktop period-20 result agree. Its supplied 100/3,000 desktop result used the same seed and Boolean-law certificate settings. The 760-variable result is the replicated discrepancy quantified here.
+The 183-variable desktop case was also reproduced from SHA-256 `525f0d1d5429ef0a7eafc2d56705e90bb7d2d9434fddca8bda772d245312fa58`. All 100 starts reached its period-20 cycle. The GPU run produced 72 circuits for 183 rules with no CPU fallback, took 3.568 seconds, and again returned a 99.900192% lower bound from 3,000 fresh audit draws. The same CLI run uses `--mode tables --starts 100 --audit-samples 3000 --seed 40` with the 183-variable BNET and default horizon and memory. [183-variable GPU reproduction](PHASE8_CANCER_DESKTOP.json)
 
 ## Reproduce
 
