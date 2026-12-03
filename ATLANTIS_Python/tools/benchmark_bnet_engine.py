@@ -28,8 +28,8 @@ def explicit_fixture(path, held, ordered_suffix):
     return load_bnet(path, inputs=inputs, threshold_groups=encoding)
 
 
-def synthetic_controls(directory):
-    rng = np.random.default_rng(741)
+def synthetic_controls(directory, seed=741):
+    rng = np.random.default_rng(seed)
     for n, fanin, disjoint in ((8, 2, True), (12, 3, False), (16, 6, False)):
         names = [f"node-{i}" for i in range(n)]
         rules = {}

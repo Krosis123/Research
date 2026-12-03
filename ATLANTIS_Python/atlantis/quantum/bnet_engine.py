@@ -248,7 +248,7 @@ def _timed_statevectors(backend, circuits, wait, stats):
     return result
 
 
-def _hybrid(network, local, mode, s, memory, initial, validate, wait, stats):
+def _prepare_hybrid(network, local, mode, memory, validate, wait, stats):
     from qiskit import QuantumCircuit, transpile
     from qiskit_aer import AerSimulator
     from .ross.grouped import grouped_circuit
@@ -322,6 +322,11 @@ def _hybrid(network, local, mode, s, memory, initial, validate, wait, stats):
             result[:, network.names.index(name)] = bit
         return validate(result)
 
+    return transition
+
+
+def _hybrid(network, local, mode, s, memory, initial, validate, wait, stats):
+    transition = _prepare_hybrid(network, local, mode, memory, validate, wait, stats)
     started = perf_counter()
     proxy = SimpleNamespace(step=transition, clamped=network.clamped, names=network.names)
     cycles, updates = batch_cycles(proxy, initial, s.horizon)
