@@ -1,0 +1,72 @@
+{
+  "catalog_revision": "314b2fed94689c38d3aaaf8101ed622b3501c7f7",
+  "models": [
+    {
+      "file": "084.bnet",
+      "url": "https://raw.githubusercontent.com/sybila/biodivine-boolean-models/314b2fed94689c38d3aaaf8101ed622b3501c7f7/models/%5Bid-084%5D__%5Bvar-58%5D__%5Bin-23%5D__%5BABA-INDUCED-STOMATAL-CLOSURE%5D/model.bnet",
+      "catalog_id": "084",
+      "source_record": "https://github.com/sybila/biodivine-boolean-models/tree/314b2fed94689c38d3aaaf8101ed622b3501c7f7/models/%5Bid-084%5D__%5Bvar-58%5D__%5Bin-23%5D__%5BABA-INDUCED-STOMATAL-CLOSURE%5D",
+      "sha256": "1c6762ad3375379a13af83388d399abd73cb0be200b4976d2ea45238f2f42d80",
+      "local_export_matches": true
+    },
+    {
+      "file": "133.bnet",
+      "url": "https://raw.githubusercontent.com/sybila/biodivine-boolean-models/314b2fed94689c38d3aaaf8101ed622b3501c7f7/models/%5Bid-133%5D__%5Bvar-8%5D__%5Bin-2%5D__%5BROOT-STEM-CELL-2010%5D/model.bnet",
+      "catalog_id": "133",
+      "source_record": "https://github.com/sybila/biodivine-boolean-models/tree/314b2fed94689c38d3aaaf8101ed622b3501c7f7/models/%5Bid-133%5D__%5Bvar-8%5D__%5Bin-2%5D__%5BROOT-STEM-CELL-2010%5D",
+      "sha256": "92aaa9282e97d878551dca965e1a944c56cb854416386f5a77332713a1ee1d38",
+      "local_export_matches": true
+    },
+    {
+      "file": "cancer183.bnet",
+      "url": "https://raw.githubusercontent.com/sybila/biodivine-boolean-models/314b2fed94689c38d3aaaf8101ed622b3501c7f7/models/%5Bid-211%5D__%5Bvar-183%5D__%5Bin-0%5D__%5BEPITHELIAL-DERIVED-CANCER-CELLS%5D/model.bnet",
+      "catalog_id": "211",
+      "source_record": "https://github.com/sybila/biodivine-boolean-models/tree/314b2fed94689c38d3aaaf8101ed622b3501c7f7/models/%5Bid-211%5D__%5Bvar-183%5D__%5Bin-0%5D__%5BEPITHELIAL-DERIVED-CANCER-CELLS%5D",
+      "sha256": "525f0d1d5429ef0a7eafc2d56705e90bb7d2d9434fddca8bda772d245312fa58",
+      "local_export_matches": true
+    },
+    {
+      "file": "bbm242.bnet",
+      "url": "https://raw.githubusercontent.com/sybila/biodivine-boolean-models/314b2fed94689c38d3aaaf8101ed622b3501c7f7/models/%5Bid-242%5D__%5Bvar-286%5D__%5Bin-85%5D__%5BRHEUMATOID-ARTHRITIS-FIBROBLAST%5D/model.bnet",
+      "catalog_id": "242",
+      "source_record": "https://github.com/sybila/biodivine-boolean-models/tree/314b2fed94689c38d3aaaf8101ed622b3501c7f7/models/%5Bid-242%5D__%5Bvar-286%5D__%5Bin-85%5D__%5BRHEUMATOID-ARTHRITIS-FIBROBLAST%5D",
+      "sha256": "7f0904497ce3dc84fc055c9a5e58a44d34ef278ddf7a6e3233eab38667d8b54b"
+    },
+    {
+      "file": "epidermis300.bnet",
+      "url": "https://raw.githubusercontent.com/sybila/biodivine-boolean-models/314b2fed94689c38d3aaaf8101ed622b3501c7f7/models/%5Bid-247%5D__%5Bvar-280%5D__%5Bin-20%5D__%5BMAMMALIAN-EPIDERMIS%5D/model.bnet",
+      "catalog_id": "247",
+      "source_record": "https://github.com/sybila/biodivine-boolean-models/tree/314b2fed94689c38d3aaaf8101ed622b3501c7f7/models/%5Bid-247%5D__%5Bvar-280%5D__%5Bin-20%5D__%5BMAMMALIAN-EPIDERMIS%5D",
+      "sha256": "41f20d625d02dbeadb164e7c6a95338c46c73f71a5938feaa2ee71f6237fda2f",
+      "local_export_matches": true
+    },
+    {
+      "file": "big_model.bnet",
+      "url": "https://raw.githubusercontent.com/sybila/biodivine-boolean-models/314b2fed94689c38d3aaaf8101ed622b3501c7f7/models/%5Bid-252%5D__%5Bvar-695%5D__%5Bin-65%5D__%5BMAMMALIAN-EPIDERMIS-2D%5D/model.bnet",
+      "catalog_id": "252",
+      "source_record": "https://github.com/sybila/biodivine-boolean-models/tree/314b2fed94689c38d3aaaf8101ed622b3501c7f7/models/%5Bid-252%5D__%5Bvar-695%5D__%5Bin-65%5D__%5BMAMMALIAN-EPIDERMIS-2D%5D",
+      "sha256": "9daed797b2040d48640a3e0985c3bbdba5ce610d2e3287039a47baa1eef79323",
+      "local_export_matches": true
+    },
+    {
+      "file": "metabolism.bnet",
+      "url": "https://raw.githubusercontent.com/sybila/biodivine-boolean-models/314b2fed94689c38d3aaaf8101ed622b3501c7f7/models/%5Bid-263%5D__%5Bvar-313%5D__%5Bin-42%5D__%5BMETABOLISM-TUTORIAL%5D/model.bnet",
+      "catalog_id": "263",
+      "source_record": "https://github.com/sybila/biodivine-boolean-models/tree/314b2fed94689c38d3aaaf8101ed622b3501c7f7/models/%5Bid-263%5D__%5Bvar-313%5D__%5Bin-42%5D__%5BMETABOLISM-TUTORIAL%5D",
+      "sha256": "edfd81476c40ef3d946d44b426c1b8d9b34a4c95ae5e1ff5398adbfdadca01d6",
+      "local_export_matches": true
+    },
+    {
+      "file": "epidermis2d-original.bma.json",
+      "url": "https://raw.githubusercontent.com/sybila/biodivine-boolean-models/314b2fed94689c38d3aaaf8101ed622b3501c7f7/sources/252_MAMMALIAN-EPIDERMIS-2D/source.raw.bma.json",
+      "sha256": "31c5abf122fd6d6306e55222aabb3379b2b476868fd7cddc4394d359eff4dcb0",
+      "local_export_matches": true
+    },
+    {
+      "file": "epidermis2d-original.xml",
+      "url": "https://raw.githubusercontent.com/hallba/BioModelAnalyzer/edd152d899e850a23402b888472dc52f562040fc/Models/xmlForBMA/Skin2D_5X2.xml",
+      "sha256": "d1654ca7b6a83676cc6df47d7e33c6872feb34ad33d4b83b5d7c4ab7d0332d21",
+      "local_export_matches": true
+    }
+  ]
+}

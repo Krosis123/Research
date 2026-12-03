@@ -8,6 +8,8 @@
 
 ## Review the research
 
+[External review candidate](EXTERNAL_REVIEW.md) · [Supervisor briefing](SUPERVISOR_BRIEFING.md)
+
 | Topic | Start here |
 |---|---|
 | Software and methods | [Technical handover](RESEARCH_HANDOVER.md), [architecture](ARCHITECTURE.md) and [quantum correctness](QUANTUM_CORRECTNESS.md) |
