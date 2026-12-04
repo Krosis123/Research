@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Cite the archived software revision and the original ATLANTIS publication where appropriate."
+title: "ATLANTIS"
+type: software
+authors:
+  - name: "ATLANTIS research project"
+version: "1.0.0-rc1"
+repository-code: https://github.com/Krosis123/Research
+commit: c4ae7d0637fb9470c57a3359fa77070ab34c5edf
+license: GPL-3.0-or-later
+references:
+  - type: article
+    title: "ATLANTIS - Attractor Landscape Analysis Toolbox for Cell Fate Discovery and Reprogramming"
+    doi: 10.1038/s41598-018-22031-3

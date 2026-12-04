@@ -1,0 +1,36 @@
+name: CPU research regression
+on:
+  push:
+    branches: [gpu-quantum-research]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      QT_QPA_PLATFORM: offscreen
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y graphviz libegl1 libgl1 libxkbcommon-x11-0
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install graphviz --yes --no-progress
+          'C:\Program Files\Graphviz\bin' | Out-File -FilePath $env:GITHUB_PATH -Append
+      - working-directory: ATLANTIS_Python
+        run: python -m pip install -r requirements.txt z3-solver==5.4.1.0
+      - run: python -m pip check
+      - working-directory: ATLANTIS_Python
+        run: python -m pytest -q
+      - run: python publication/reproduction/validate_publication.py

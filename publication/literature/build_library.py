@@ -83,7 +83,7 @@ def bibliography(records):
     for row in records:
         kind = ("misc" if row["peer_review"] == "preprint" else
                 "inproceedings" if row["type"] == "proceedings-article" else "article")
-        fields = {"title":"{" + escape(row["title"]) + "}", "author":" and ".join(row["authors"]),
+        fields = {"title":"{" + escape(row["title"]) + "}", "author":" and ".join(escape(a) for a in row["authors"]),
                   ("booktitle" if kind=="inproceedings" else "journal" if kind=="article" else "howpublished"):escape(row["venue"]),
                   "year":row["date"][0], "doi":row["doi"], "url":row["stable_url"],
                   **{k:row.get(k) for k in ("volume","pages")}, "number":row.get("issue")}

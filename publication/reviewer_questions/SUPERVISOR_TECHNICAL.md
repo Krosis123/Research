@@ -1,0 +1,9 @@
+# Technical supervisor briefing
+
+The key proof is a bijection from consistent phase-labelled traces to full periodically closed trajectories under a conservative dependency graph. The complement must be a DAG. Least-period divisibility and equivariance under rotations give an exact, reversible divisibility predicate. Unique Boolean substitutions yield a reverse-reconstructible reduced space. This is an identity-discovery space and does not preserve the basin law of arbitrary original starts.
+
+The project tested feedback traces, checkpointed trajectories and structural reduction on matched controls. Proof-oriented cases check phase and register cleanup using analytical probability laws and CPU replay. The most favorable affine case retains its original state dimension after elimination, and classical solvers can exploit it too. The conditioned BBM 242 result and yeast exact period two demonstrate scoped biological feasibility. Local GPU tables process larger models with CPU orchestration, where CPU-generated tables and direct vector methods remain competitive or faster. The independent audit uses original-law starts and freezes verified identities before sampling, so its claim concerns captured mass under explicit source conditions.
+
+The paper should foreground exact reconstruction, verified coherent execution and defensible classical comparisons. Historical file licenses and source transformations matter more than adding speculative speedups. [Claim mapping and proofs](../supplementary/SUPPLEMENT.md) · [Fresh-run data](../../ATLANTIS_Python/docs/PHASE10A_COLD.jsonl) · [Prior-art register](../literature/NOVELTY_REGISTER.md)
+
+In order of importance, confirm theorem usage and dependent assumptions, review which biological contexts belong in the main paper, commission a second-machine run, decide novelty wording after independent search, settle authorship and disclosures, then choose and format for a venue.

@@ -5,6 +5,7 @@ ATLANTIS analyzes synchronous regulatory networks. The Python application includ
 - [Install and launch the desktop app](ATLANTIS_Python/README.md)
 - [Run a BNET model on the GPU](ATLANTIS_Python/docs/BNET_EXECUTION.md)
 - [Find the research reports, proofs and benchmark data](ATLANTIS_Python/docs/README.md)
+- [Publication working materials and reproduction kit](publication/README.md)
 
 | Directory | Contents |
 |---|---|
