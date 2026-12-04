@@ -1,0 +1,100 @@
+\documentclass[11pt]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\input{../tables/evidence.tex}
+\newtheorem{proposition}{Proposition}
+\newcommand{\GF}{\mathbb F_2}
+\newcommand{\bits}{\{0,1\}}
+\title{Feedback-Reduced Coherent Attractor Search in Synchronous Boolean Networks}
+\author{}
+\date{Provisional manuscript for academic review}
+\begin{document}
+\maketitle
+\begin{abstract}
+Exact-period attractor discovery in synchronous Boolean regulatory models is a structured constraint problem. We describe a feedback-trace representation and exact Boolean coordinate elimination that expose this structure to coherent phase search. A reconstructed trace is checked against the original transition rules, while a separate classical audit bounds captured basin mass. On a favorable affine control of period twenty, elimination leaves \AffineSearch{} search wires and the phase oracle executes on \AffineWires{} total simulated wires. A conditioned fibroblast model yields a verified fixed point using a \BBMWires{}-wire reduced oracle. Matched cold-process experiments confirm synthetic improvements at a fixed proposal count but favor optimized classical methods in the tested end-to-end comparisons. The results delimit the practical simulation scope and give evidence for a reproducible methods workflow. Physical or practical quantum advantage and mathematical priority are unestablished.
+\end{abstract}
+
+\section{Introduction}
+Boolean network trajectories idealize discrete regulatory interactions \cite{kauffman}. The original ATLANTIS toolbox supports attractor landscapes and cell-fate exploration \cite{atlantis}. Here the question is which structured predicates can be executed coherently under realistic simulation limits and what that execution adds once a classical solver sees the same structure. Candidate identity, exact target period, and basin mass require different evidence. In particular, a coherent circuit over a reduced domain of consistent traces cannot be interpreted as sampling biological initial conditions. We present a constraint construction, a verification protocol, and matched experiments with successful and rejected cases.
+
+\section{Related work}
+SAT methods encode synchronous cycles through bounded transition unrolling \cite{dubrova}; restricted local rules and graph structure can change the complexity of periodic detection \cite{akutsu,mori,drobyshev}. Feedback determining nodes and Boolean reduction are established \cite{mochizuki,veliz}. The fixed-period affine example also has classical linear-system structure \cite{elspas}. Rossini et al.\ combine reversible synchronous updates with quantum suppression of known attractors \cite{rossini}. Grover and BBHT bounds concern oracle queries \cite{grover,bbht,brassard}; a classical method with access to oracle structure can operate in a different complexity model \cite{whitebox}. We apply conventional reversible computation and Boolean synthesis \cite{bennett,bryant,wille}. Priority for the specific coherent construction remains an author-review question.
+
+\section{Mathematical preliminaries}
+Let \(F:\bits^n\to\bits^n\) be the deterministic synchronous map after explicit clamps. Let \(C(x)\) be the eventual cycle, identified up to rotation. Finite-state repetition implies each start has exactly one eventual cycle. For a start law \(\mu\), the basin mass of cycle \(C\) is \(\mu(\{x:C(x)=C\})\). This differs from the mass of the states on the cycle and from the number of cycle representatives encoded by a quantum label. Synchronous semantics apply throughout. A threshold-encoded multivalued component uses one admissible ordered prefix for each level and is sampled at the level, conditional on its clamps.
+
+\section{Feedback-reduced periodic reconstruction}\label{sec:trace}
+Let \(S\) be a feedback vertex set of a conservative directed dependency graph of \(F\). Remove \(S\) to obtain an acyclic complement. For target period \(p\), a phase-labelled trace specifies \(z_v(t)\) for \(v\in S\) and \(t\bmod p\). Reconstruct complement variables for all times in topological order by
+\begin{equation}
+x_v(t)=F_v(x(t-1\bmod p)).
+\label{eq:trace}
+\end{equation}
+\begin{proposition}
+Projection onto \(S\) is a bijection between phase-labelled closed trajectories of length \(p\) and traces whose extensions satisfy all omitted feedback equations.
+\end{proposition}
+\begin{proof}
+Each nonfeedback vertex depends only on already constructed complement vertices, feedback coordinates or clamps. Equation~\eqref{eq:trace} determines its entire time vector uniquely. Proceed by induction. The resulting state sequence satisfies all complement equations by construction. It closes under \(F\) precisely when the omitted equations hold at each phase. Projection and extension then invert each other.
+\end{proof}
+To require least period \(p\), exclude equality with shifts \(p/q\) for distinct primes \(q\mid p\). Since a closed trajectory has least period dividing \(p\), every smaller period divides one of these shifts. Uniqueness of extension makes time-shift equality on the trace equivalent to equality of the extended orbit. Cyclic rotations of a verified orbit are deduplicated.
+
+\section{Exact structural search reduction}
+Represent residual constraints by square-free monomials in the Boolean quotient \(\GF[z]/(z_i^2-z_i)\). XOR row operations preserve simultaneous zeros. If a row contains \(z_i\) as a lone linear term involving that coordinate, isolate \(z_i=h(z_{-i})\). Substitute this expression into the other rows and into each divisor-exclusion predicate. This is exact: every full solution projects to a reduced one, and every reduced solution has a unique lift obtained by evaluating the definitions in reverse order. Induction proves the result for successive eliminations. Intermediate growth can exceed a bounded synthesis budget. The bijection is on solutions and does not imply that a reduced distribution preserves full-state basin weights.
+
+\section{Reversible quantum oracles and adaptive compilation}
+The predicate compiles to \(U_f\) with
+\[
+ U_f(\lvert x\rangle\lvert b\rangle\lvert0\rangle)
+   =\lvert x\rangle\lvert b\oplus f(x)\rangle\lvert0\rangle.
+\]
+Compute, phase, and inverse give \(\lvert x,0\rangle\mapsto(-1)^{f(x)}\lvert x,0\rangle\). This establishes coherent evaluation by linearity under exact gates. Earlier designs preserve each reversible trajectory history or use checkpointed recomputation; trace compilation instead checks periodic residuals. The bounded adaptive compiler chooses among Boolean lowering strategies according to resource guards. Reducing total wires can increase controlled-gate count and simulation time. Gate basis and scratch allocation must accompany any resource number. Figure~\ref{fig:oracle} shows the data flow.
+\begin{figure}[ht]
+ \centering\includegraphics[width=.98\linewidth]{../figures/02-feedback-oracle.pdf}
+ \caption{Feedback-trace constraint construction, clean marking, and independent replay.}
+ \label{fig:oracle}
+\end{figure}
+
+\section{GPU simulation and rare-basin search}
+Aer GPU statevector execution uses classical CUDA hardware. We require GPU and cuStateVec metadata and check sampled probabilities against independent original-rule references. A dense complex-double vector of width \(w\) needs \(16\,2^w\) bytes before workspace. Tensor contraction and matrix-product states replace that requirement with structure-dependent costs \cite{vidal,markov,quest}. For canonical normalized truncations discarding squared weights \(a_j\), an exact-arithmetic event error bound is \(\min(1,\sum_j\sqrt{a_j})\) by trace-distance composition \cite{fuchs}. Floating diagnostics alone do not certify that bound.
+
+Let \(D\) be the forward-invariant union of known verified cycle states, and let \(H\) be a finite horizon. Terminal exclusion marks \(F^H(x)\notin D\). A start destined for a known cycle can be marked if it has not entered \(D\). The stricter return witness additionally requires \(F^{H+\ell}(x)=F^H(x)\), certifying that the terminal state is on an unknown cycle with least period dividing \(\ell\). The witness can miss longer transients or incompatible periods. A coherent preparation \(A\) with marked mass \(\lambda\) yields ideal amplified mass \(\sin^2((2r+1)\arcsin\sqrt{\lambda})\) after \(r\) iterations. Verification of each proposal is classical and independent of the simulated mask. Trial caps and cached probabilities are disclosed. Neither the amplified stream nor an unknown-count stopping rule supplies an original-law mass estimate \cite{bbht,brassard,montanaro}.
+
+\section{Independent statistical coverage}\label{sec:audit}
+Freeze the discovered verified cycles before drawing a fresh audit. A miss is an unresolved trajectory or a verified cycle outside the frozen set. This indicator dominates undiscovered membership pointwise. For \(m\) IID starts and observed \(k\) misses, the one-sided binomial upper limit \(u\) solves \(\Pr_u[X\le k]=\alpha\) when \(k<m\). Thus \(1-u\) lower-bounds covered mass with confidence at least \(1-\alpha\) under the declared law \cite{clopper,berdahl}. Zero misses give \(\alpha^{1/m}\); empty strata give zero assurance for that weight. Stratified and repeated comparisons require valid confidence allocation, and shared audit draws do not create independent method cohorts.
+
+\section{Experiments and results}
+We assess independent transition replay, phase law, wire count and cache-aware timing separately. Cold replication starts each method in a fresh process on one RTX 4060 Laptop system under WSL2. It does not reset the driver or the OS. Each arm has ten repeats. The original checkpoints record the distinction between compiled-only and executed artifacts. Executed affine period twenty reduces \AffineTrace{} trace coordinates to \AffineSearch{} search bits and \AffineWires{} wires. The \AffineMarked{} marked phase labels represent \AffineCycles{} cycles. This is a favorable synthetic example whose original state is also \AffineSearch{} bits. In BBM 242, the \BBMVariables{}-variable representation fixes \BBMHeld{} input variables at zero. The \BBMWires{}-wire oracle uses \BBMSearch{} search bits. The independently verified result is one fixed point under that context, expanded into the original state.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{llrrr}\toprule
+Case & Method & Median (s) & Q1--Q3 (s) & Rare hit\\\midrule
+\input{../tables/cold.tex}
+\end{tabular}
+\caption{Phase 10A cold repeats. Affine timers include predicate construction and independent checking. The GPU affine arm executes an iterate, whereas enumeration visits every reduced label. Sink uses equal proposals and verified outcomes. Cancer times measure preparation plus the first matched trajectory pass; GPU table generation is local and trajectory assembly is classical.}
+\label{tab:cold}
+\end{table}
+Table~\ref{tab:cold} shows a synthetic proposal-count improvement without a runtime advantage. The delayed-shift control marked \DelayMarked{} starts with terminal exclusion, of which \DelayKnown{} reached the known basin. The error is semantic rather than hardware noise. A capped MPS replay estimated a selected event at \TensorCap\% compared with the exact \TensorExact\%. This is one matched event, where truncation compromised probability accuracy. Independent coverage for the conditioned fibroblast model is shown in Table~\ref{tab:coverage}. Larger local-model evaluations do not represent global coherent simulations.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrr}\toprule
+Discovery set & Audit draws & Lower coverage\\\midrule
+\input{../tables/coverage.tex}
+\end{tabular}
+\caption{Phase 6E BBM 242 coverage under a fixed sampling law. The comparisons use simultaneous confidence allocation; the CPU trajectory and combined arms reached the same bound.}
+\label{tab:coverage}
+\end{table}
+
+\section{Limitations and discussion}
+Conditioned biological contexts do not generalize to free external inputs. Phase enumeration covers only declared periods, and a high basin bound allows some rare attractors to remain undiscovered. Limited held-out biological evidence, a single timing host, and process-level cold starts limit performance claims. SAT solver exhaustion in this package is solver reported. Compiled-only wide circuits and rejected symbolic compositions are retained. The logical update score omits compilation, gates, diffusion and device overhead and is a sensitivity measure. The reviewer should assess whether the exact construction and explicit comparisons merit a methods paper, how the closest constraint literature bears on originality, and which independent biological and hardware replications are necessary.
+
+\section{Conclusion}
+Feedback reconstruction and exact elimination make selected coherent periodic predicates small enough for verified commodity GPU simulation. The scientific value lies in identifying conditions and failure modes, including strong classical baselines, rather than claiming practical or physical quantum advantage.
+
+\section{Data and software availability}
+The audited release candidate is \texttt{atlantis-research-v1.0.0-rc1}. The publication package includes raw JSON/JSONL records, generated tables, model URI and SHA-256 manifest, environment locks and reproduction drivers. The supplement maps each quantitative claim to its source record and command. External inputs are fetched from pinned sources where model rights remain with the original holders. Long-term archival identifiers, author affiliations and funding statements require author approval.
+\bibliographystyle{plain}
+\bibliography{../bibliography/references}
+\end{document}

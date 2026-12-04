@@ -1,0 +1,9 @@
+*.pdf
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+*.toc
+*.nav
+*.snm
