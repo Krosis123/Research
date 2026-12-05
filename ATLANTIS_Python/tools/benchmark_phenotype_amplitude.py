@@ -52,11 +52,12 @@ def interval_result(estimate, components, truth, tolerance):
                 covers_at_target_width=covers and span is not None and span <= 2*tolerance)
 
 
-def experiment(model):
+def experiment(model, *, optimized=False, replicates=32, seed=13828):
     rounds = (0, 1, 2, 4)
-    shots, replicates = 32, 32
+    shots = 32
     tolerance, confidence = .04, .95
-    comparable = shots*sum(2*depth+1 for depth in rounds)
+    calls_per_layer_set = sum(depth+1 if optimized else 2*depth+1 for depth in rounds)
+    comparable = shots*calls_per_layer_set
     with load_case(model, "apoptosis", 4) as (network, target, sites, background, ticks, wanted, case):
         device = _device()
         if not device or device["free_mib"] < 1:
@@ -65,7 +66,7 @@ def experiment(model):
         began = perf_counter()
         cone = pulse_cone(network, target, sites, background, ticks)
         oracle = compile_intervention(cone, len(sites), target_value=wanted)
-        circuits = [oracle.amplified(depth, measure_flag=True) for depth in rounds]
+        circuits = [oracle.amplified(depth, measure_flag=True, optimized=optimized) for depth in rounds]
         construction = perf_counter()-began
         began = perf_counter()
         compiled = transpile(circuits, basis_gates=["u", "cx"], optimization_level=1, seed_transpiler=19,
@@ -75,7 +76,7 @@ def experiment(model):
         monitor = Thread(target=monitor_gpu, args=(stop, samples_device), daemon=True)
         monitor.start()
         try:
-            memories, gpu = dense_shots(compiled, shots*replicates, budget, 13828)
+            memories, gpu = dense_shots(compiled, shots*replicates, budget, seed)
         finally:
             stop.set()
             monitor.join(timeout=3.5)
@@ -86,11 +87,13 @@ def experiment(model):
         exact = reference(network, target, sites, background, ticks, wanted, np.arange(1 << len(sites)))
         truth = float(exact.mean())
         exact_seconds = perf_counter()-began
-        rng = np.random.default_rng(13829)
+        rng = np.random.default_rng(seed+1)
         began = perf_counter()
-        candidates = rng.integers(0, 1 << len(sites), size=(replicates, comparable))
+        classical_benchmarks = (576, 704) if optimized else ()
+        max_classical_calls = max((comparable, *classical_benchmarks))
+        candidates = rng.integers(0, 1 << len(sites), size=(replicates, max_classical_calls))
         mc_shots = reference(network, target, sites, background, ticks, wanted, candidates)
-        mc_counts = mc_shots.sum(axis=1)
+        mc_counts = mc_shots[:, :comparable].sum(axis=1)
         mc_execution = perf_counter()-began
 
         theta = np.linspace(0, np.pi/2, 8193)
@@ -110,7 +113,9 @@ def experiment(model):
 
         def aggregate(rows):
             widths = [row["span"] for row in rows if row["span"] is not None]
-            return dict(median_absolute_error=float(np.median([abs(row["estimate"]-truth) for row in rows])),
+            joint = sum(row["covers_at_target_width"] and row["estimates_within_tolerance"] for row in rows)
+            return dict(joint_target_passes=joint, empirical_joint_95_interval=clopper_pearson(joint, len(rows), .05),
+                        median_absolute_error=float(np.median([abs(row["estimate"]-truth) for row in rows])),
                         median_interval_span=float(np.median(widths)) if widths else None,
                         covered=sum(row["covers_truth"] for row in rows),
                         estimates_within_tolerance=sum(row["estimates_within_tolerance"] for row in rows),
@@ -119,7 +124,7 @@ def experiment(model):
 
         lower_budgets = []
         for small in (8, 16):
-            calls = small*sum(2*depth+1 for depth in rounds)
+            calls = small*calls_per_layer_set
             tallies = shot_blocks[:, :, :small].sum(axis=2).T
             qresults = []
             for tally in tallies:
@@ -134,10 +139,18 @@ def experiment(model):
                                       quantum_counts=tallies.tolist(), classical_counts=classical_counts.tolist(),
                                       quantum=aggregate(qresults), classical=aggregate(cresults)))
 
-        return dict(case, device=device["name"], memory_budget_mib=budget,
+        extended_classical = {}
+        for calls in classical_benchmarks:
+            tallies = mc_shots[:, :calls].sum(axis=1)
+            scored = [interval_result(float(hit/calls), [clopper_pearson(int(hit), calls, 1-confidence)],
+                                      truth, tolerance) for hit in tallies]
+            extended_classical[calls] = dict(aggregate(scored), counts=tallies.tolist())
+
+        return dict(case, device=device["name"], memory_budget_mib=budget, optimized=optimized, seed=seed,
+                    extra_classical_budgets=extended_classical, comparable_predicate_calls=comparable,
                     search_bits=len(sites), total_wires=oracle.compute.num_qubits, scratch_wires=len(oracle.work)+1,
                     quantum_rounds=rounds, shots_per_round_per_replicate=shots, replicates=replicates,
-                    forward_inverse_and_terminal_predicate_calls_per_replicate=comparable,
+                    forward_inverse_and_terminal_predicate_calls_per_replicate=None if optimized else comparable,
                     quantum_phase_oracle_calls_per_replicate=shots*sum(rounds),
                     state_preparations_per_replicate=shots*len(rounds),
                     construction_seconds=construction, compilation_seconds=compilation,
@@ -158,8 +171,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--kickback", action="store_true")
+    parser.add_argument("--replicates", type=int, choices=(32, 128, 256), default=32)
+    parser.add_argument("--seed", type=int, default=13828)
     args = parser.parse_args()
-    data = experiment(args.model)
+    data = experiment(args.model, optimized=args.kickback, replicates=args.replicates, seed=args.seed)
     args.output.write_text(json.dumps(data, indent=2)+"\n", encoding="utf-8")
     print(json.dumps({key: data[key] for key in ("source_exact_probability", "quantum_aggregate", "classical_aggregate")}),
           flush=True)

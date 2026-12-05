@@ -4,6 +4,7 @@ from functools import lru_cache
 from math import pi
 
 from qiskit import QuantumCircuit
+from qiskit.synthesis import synth_mcx_1_clean_kg24
 
 from ..bnet import BnetRule
 from .reversible_bnet import anf_lowering, select, _connected
@@ -96,14 +97,16 @@ def pulse_cone(network, target, candidates, background, ticks):
     return ReducedRule(reduced, positions[root], sources)
 
 
-def controlled_x(circuit, controls, target, scratch):
+def controlled_x(circuit, controls, target, scratch, *, relative_phase=False):
     """Toggle the target using a reversible AND chain and clean reusable work wires."""
     if len(controls) < 3 or len(scratch) < len(controls)-2:
         return circuit.mcx(list(controls), target) if controls else circuit.x(target)
     compute = circuit.copy_empty_like()
     carry = controls[0]
     for control, wire in zip(controls[1:-1], scratch[:len(controls)-2], strict=True):
-        compute.ccx(carry, control, wire)
+        # The intervening target gate leaves the AND workspace untouched.
+        # Paired relative phases therefore cancel under the inverse.
+        (compute.rccx if relative_phase else compute.ccx)(carry, control, wire)
         carry = wire
     circuit.compose(compute, inplace=True)
     circuit.ccx(carry, controls[-1], target)
@@ -119,35 +122,56 @@ class InterventionOracle:
     strategy: str
     symbolic_nodes: int
     essential_inputs: int
+    evolution: QuantumCircuit | None = None
+    flag_logic: QuantumCircuit | None = None
 
-    def phase(self):
-        circuit = self.compute.copy()
-        circuit.z(self.output)
-        circuit.compose(self.compute.inverse(), inplace=True)
+    def prepare_flag(self, circuit):
+        circuit.x(self.output)
+        circuit.h(self.output)
+
+    def phase(self, *, optimized=False):
+        if optimized:
+            circuit = self.compute.copy_empty_like()
+            self.prepare_flag(circuit)
+            circuit.compose(self.compute, inplace=True)
+            circuit.h(self.output)
+            circuit.x(self.output)
+        else:
+            circuit = self.compute.copy()
+            circuit.z(self.output)
+            circuit.compose(self.compute.inverse(), inplace=True)
         return circuit
 
-    def amplified(self, rounds, *, measure_flag=False):
-        if not 0 <= rounds <= 8:
-            raise ValueError("Use at most eight amplification rounds per circuit")
+    def diffuser(self, *, optimized=False):
+        diffuser = self.compute.copy_empty_like()
+        diffuser.h(self.search)
+        diffuser.x(self.search)
+        target = self.search[-1]
+        diffuser.h(target)
+        controlled_x(diffuser, self.search[:-1], target, self.work, relative_phase=optimized)
+        diffuser.h(target)
+        diffuser.x(self.search)
+        diffuser.h(self.search)
+        diffuser.global_phase = pi
+        return diffuser
+
+    def amplified(self, rounds, *, measure_flag=False, optimized=False):
+        check_rounds(rounds)
         circuit = self.compute.copy_empty_like()
         circuit.h(self.search)
         if rounds:
-            reflection = self.phase()
-            # Conjugate the last target of the controlled-X by H to obtain controlled-Z.
-            mark = circuit.copy_empty_like()
-            mark.h(self.search[-1])
-            controlled_x(mark, self.search[:-1], self.search[-1], self.work)
-            mark.h(self.search[-1])
-            diffuser = circuit.copy_empty_like()
-            diffuser.h(self.search)
-            diffuser.x(self.search)
-            diffuser.compose(mark, inplace=True)
-            diffuser.x(self.search)
-            diffuser.h(self.search)
-            diffuser.global_phase = pi
+            # A clean XOR into |-> gives exactly the predicate phase. Keep
+            # the flag in that eigenstate across all rounds and restore it once.
+            reflection = self.compute if optimized else self.phase()
+            diffuser = self.diffuser(optimized=optimized)
+            if optimized:
+                self.prepare_flag(circuit)
             for _ in range(rounds):
                 circuit.compose(reflection, inplace=True)
                 circuit.compose(diffuser, inplace=True)
+            if optimized:
+                circuit.h(self.output)
+                circuit.x(self.output)
         if measure_flag:
             from qiskit import ClassicalRegister
 
@@ -173,6 +197,66 @@ def signed_disjunction(rule):
             return None
         literals[left] = inverted
     return literals
+
+
+def check_rounds(rounds):
+    if not 0 <= rounds <= 32:
+        raise ValueError("Use at most 32 amplification rounds per circuit")
+
+
+def _multi_z(circuit):
+    if circuit.num_qubits == 1:
+        circuit.z(0)
+    else:
+        circuit.mcp(pi, list(range(circuit.num_qubits-1)), circuit.num_qubits-1)
+
+
+def disjunction_phase(rule, search_bits, *, target_value=1):
+    """Compile a literal disjunction directly into a product-controlled Z."""
+    literals = signed_disjunction(rule)
+    if target_value not in (0, 1) or not literals or set(literals) != set(range(search_bits)):
+        raise ValueError("Product-phase synthesis requires a disjunction of distinct search literals")
+    circuit = QuantumCircuit(search_bits)
+    negative = [i for i, inverted in literals.items() if not inverted]
+    if negative:
+        circuit.x(negative)
+    _multi_z(circuit)
+    if negative:
+        circuit.x(negative)
+    if target_value:
+        circuit.global_phase = pi
+    return circuit
+
+
+def product_diffuser(search_bits):
+    """Reflect about the uniform state using a product-controlled Z."""
+    circuit = QuantumCircuit(search_bits)
+    circuit.h(range(search_bits))
+    circuit.x(range(search_bits))
+    _multi_z(circuit)
+    circuit.x(range(search_bits))
+    circuit.h(range(search_bits))
+    circuit.global_phase = pi
+    return circuit
+
+
+def lower_product_phases(circuit):
+    """Lower standard MCPhase(pi) gates with one reusable clean workspace wire."""
+    width = circuit.num_qubits
+    if width < 4:
+        return circuit.copy()
+    lowered = QuantumCircuit(width+1, global_phase=circuit.global_phase)
+    for operation in circuit.data:
+        qubits = [circuit.find_bit(qubit).index for qubit in operation.qubits]
+        gate = operation.operation
+        if gate.name == "mcphase" and len(qubits) >= 4 and float(gate.params[0]) == pi:
+            target = qubits[-1]
+            lowered.h(target)
+            lowered.compose(synth_mcx_1_clean_kg24(len(qubits)-1), qubits=[*qubits, width], inplace=True)
+            lowered.h(target)
+        else:
+            lowered.append(gate, qubits)
+    return lowered
 
 
 def compile_intervention(rule, search_bits, *, target_value=1, strategy="adaptive", width_limit=40):
@@ -263,9 +347,10 @@ def compile_two_tick_checkpoint(network, target, candidates, background, *, targ
 
     for oracle, wire in zip(first_oracles, checkpoint, strict=True):
         append(prepare, oracle, inputs, wire)
-    predicate = prepare.copy()
-    append(predicate, second_oracle, checkpoint, output)
+    flag_logic = prepare.copy_empty_like()
+    append(flag_logic, second_oracle, checkpoint, output)
+    predicate = prepare.compose(flag_logic)
     predicate.compose(prepare.inverse(), inplace=True)
     cone = pulse_cone(network, target, candidates, background, 2)
     return InterventionOracle(predicate, inputs, (*checkpoint, *scratch), output, "two-tick checkpoint",
-                              len(cone.instructions), len(cone.sources))
+                              len(cone.instructions), len(cone.sources), prepare, flag_logic)
