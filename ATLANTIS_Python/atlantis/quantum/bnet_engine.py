@@ -265,18 +265,29 @@ def _timed_statevectors(backend, circuits, wait, stats):
     timeout = wait()
     started = perf_counter()
     job = backend.run(circuits, shots=1)
+    submitted = perf_counter()
     try:
         result = job.result(timeout=timeout)
     except TimeoutError as error:
         job.cancel()
         raise ExecutionUnavailable("GPU job exceeded the deadline") from error
     stats["gpu_seconds"] += perf_counter()-started
+    stats["gpu_submit_seconds"] = stats.get("gpu_submit_seconds", 0.) + submitted-started
     if not result.success or len(result.results) != len(circuits):
         raise ExecutionUnavailable(f"Aer GPU execution failed: {result.status}")
+    by_width = stats.setdefault("gpu_experiments_by_width", {})
     for item in result.results:
         meta = item.metadata or {}
         if meta.get("device") != "GPU" or meta.get("cuStateVec_enable") is not True:
             raise ExecutionUnavailable("Aer metadata did not confirm GPU cuStateVec execution")
+        width = str(meta.get("num_qubits", "unknown"))
+        bucket = by_width.setdefault(width, dict(circuits=0, reported_seconds=0., timed=0, reported_memory_mib=0))
+        bucket["circuits"] += 1
+        bucket["reported_memory_mib"] = max(bucket["reported_memory_mib"], meta.get("required_memory_mb") or 0)
+        duration = getattr(item, "time_taken", None)
+        if duration is not None:
+            bucket["timed"] += 1
+            bucket["reported_seconds"] += duration
     stats["metadata"] = result.results[0].metadata
     stats["circuits"] += len(circuits)
     stats["gpu_jobs"] = stats.get("gpu_jobs", 0) + 1
@@ -349,9 +360,13 @@ def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_
         else:
             result = np.empty_like(rows)
             queue = []
+            pending = perf_counter()
 
             def flush():
+                nonlocal pending
+                stats["direct_prepare_seconds"] = stats.get("direct_prepare_seconds", 0.) + perf_counter()-pending
                 values = _timed_statevectors(backend, [job[0] for job in queue], wait, stats)
+                received = perf_counter()
                 for position, (_, module, indices) in enumerate(queue):
                     probabilities = values.data(position)["probabilities"]
                     label = int(np.argmax(probabilities))
@@ -361,6 +376,8 @@ def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_
                     stats["max_output_probability_error"] = max(stats["max_output_probability_error"], error)
                     result[np.ix_(indices, module.outputs)] = (label >> np.arange(len(module.outputs))) & 1
                 queue.clear()
+                pending = perf_counter()
+                stats["direct_decode_seconds"] = stats.get("direct_decode_seconds", 0.) + pending-received
 
             for circuit, m in zip(circuits, modules, strict=True):
                 local_inputs = rows[:, m.inputs]
