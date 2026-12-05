@@ -1,0 +1,253 @@
+{
+  "model_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+  "target": "v_apoptosis_fibroblast_phenotype",
+  "target_value": 1,
+  "ticks": 2,
+  "candidates": [
+    "v_BAD_Fibroblast___Mitochondrion",
+    "v_AKT2_phosphorylated",
+    "v_CASP8_Fibroblast___Cytoplasm",
+    "v_Apoptosome_complex",
+    "v_FADD_Fibroblast___Cytoplasm",
+    "v_CFLAR_Fibroblast___Cytoplasm_active",
+    "v_BCL2L11_Fibroblast___Cytoplasm_active",
+    "v_BCL2L11_Fibroblast___Cytoplasm"
+  ],
+  "initially_on_sites": [
+    "v_AKT2_phosphorylated",
+    "v_CFLAR_Fibroblast___Cytoplasm_active"
+  ],
+  "fixed_input_count": 223,
+  "nonzero_fixed_inputs": [
+    "v_MIR192_rna"
+  ],
+  "case": "apoptosis",
+  "search_bits": 8,
+  "strategy": "legacy",
+  "backend": "dense",
+  "rounds": 4,
+  "memory_budget_bytes": 4294967296,
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "ordering": "interleaved",
+  "optimization_level": 1,
+  "symbolic_s": 0.0017248650000283305,
+  "construction_s": 0.02508762799999431,
+  "compilation_s": 0.08008238999997275,
+  "assembled": {
+    "width": 14,
+    "gates": 2173,
+    "depth": 1317,
+    "two_qubit": 984
+  },
+  "blocks": {
+    "state_preparation": {
+      "width": 14,
+      "gates": 8,
+      "depth": 1,
+      "two_qubit": 0
+    },
+    "reversible_predicate": {
+      "width": 14,
+      "gates": 229,
+      "depth": 126,
+      "two_qubit": 106
+    },
+    "phase_oracle": {
+      "width": 14,
+      "gates": 384,
+      "depth": 240,
+      "two_qubit": 180
+    },
+    "diffusion": {
+      "width": 14,
+      "gates": 168,
+      "depth": 97,
+      "two_qubit": 66
+    },
+    "regulatory_evolution": {
+      "width": 14,
+      "gates": 51,
+      "depth": 13,
+      "two_qubit": 22
+    },
+    "terminal_predicate": {
+      "width": 14,
+      "gates": 106,
+      "depth": 79,
+      "two_qubit": 44
+    },
+    "erase_evolution": {
+      "width": 14,
+      "gates": 51,
+      "depth": 13,
+      "two_qubit": 22
+    },
+    "phase_mark": {
+      "width": 14,
+      "gates": 1,
+      "depth": 1,
+      "two_qubit": 0
+    },
+    "uncompute_predicate": {
+      "width": 14,
+      "gates": 227,
+      "depth": 130,
+      "two_qubit": 106
+    }
+  },
+  "status": "passed",
+  "gpu": {
+    "backend_setup_s": 0.09195097500003158,
+    "run_readback_s": [
+      0.2831925129999604,
+      0.07332585800003244,
+      0.0676540840000257
+    ],
+    "metadata": {
+      "time_taken": 0.041778244,
+      "num_bind_params": 1,
+      "parallel_state_update": 2,
+      "parallel_shots": 1,
+      "required_memory_mb": 1,
+      "input_qubit_map": [
+        [
+          13,
+          13
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          9,
+          9
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          12,
+          12
+        ]
+      ],
+      "max_gpu_memory_mb": 8187,
+      "method": "statevector",
+      "device": "GPU",
+      "num_qubits": 14,
+      "active_input_qubits": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "num_clbits": 0,
+      "remapped_qubits": false,
+      "cuStateVec_enable": true,
+      "runtime_parameter_bind": false,
+      "max_memory_mb": 4096,
+      "target_gpus": [
+        0
+      ],
+      "noise": "ideal",
+      "measure_sampling": true,
+      "batched_shots_optimization": false,
+      "result_subtypes": {
+        "statevector": "single"
+      },
+      "result_types": {
+        "statevector": "save_statevector"
+      },
+      "fusion": {
+        "applied": false,
+        "max_fused_qubits": 5,
+        "threshold": 14,
+        "enabled": true
+      }
+    }
+  },
+  "parity": {
+    "amplitude_error": 5.693335643810671e-16,
+    "scratch_probability_residual": 0.0,
+    "norm": 0.9999999999999869
+  },
+  "measured_marked_probability": 0.3972089347464744,
+  "ideal_marked_probability": 0.3972089347464788,
+  "marked_probability_error": 4.385380947269368e-15,
+  "checked_amplitudes": 256,
+  "marked": 87,
+  "truth_sha256": "77d19d63d99a8e6229b22fb0935fe25c22e0e4577bf173a36d2f1e043fb812a7",
+  "phase_oracle_calls": 4,
+  "final_verification_calls": 1,
+  "state_preparations": 1,
+  "comparable_predicate_calls": 9,
+  "legacy_reference_call_budget": 9,
+  "classical": {
+    "draws_with_replacement_to_match": 2,
+    "draws_without_replacement_to_match": 2,
+    "uniform_success_at_quantum_budget": 0.9761866413037005,
+    "without_replacement_success_at_quantum_budget": 0.9778956804470177
+  },
+  "conservative_classical": {
+    "draws_with_replacement_to_match": 2,
+    "draws_without_replacement_to_match": 2,
+    "uniform_success_at_quantum_budget": 0.9761866413037005,
+    "without_replacement_success_at_quantum_budget": 0.9778956804470177
+  },
+  "classical_exhaustive_s": 0.0018462130000216348,
+  "classical_exact_assignments": 256,
+  "classical_structure": {
+    "witness": 194,
+    "partial_evaluations": 12,
+    "search_s": 4.173600001422528e-05,
+    "verification_s": 0.0015705030000390252
+  },
+  "device_peak_sample_mib": 1802,
+  "device_utilization_peak": 22
+}

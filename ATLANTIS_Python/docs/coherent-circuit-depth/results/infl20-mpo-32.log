@@ -1,0 +1,269 @@
+1562 ms cuTensorNet version = 2.15.0
+1563 ms Beginning network state creation...
+1733 ms The memory limit is 4.00 GiB.
+2149 ms The network state has been created.
+2176 ms Beginning network operator creation...
+2187 ms The network operator has been created.
+2188 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2189 ms Network operator has been applied to the state with an ID (41)
+2193 ms Beginning network operator creation...
+2201 ms The network operator has been created.
+2201 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2213 ms Network operator has been applied to the state with an ID (101)
+2219 ms Beginning network operator creation...
+2229 ms The network operator has been created.
+2230 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2230 ms Network operator has been applied to the state with an ID (161)
+2234 ms Beginning network operator creation...
+2246 ms The network operator has been created.
+2247 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2248 ms Network operator has been applied to the state with an ID (221)
+2252 ms Beginning network operator creation...
+2262 ms The network operator has been created.
+2263 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2264 ms Network operator has been applied to the state with an ID (281)
+2268 ms Beginning network operator creation...
+2278 ms The network operator has been created.
+2279 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2279 ms Network operator has been applied to the state with an ID (341)
+2284 ms Beginning network operator creation...
+2294 ms The network operator has been created.
+2295 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2295 ms Network operator has been applied to the state with an ID (401)
+2299 ms Beginning network operator creation...
+2309 ms The network operator has been created.
+2310 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2311 ms Network operator has been applied to the state with an ID (461)
+2315 ms Beginning network operator creation...
+2323 ms The network operator has been created.
+2324 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2325 ms Network operator has been applied to the state with an ID (521)
+2330 ms Beginning network operator creation...
+2344 ms The network operator has been created.
+2345 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2346 ms Network operator has been applied to the state with an ID (581)
+2350 ms Beginning network operator creation...
+2358 ms The network operator has been created.
+2359 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2359 ms Network operator has been applied to the state with an ID (641)
+2363 ms Beginning network operator creation...
+2371 ms The network operator has been created.
+2371 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2372 ms Network operator has been applied to the state with an ID (701)
+2376 ms Beginning network operator creation...
+2385 ms The network operator has been created.
+2386 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2386 ms Network operator has been applied to the state with an ID (761)
+2391 ms Beginning network operator creation...
+2400 ms The network operator has been created.
+2401 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2401 ms Network operator has been applied to the state with an ID (821)
+2405 ms Beginning network operator creation...
+2418 ms The network operator has been created.
+2419 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2419 ms Network operator has been applied to the state with an ID (881)
+2424 ms Beginning network operator creation...
+2429 ms The network operator has been created.
+2430 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2430 ms Network operator has been applied to the state with an ID (941)
+2435 ms Beginning network operator creation...
+2444 ms The network operator has been created.
+2444 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2445 ms Network operator has been applied to the state with an ID (1001)
+2450 ms Beginning network operator creation...
+2460 ms The network operator has been created.
+2460 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2461 ms Network operator has been applied to the state with an ID (1061)
+2466 ms Beginning network operator creation...
+2476 ms The network operator has been created.
+2476 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2477 ms Network operator has been applied to the state with an ID (1121)
+2482 ms Beginning network operator creation...
+2491 ms The network operator has been created.
+2492 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2493 ms Network operator has been applied to the state with an ID (1181)
+2497 ms Beginning network operator creation...
+2507 ms The network operator has been created.
+2507 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2508 ms Network operator has been applied to the state with an ID (1241)
+2513 ms Beginning network operator creation...
+2522 ms The network operator has been created.
+2523 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2524 ms Network operator has been applied to the state with an ID (1301)
+2528 ms Beginning network operator creation...
+2540 ms The network operator has been created.
+2540 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2541 ms Network operator has been applied to the state with an ID (1361)
+2546 ms Beginning network operator creation...
+2558 ms The network operator has been created.
+2559 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2560 ms Network operator has been applied to the state with an ID (1421)
+2564 ms Beginning network operator creation...
+2578 ms The network operator has been created.
+2579 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2580 ms Network operator has been applied to the state with an ID (1481)
+2585 ms Beginning network operator creation...
+2605 ms The network operator has been created.
+2606 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2610 ms Network operator has been applied to the state with an ID (1541)
+2632 ms Beginning network operator creation...
+2644 ms The network operator has been created.
+2645 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2646 ms Network operator has been applied to the state with an ID (1601)
+2651 ms Beginning network operator creation...
+2663 ms The network operator has been created.
+2664 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2665 ms Network operator has been applied to the state with an ID (1661)
+2670 ms Beginning network operator creation...
+2675 ms The network operator has been created.
+2676 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2677 ms Network operator has been applied to the state with an ID (1721)
+2681 ms Beginning network operator creation...
+2690 ms The network operator has been created.
+2690 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2691 ms Network operator has been applied to the state with an ID (1781)
+2696 ms Beginning network operator creation...
+2708 ms The network operator has been created.
+2709 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2710 ms Network operator has been applied to the state with an ID (1841)
+2715 ms Beginning network operator creation...
+2727 ms The network operator has been created.
+2727 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2728 ms Network operator has been applied to the state with an ID (1901)
+2733 ms Beginning network operator creation...
+2743 ms The network operator has been created.
+2744 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2745 ms Network operator has been applied to the state with an ID (1961)
+2749 ms Beginning network operator creation...
+2763 ms The network operator has been created.
+2764 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2765 ms Network operator has been applied to the state with an ID (2021)
+2770 ms Beginning network operator creation...
+2788 ms The network operator has been created.
+2789 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2791 ms Network operator has been applied to the state with an ID (2081)
+2795 ms Beginning network operator creation...
+2810 ms The network operator has been created.
+2810 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2812 ms Network operator has been applied to the state with an ID (2141)
+2817 ms Beginning network operator creation...
+2831 ms The network operator has been created.
+2832 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2833 ms Network operator has been applied to the state with an ID (2201)
+2837 ms Beginning network operator creation...
+2850 ms The network operator has been created.
+2850 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2851 ms Network operator has been applied to the state with an ID (2261)
+2855 ms Beginning network operator creation...
+2870 ms The network operator has been created.
+2870 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2872 ms Network operator has been applied to the state with an ID (2321)
+2876 ms Beginning network operator creation...
+2882 ms The network operator has been created.
+2883 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2883 ms Network operator has been applied to the state with an ID (2381)
+2889 ms Beginning network operator creation...
+2898 ms The network operator has been created.
+2899 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2900 ms Network operator has been applied to the state with an ID (2441)
+2904 ms Beginning network operator creation...
+2916 ms The network operator has been created.
+2917 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2918 ms Network operator has been applied to the state with an ID (2501)
+2922 ms Beginning network operator creation...
+2931 ms The network operator has been created.
+2932 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2933 ms Network operator has been applied to the state with an ID (2561)
+2938 ms Beginning network operator creation...
+2947 ms The network operator has been created.
+2948 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2949 ms Network operator has been applied to the state with an ID (2621)
+2953 ms Beginning network operator creation...
+2963 ms The network operator has been created.
+2964 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2964 ms Network operator has been applied to the state with an ID (2681)
+2969 ms Beginning network operator creation...
+2979 ms The network operator has been created.
+2980 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+2981 ms Network operator has been applied to the state with an ID (2741)
+2986 ms Beginning network operator creation...
+2998 ms The network operator has been created.
+2999 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+3000 ms Network operator has been applied to the state with an ID (2801)
+3005 ms Beginning network operator creation...
+3015 ms The network operator has been created.
+3015 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+3017 ms Network operator has been applied to the state with an ID (2861)
+3022 ms Beginning network operator creation...
+3032 ms The network operator has been created.
+3032 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+3035 ms Network operator has been applied to the state with an ID (2921)
+3040 ms Beginning network operator creation...
+3050 ms The network operator has been created.
+3050 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+3051 ms Network operator has been applied to the state with an ID (2981)
+3057 ms Beginning network operator creation...
+3068 ms The network operator has been created.
+3069 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+3070 ms Network operator has been applied to the state with an ID (3041)
+3073 ms Beginning network operator creation...
+3083 ms The network operator has been created.
+3084 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+3085 ms Network operator has been applied to the state with an ID (3101)
+3090 ms Beginning network operator creation...
+3095 ms The network operator has been created.
+3097 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+3098 ms Network operator has been applied to the state with an ID (3161)
+3102 ms Beginning network operator creation...
+3110 ms The network operator has been created.
+3111 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+3112 ms Network operator has been applied to the state with an ID (3221)
+3117 ms Beginning network operator creation...
+3128 ms The network operator has been created.
+3128 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+3130 ms Network operator has been applied to the state with an ID (3281)
+3134 ms Beginning network operator creation...
+3143 ms The network operator has been created.
+3144 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+3145 ms Network operator has been applied to the state with an ID (3341)
+3150 ms Beginning network operator creation...
+3160 ms The network operator has been created.
+3161 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+3162 ms Network operator has been applied to the state with an ID (3401)
+3166 ms Beginning network operator creation...
+3176 ms The network operator has been created.
+3177 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+3178 ms Network operator has been applied to the state with an ID (3461)
+3182 ms Beginning network operator creation...
+3193 ms The network operator has been created.
+3193 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+3194 ms Network operator has been applied to the state with an ID (3521)
+3199 ms Beginning network operator creation...
+3209 ms The network operator has been created.
+3210 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+3211 ms Network operator has been applied to the state with an ID (3581)
+3216 ms Beginning network operator creation...
+3227 ms The network operator has been created.
+3227 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+3229 ms Network operator has been applied to the state with an ID (3641)
+3233 ms Beginning network operator creation...
+3244 ms The network operator has been created.
+3244 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+3246 ms Network operator has been applied to the state with an ID (3701)
+3253 ms Beginning network operator creation...
+3264 ms The network operator has been created.
+3265 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+3266 ms Network operator has been applied to the state with an ID (3761)
+3271 ms Beginning network operator creation...
+3282 ms The network operator has been created.
+3282 ms MPO with coeff 1 acting on [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] have been appended.
+3284 ms Network operator has been applied to the state with an ID (3821)
+3312 ms The target MPS state has been set.
+3313 ms Beginning state computation...
+3314 ms Starting preparing state computation with blocking set to True...
+3651 ms The preparation of state computation took 336.098 ms to complete.
+3652 ms The workspace size requirements range from 293.09 MiB to 293.09 MiB.
+3653 ms The scratch workspace size has been set to 293.09 MiB.
+3654 ms The cache workspace size has been set to 0.00 B.
+3656 ms Total flop count for state computation = 0.0 GFlop
+3657 ms Starting state computation with blocking set to True...

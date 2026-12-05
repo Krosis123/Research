@@ -1,0 +1,107 @@
+{
+  "model_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+  "target": "v_inflammation_signal_phenotype",
+  "target_value": 0,
+  "ticks": 1,
+  "candidates": [
+    "v_AREG_M1_macrophage___Secreted_components",
+    "v_CCL2_Fibroblast___secreted_components",
+    "v_CCL2_M1_macrophage___Extracellular_Space",
+    "v_CCL2_M1_macrophage___Secreted_components",
+    "v_CCL3_M1_macrophage___Secreted_components",
+    "v_CCL3_TH1___secreted_components",
+    "v_CCL4_TH1___secreted_components",
+    "v_CCL5_Fibroblast___secreted_components",
+    "v_CCL5_M1_macrophage___Secreted_components",
+    "v_CCL5_TH1___secreted_components",
+    "v_CXCL10_Fibroblast___secreted_components",
+    "v_CXCL10_TH1___secreted_components",
+    "v_CXCL9_Fibroblast___secreted_components",
+    "v_IFNa1",
+    "v_IL12_TH1___secreted_components",
+    "v_IL17A_Fibroblast___secreted_components"
+  ],
+  "initially_on_sites": [
+    "v_AREG_M1_macrophage___Secreted_components",
+    "v_CCL2_Fibroblast___secreted_components",
+    "v_CCL2_M1_macrophage___Extracellular_Space",
+    "v_CCL2_M1_macrophage___Secreted_components",
+    "v_CCL3_M1_macrophage___Secreted_components",
+    "v_CCL3_TH1___secreted_components",
+    "v_CCL4_TH1___secreted_components",
+    "v_CCL5_Fibroblast___secreted_components",
+    "v_CCL5_M1_macrophage___Secreted_components",
+    "v_CCL5_TH1___secreted_components",
+    "v_CXCL10_Fibroblast___secreted_components",
+    "v_CXCL10_TH1___secreted_components",
+    "v_CXCL9_Fibroblast___secreted_components",
+    "v_IFNa1",
+    "v_IL12_TH1___secreted_components",
+    "v_IL17A_Fibroblast___secreted_components"
+  ],
+  "fixed_input_count": 223,
+  "nonzero_fixed_inputs": [],
+  "case": "inflammation",
+  "search_bits": 16,
+  "strategy": "legacy",
+  "backend": "mps",
+  "rounds": 1,
+  "memory_budget_bytes": 4294967296,
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "ordering": "interleaved",
+  "optimization_level": 1,
+  "symbolic_s": 0.001791335000007166,
+  "construction_s": 0.0014805230000547454,
+  "mpo_extent": null,
+  "compilation_s": 0.056720140000038555,
+  "assembled": {
+    "width": 31,
+    "gates": 1181,
+    "depth": 713,
+    "two_qubit": 498
+  },
+  "blocks": {
+    "state_preparation": {
+      "width": 31,
+      "gates": 16,
+      "depth": 1,
+      "two_qubit": 0
+    },
+    "reversible_predicate": {
+      "width": 31,
+      "gates": 406,
+      "depth": 249,
+      "two_qubit": 174
+    },
+    "phase_oracle": {
+      "width": 31,
+      "gates": 770,
+      "depth": 480,
+      "two_qubit": 336
+    },
+    "diffusion": {
+      "width": 31,
+      "gates": 408,
+      "depth": 233,
+      "two_qubit": 162
+    },
+    "phase_mark": {
+      "width": 31,
+      "gates": 1,
+      "depth": 1,
+      "two_qubit": 0
+    },
+    "uncompute_predicate": {
+      "width": 31,
+      "gates": 406,
+      "depth": 249,
+      "two_qubit": 174
+    }
+  },
+  "status": "resource_rejected",
+  "reason": "Worst-case exact MPS guard",
+  "admission": {
+    "required_bytes": 240518168448,
+    "available_bytes": 4294967296
+  }
+}

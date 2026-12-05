@@ -1,0 +1,27 @@
+2504 ms cuTensorNet version = 2.15.0
+2505 ms Beginning network creation...
+2543 ms The memory limit is 4.00 GiB.
+2876 ms The compute type has been set to 16.
+2877 ms Input tensors have been appended to the network, and output tensor has been set.
+2878 ms The network has been created.
+2879 ms The optimizer config attribute 'samples' has been set to 4.
+2879 ms Finding optimal path as well as sliced modes...
+9019 ms Finished finding optimal path as well as sliced modes.
+9033 ms Optimizer Information:
+    Largest intermediate = 64.00 MiElements
+    Optimized cost = 6.240e+11 FLOPs
+    Path = [(np.int32(23), np.int32(24)), (np.int32(24), np.int32(2)),
+ (np.int32(1), np.int32(22)), ..., (np.int32(0), np.int32(3)),
+ (np.int32(1), np.int32(2)), (np.int32(0), np.int32(1))]
+    Number of slices = 8
+    Slices = [('ฒ', np.int64(1)), ('Ռ', np.int64(1)), ('ৠ', np.int64(1))]
+    Intermediate tensor mode labels = [xa, z, y, ..., ᇂኧዽዿᄩဤဂဃဍတထጁጃ๳๴ጅጇገယရ, ᆭኺዻᄼዽዿဂဃဍထጁጃ๳๴ጅጇገ, ዴድዷዹዻዽዿጁጃጅጇገ]
+9141 ms The workspace size requirements range from 2.00 GiB to 2.38 GiB.
+9141 ms The scratch workspace size has been set to 2.38 GiB.
+9142 ms The cache workspace size has been set to 0.00 B.
+9480 ms All the available slices (8) will be contracted.
+9481 ms Starting network contraction...
+9481 ms This call is blocking and will return only after the operation is complete.
+26890 ms The contraction took 17217.924 ms to complete.
+26897 ms The network resources have been released.
+{"status": "passed", "rounds": 4, "measured_marked_probability": 0.019646966890662868, "reason": null}
