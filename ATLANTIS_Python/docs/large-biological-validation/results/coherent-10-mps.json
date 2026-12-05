@@ -1,0 +1,102 @@
+{
+  "model_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+  "target": "v_inflammation_signal_phenotype",
+  "backend": "mps",
+  "inputs": [
+    "v_AREG_M1_macrophage___Secreted_components",
+    "v_CCL2_Fibroblast___secreted_components",
+    "v_CCL2_M1_macrophage___Extracellular_Space",
+    "v_CCL2_M1_macrophage___Secreted_components",
+    "v_CCL3_M1_macrophage___Secreted_components",
+    "v_CCL3_TH1___secreted_components",
+    "v_CCL4_TH1___secreted_components",
+    "v_CCL5_Fibroblast___secreted_components",
+    "v_CCL5_M1_macrophage___Secreted_components",
+    "v_CCL5_TH1___secreted_components"
+  ],
+  "fixed_other_sources": 0,
+  "essential_inputs": 10,
+  "wires": 18,
+  "tested_input_labels": 1024,
+  "status": "passed",
+  "tests": [
+    {
+      "task": "phase",
+      "gates": 273,
+      "depth": 150,
+      "cx": 97,
+      "compilation_seconds": 0.02233394999984739,
+      "execution_and_readback_seconds": 1.799969881999914,
+      "amplitude_error": 4.0432452455159007e-16,
+      "scratch_leakage": 9.414957980726417e-30,
+      "verification_readout": "full vector",
+      "projection_norm_control": null,
+      "zero_outcome_probability": 0.000976562499999998,
+      "metadata": {
+        "device": "GPU",
+        "device_id": 0,
+        "cuquantum": "26.11.0",
+        "stored_bonds": [
+          2,
+          4,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          4,
+          2
+        ],
+        "reserved_pool_bytes": 105213440,
+        "full_state_squared_norm": null
+      }
+    },
+    {
+      "task": "interference",
+      "gates": 283,
+      "depth": 151,
+      "cx": 97,
+      "compilation_seconds": 0.0034248250001382985,
+      "execution_and_readback_seconds": 0.22189826399994672,
+      "amplitude_error": 7.105429672397266e-15,
+      "scratch_leakage": 9.41495798072635e-30,
+      "verification_readout": "full vector",
+      "projection_norm_control": null,
+      "zero_outcome_probability": 0.9960975646972514,
+      "metadata": {
+        "device": "GPU",
+        "device_id": 0,
+        "cuquantum": "26.11.0",
+        "stored_bonds": [
+          2,
+          4,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          4,
+          2
+        ],
+        "reserved_pool_bytes": 105218560,
+        "full_state_squared_norm": null
+      }
+    }
+  ]
+}

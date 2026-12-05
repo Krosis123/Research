@@ -1,0 +1,40 @@
+{
+  "model_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+  "target": "v_inflammation_signal_phenotype",
+  "backend": "layout",
+  "status": "executed",
+  "basis": [
+    "rz",
+    "sx",
+    "x",
+    "cx"
+  ],
+  "local_rule": {
+    "all_to_all": {
+      "width": 25,
+      "depth": 644,
+      "cx": 2210,
+      "gates": 4747
+    },
+    "nearest_neighbor_line": {
+      "width": 25,
+      "depth": 2109,
+      "cx": 5657,
+      "gates": 12950
+    }
+  },
+  "coherent_cone": {
+    "all_to_all": {
+      "width": 18,
+      "depth": 175,
+      "cx": 97,
+      "gates": 329
+    },
+    "nearest_neighbor_line": {
+      "width": 18,
+      "depth": 271,
+      "cx": 169,
+      "gates": 401
+    }
+  }
+}

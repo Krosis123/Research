@@ -1,0 +1,64 @@
+{
+  "model_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+  "target": "v_inflammation_signal_phenotype",
+  "backend": "tensor",
+  "inputs": [
+    "v_AREG_M1_macrophage___Secreted_components",
+    "v_CCL2_Fibroblast___secreted_components",
+    "v_CCL2_M1_macrophage___Extracellular_Space",
+    "v_CCL2_M1_macrophage___Secreted_components",
+    "v_CCL3_M1_macrophage___Secreted_components",
+    "v_CCL3_TH1___secreted_components",
+    "v_CCL4_TH1___secreted_components",
+    "v_CCL5_Fibroblast___secreted_components"
+  ],
+  "fixed_other_sources": 0,
+  "essential_inputs": 8,
+  "wires": 14,
+  "tested_input_labels": 256,
+  "status": "passed",
+  "tests": [
+    {
+      "task": "phase",
+      "gates": 207,
+      "depth": 114,
+      "cx": 73,
+      "compilation_seconds": 0.01815819599983115,
+      "execution_and_readback_seconds": 1.5409607029998824,
+      "amplitude_error": 1.6527398828162695e-16,
+      "scratch_leakage": 1.3464141354360577e-31,
+      "verification_readout": "full vector",
+      "projection_norm_control": null,
+      "zero_outcome_probability": 0.00390625,
+      "metadata": {
+        "device": "GPU",
+        "device_id": 0,
+        "cuquantum": "26.11.0",
+        "stored_bonds": null,
+        "reserved_pool_bytes": 67777024,
+        "full_state_squared_norm": null
+      }
+    },
+    {
+      "task": "interference",
+      "gates": 215,
+      "depth": 115,
+      "cx": 73,
+      "compilation_seconds": 0.004049976000032984,
+      "execution_and_readback_seconds": 0.07460945999991964,
+      "amplitude_error": 4.443110047874546e-16,
+      "scratch_leakage": 1.3342365878989555e-31,
+      "verification_readout": "full vector",
+      "projection_norm_control": null,
+      "zero_outcome_probability": 0.9844360351562491,
+      "metadata": {
+        "device": "GPU",
+        "device_id": 0,
+        "cuquantum": "26.11.0",
+        "stored_bonds": null,
+        "reserved_pool_bytes": 67817984,
+        "full_state_squared_norm": null
+      }
+    }
+  ]
+}

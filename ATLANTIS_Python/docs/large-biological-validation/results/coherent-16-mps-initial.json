@@ -1,0 +1,7 @@
+{
+  "backend": "mps",
+  "message": "Traceback (most recent call last):\r\n  File \"/mnt/c/Bio_research_gpu_publish/ATLANTIS_Python/tools/probe_wide_biological_coherence.py\", line 202, in <module>\r\n    main()\r\n    ~~~~^^\r\n  File \"/mnt/c/Bio_research_gpu_publish/ATLANTIS_Python/tools/probe_wide_biological_coherence.py\", line 194, in main\r\n    data.update(status=\"passed\", tests=simulate(phase, rails, 1-2*original.astype(np.int8), args.backend))\r\n                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/mnt/c/Bio_research_gpu_publish/ATLANTIS_Python/tools/probe_wide_biological_coherence.py\", line 110, in simulate\r\n    slice_check, meta = tensor_state(bell, backend, budget, {1: 0})\r\n                        ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/mnt/c/Bio_research_gpu_publish/ATLANTIS_Python/tools/probe_wide_biological_coherence.py\", line 89, in tensor_state\r\n    reserved_pool_bytes=temporary, full_state_squared_norm=float(norm) if norm is not None else None)\r\n                                                           ~~~~~^^^^^^\r\n  File \"cupy/_core/core.pyx\", line 2052, in cupy._core.core._ndarray_base.__float__\r\nTypeError: float() argument must be a string or a real number, not 'complex'",
+  "exit_code": 1,
+  "status": "resource_or_execution_rejected",
+  "requested_inputs": 16
+}
