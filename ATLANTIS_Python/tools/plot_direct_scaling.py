@@ -40,6 +40,9 @@ def main():
     fig.suptitle("Direct GPU simulation of synchronous Boolean updates (one start per case)")
     with plt.rc_context({"svg.hashsalt": "atlantis-local-gpu"}):
         fig.savefig(args.output, metadata={"Date": None})
+    if args.output.suffix.lower() == ".svg":
+        lines = args.output.read_text(encoding="utf-8").splitlines()
+        args.output.write_text("\n".join(line.rstrip() for line in lines) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
