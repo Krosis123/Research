@@ -1,0 +1,97 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+\usepackage{graphicx,amsmath,booktabs}
+\definecolor{ink}{HTML}{193454}
+\definecolor{teal}{HTML}{166D64}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{structure}{fg=teal}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\insertframenumber\quad\vspace{5pt}}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\input{evidence/numbers.tex}
+\newcommand{\source}[1]{\par\medskip{\scriptsize\itshape #1}}
+\newcommand{\chart}[1]{\centering\includegraphics[width=.97\linewidth,height=.68\textheight,keepaspectratio]{evidence/#1.pdf}}
+\begin{document}
+\begin{frame}[plain]
+\vspace{7mm}
+{\LARGE\color{ink}Structural Reduction for Coherent\\Attractor Search}\\[5mm]
+{\large ATLANTIS comparative benchmark}\\[4mm]
+Supervisor review\\[2mm]
+\textit{5 December 2026}
+\note{Open by asking what comparison would justify a benchmarking paper when both classical and quantum methods know the regulatory rules.}
+\end{frame}
+\begin{frame}{Six reductions beat the best compiled comparator}
+\Large \Improved{} of \Positive{} positive held-out configurations\\[4mm]
+\normalsize
+\begin{itemize}
+\item Each lowered the calculated budget by at least \(25\%\) at the same success target.
+\item Every primary win used zero Grover rounds. The label-space reduction accounts for the gain.
+\item A separate one-round calculation favored reduction in \OneWins{}/\Positive{} cases. The pilot did not measure time to a verified hit under that schedule.
+\end{itemize}
+\source{Phase 11A frozen circuit panel and matched-resource analysis}
+\note{The 16 cases come from 36 non-affine settings. Periods share base networks, so this is a descriptive panel. See PHASE11A\_CIRCUITS.jsonl.}
+\end{frame}
+\begin{frame}{Fewer wires can substantially increase CX count}
+\chart{resource}
+\source{Phase 11A all-to-all U/CX decomposition. The right panel is compile-only.}
+\end{frame}
+\begin{frame}{The gate estimates separate zero and one round}
+\chart{search-cost}
+\source{Orange denotes zero rounds. The right panel fixes one round per attempt. Both use the same ideal target.}
+\end{frame}
+\begin{frame}{Independent checks cover circuits and classical results}
+\begin{columns}[T,onlytextwidth]
+\column{.49\textwidth}
+{\color{ink}\textbf{Circuit checks}}\\[5pt]
+\GpuArms{} GPU arms across \GpuCases{} configurations\\[5pt]
+\MaxGpu{} total wires at the largest verified width\\[5pt]
+One RTX 4060 host with cuStateVec metadata
+\column{.47\textwidth}
+{\color{ink}\textbf{Classical checks}}\\[5pt]
+\Proofs{} SAT certificates rechecked\\[5pt]
+\Witnesses{} cycle witnesses replayed\\[5pt]
+\LiftAssignments{} feedback assignments compared\\[5pt]
+\AffineControls{} affine controls and \Tested{} passing tests
+\end{columns}
+\source{Phase 11A raw evidence and Phase 11B regression record}
+\end{frame}
+\begin{frame}{Cold workload timers favor classical execution}
+\chart{cold}
+\source{Ten fresh processes per arm on one host. Independent plot scales and different endpoint contracts apply.}
+\end{frame}
+\begin{frame}{Rare discovery depends on the work budget}
+\chart{rare}
+\source{Each point uses 32 seeded trials. Bars are Wilson intervals. Logical updates exclude simulator and compilation costs.}
+\end{frame}
+\begin{frame}{Biological conclusions depend on the execution path}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+{\color{ink}\textbf{Coherent fixed point}}\\[5pt]
+\BBMVariables{}-variable rheumatoid-arthritis export\\[5pt]
+\BBMHeld{} inputs held at zero\\[5pt]
+\BBMSearch{} search and \BBMWires{} total wires\\[5pt]
+One independently verified lifted witness
+\column{.48\textwidth}
+{\color{ink}\textbf{Hybrid threshold model}}\\[5pt]
+\SkinBits{} encoded bits and \SkinHeld{} held inputs\\[5pt]
+\SkinCircuits{} local circuits, at most \SkinWires{} wires\\[5pt]
+CPU table lookups and update assembly\\[5pt]
+\SkinSuccess{}/\SkinAudit{} fresh valid-level audit hits
+\end{columns}
+\source{Fixed-point oracle and independent coverage records, Phases 6E and 8D}
+\end{frame}
+\begin{frame}{Approximation errors and coverage answer different questions}
+\chart{tensor-coverage}
+\source{Selected event probabilities at left. Conditioned coverage lower bounds at right. Full denominators are in the supplement.}
+\end{frame}
+\begin{frame}{Decisions before external review}
+\begin{itemize}
+\item Approve the comparative benchmark and its limits as the paper's central claim.
+\item Assign an independent host and a reviewer for the SAT certificates and model contexts.
+\item Confirm authorship, disclosures, model rights and archival scope.
+\item Choose between a full benchmarking venue and a separate software article.
+\end{itemize}
+\medskip
+The evidence leaves practical quantum advantage and a new theorem unestablished.
+\note{Point reviewers to the objections, claims matrix and human decisions documents. The QiGA pilot has five small CPU cases and does not rank competing implementations.}
+\end{frame}
+\end{document}

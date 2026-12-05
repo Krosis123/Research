@@ -1,0 +1,23 @@
+# Claims and evidence matrix
+
+Numerical tables use the raw saved records and captured test output. Locators below are relative to ATLANTIS_Python/docs unless a different directory is named. The package also contains generated circuit and failure CSVs.
+
+| Claim | Source and independent check | Scope and limitation |
+|---|---|---|
+| Six of 16 positive held-out settings improve by at least 25 percent | PHASE11A_PANEL.json and PHASE11A_CIRCUITS.jsonl. Recompute across non-affine families with a positive mark and an admitted reduced arm plus comparator. Compare target_cost.gates with the cheapest admitted arm. | 36 settings from 12 models, including reused periods. 20 settings have no positive endpoint. The best observed arm is selected retrospectively. |
+| All six primary improvements use zero Grover rounds | Same rows, target_cost.rounds in both arms. | Label-density and preparation benefit. Preserve the zero-query attribution. |
+| At exactly one round, six of 16 favor reduction | Recompute hit probability from marked_fraction and charge preparation, oracle, diffusion and enough independent attempts to reach 90 percent. | Calculated budget and retrospective mark count. No repeated one-round runtime. |
+| Width/CX conflict and predictor limit | PHASE11A_CIRCUITS.jsonl case dense-elimination-4-p3, adaptive and reduced. Yeast p2 corroborates. PHASE11A_SUMMARY.json contains descriptive predictor comparisons. | Compile-only example. No validated general predictor and no fault-tolerant resource ranking. |
+| 45 GPU-verified arms | PHASE11A_CIRCUITS.jsonl, gpu_verified status plus GPU and cuStateVec metadata, phase and independent marginal error. | Arm-case pairs, not distinct biological networks or physical quantum executions. Single RTX 4060 host. |
+| 46 certificates, 64 independently replayed witnesses | PHASE11A_CLASSICAL.jsonl, full SAT cycles and certificate proof_lines. Recheck with tools/verify_phase11a.py. | Bounded least period, original map and context. Projection solver cross-checked through full constraints. |
+| Lift equivalence and six affine controls | PHASE11A_CLASSICAL.jsonl lift and affine fields, independent full-state replay and tests/test_phase11a_reference.py. | 20,980 labelled traces across 36 checked configurations. Ten exceed the trace guard. |
+| 348 passing regression tests | publication/benchmarking/regression.txt. Phase 11B rerun on the same host. | Regression correctness within the recorded test environment. |
+| Cold sink proposal benefit without measured time benefit | PHASE10A_COLD.jsonl, sink7, first_verified_novel and timings per process. | 10 per method, fixed proposal cap. No claim of speedup. |
+| Classical timings lead first-pass cancer comparisons | PHASE10A_COLD.jsonl, cancer183. cold_end_to_end_seconds is the preparation + first-pass clock. protocol_seconds and process_seconds have different boundaries. | Same fixed start and replayed orbit, ten processes per method, one host. GPU generated local tables. |
+| Rare synthetic mechanisms and negative cases | PHASE9C_PANEL.jsonl and original raw/phase9c event files. Recount within proposal and logical-work prefixes. | Best sampled method selected per case/budget. Rejection, zero-mark and timeout statuses stay visible. Cache reuse is classical sampling. |
+| Truncation can change a rare event | PHASE9B_TENSOR.jsonl historical selected event and reduced affine event. Compare exact, approximate and admission decision. | Selected events support discrepancy and the need for checks. No universal rank threshold. |
+| Affine period-20 feasibility | PHASE9B_MATRIX.jsonl, affine_4x5 reduced arm. | Six original variables, 60 trace bits, six search bits, 12 total wires. |
+| Biological coherent and local scope | GPU_FEEDBACK_ORACLE_RESULTS.jsonl bbm242 and PHASE8D_VALIDATION.json Skin2D. | Different computational contracts. 371 Boolean variables under conditioning versus 760 threshold bits evaluated with local tables and classical assembly. |
+| Conservative independent coverage | GPU_FINAL_BIOLOGY_RESULTS.jsonl audits and PHASE8D_VALIDATION.json fresh_audit. | Declared laws and frozen sets. Unresolved counts as a miss. Coverage does not certify full attractor recall. |
+| Five-case generic QiGA pilot | PHASE11A_QIGA.jsonl, plus tools/phase11a_qiga.py. Cross-check against exhaustive labels. | Two positive and three empty cases. CPU MPS, no tuned clause-MPO comparison or scaling claim. |
+| Classical and quantum precedence | PHASE10D_LITERATURE.json and THEOREM_LEVEL_PRIOR_ART.md. Zhang and Mori–Akutsu for classical reductions. Mandrà et al. for affine elimination with Grover. | Related work defeats broad priority claims. Literature coverage remains incomplete. |

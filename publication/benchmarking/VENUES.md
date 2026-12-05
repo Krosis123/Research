@@ -1,0 +1,13 @@
+# Venue suitability for the benchmarking paper
+
+Scope and disclosure checked on 5 December 2026. Fees, waivers and acceptance remain for the authors to verify after choosing an article category.
+
+| Fit | Venue | What the current package supports |
+|---|---|---|
+| First full-paper candidate | PLOS One | Its criteria explicitly allow negative results and software or methods studies with appropriate reporting. Frame the article as original comparative experimental research and strengthen independent reproduction. The authors must establish data availability and complete substantive human review and disclosure. [Criteria](https://journals.plos.org/plosone/s/criteria-for-publication) · [Disclosure](https://journals.plos.org/plosone/s/ethical-publishing-practice) |
+| Computational methods alternative | Journal of Computational Science | Its published reproducibility and simulation work makes a comparative computational study a reasonable scope match. Fit depends on a stronger case that the panel informs wider computational practice and on current article requirements. [Reproducibility example](https://www.sciencedirect.com/science/article/abs/pii/S1877750315000502) · [Publisher disclosure rules](https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals) |
+| Separate artifact/software article | SoftwareX | Its Original Software Publication format evaluates software utility and reuse. Reframe around a usable, licensed artifact with versioned installation and real research use. The benchmark can support the software examples. [Publisher guide](https://www.elsevier.com/en-au/researcher/author/tools-and-resources/research-elements-journals) |
+| Separate short software article, eligibility to confirm | JOSS | A paper centered on the numerical findings does not match its submission model. A separate software narrative needs an OSI license, documented installation, sustained public development, evidence of research impact and the current transparency requirements. Public-history eligibility is unverified. [Submission and screening](https://joss.readthedocs.io/en/latest/submitting.html) |
+| Future conference artifact option | IEEE Quantum Week | The prior cycle accepted artifact papers and the 2027 conference is announced. Confirm the 2027 artifact call, deadlines, attendance requirement and author policies before adapting. [Prior artifact track](https://qce.quantum.ieee.org/2026/call-for-technical-papers/) · [2027 announcement](https://qce.quantum.ieee.org/2026/) |
+
+Avoid a theorem-led framing. The paper's evidence supports scoped benchmarking and software reproducibility without a claim to mathematical priority or practical quantum advantage.

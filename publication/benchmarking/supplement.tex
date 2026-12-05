@@ -1,0 +1,112 @@
+\documentclass[10pt]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,microtype,hyperref}
+\input{evidence/numbers.tex}
+\setlength{\emergencystretch}{2em}
+\title{Supplement to Structural Reduction for Coherent Attractor Search}
+\author{ATLANTIS research project}
+\date{5 December 2026}
+\begin{document}
+\maketitle
+
+\section{Proof obligations and evaluation endpoints}
+\paragraph{Unique completion.}
+Fix a feedback label on all retained time layers. In the lifted dependency graph, the complement is acyclic. Each vertex's Boolean value is a function of fixed inputs, retained labels and earlier complement vertices. Inductively there is one extension satisfying the complement equations. The remaining feedback equations hold precisely on periodic trajectories. If a closed length-\(p\) trajectory repeats after \(d<p\), its least period divides \(p\), so it also repeats at \(p/q\) for a prime divisor \(q\) of \(p\). Unique completion commutes with rotation. Distinct exact-period rotations therefore give \(p\) accepted labels per orbit.
+
+\paragraph{Substitution and coherent marking.}
+The square-free Boolean ring interprets row addition as XOR. For a residual row \(z_i\oplus h(z_{-i})=0\), eliminate \(z_i\) and substitute \(h\) in every remaining equation and period predicate. Every solution lifts in reverse elimination order. A reversible checker \(U\) maps clear workspace to an encoding containing the predicate bit. The operator \(U^\dagger Z_{\rm flag}U\) restores the workspace and puts the correct sign on each input basis vector. Linearity extends the action to coherent input. The benchmark checks phase as well as probabilities. Diffusion acts on the original search coordinates of its formulation.
+
+\paragraph{Cost comparison.}
+The ideal-shot target in the paper is a capped gate budget for one verified orbit. The three non-quantum quantities are classical symbolic search-space compression, downstream synthesis costs and independent verification. For sufficiently small \(\lambda=K/N\) and common success target the approximate comparison is \( (O_r+D_r)/(O_b+D_b) < \sqrt{(N_b/K_b)/(N_r/K_r)}\), when setup and finite rounding are negligible. The budget calculation uses positive ground-truth counts solely for retrospective scoring. Reference counts do not enter the compiled one-iterate circuit. \(j=0\) is state preparation and sampling, and can be reproduced with classical uniform draws in the same label coordinates. For \(j=1\) a high marked fraction can cause overshoot and expensive repeated attempts. The paper's cost model does not include classical search, verification time or transpilation in gate units.
+
+\paragraph{Affine counts and SAT evidence.}
+For \(F(x)=Ax+b\), a bitset GF(2) solution space for \(F^d(x)=x\) has zero points if inconsistent and \(2^{n-r_d}\) points when the rank is \(r_d\). Subtract exact counts for all proper divisors. This method counts its affine solution space without expanding it. Listing solutions is output-sensitive and bounded separately. For each SAT case the independent verifier replays cycle witnesses against the original transition rules and checks canonical identities. It reconstructs the residual CNF with all witnessed rotations blocked, checks the stored CNF fingerprint and verifies all proof additions up to the empty clause. A proof is scoped to the declared period, update map and inputs. The FVS projection is cross-checked against the full CNF certificates and independent state replay.
+
+\paragraph{Coverage and Schmidt truncation.}
+Let \(X\) indicate the eventual cycle belongs to a frozen set and \(Y\) indicate a verified visit within the registered horizon. \(Y\le X\) even when a trajectory remains unresolved. Independent starts make the hit count binomial under the declared law. Exact test inversion lower-bounds \(\Pr(Y=1)\) and therefore \(\Pr(X=1)\). If stratum weights are known, apply simultaneous bounds and form their weighted sum. Audit observations used for discovery cannot certify the expanded set. In a canonical normalized truncation with discarded squared mass \(a\), the exact state trace distance is \(\sqrt a\). Applying the triangle inequality through unitaries and all truncations bounds any measurement event. Machine precision, omitted truncations and incomplete diagnostics are outside that bound.
+
+\section{Circuit and timing tables}
+\begin{table}[!ht]\centering\small
+\caption{All \Positive{} positive, paired non-affine configurations. Reference means the cheapest admitted comparator for the primary model. The one-round columns select their own cheapest comparator across the same admitted arms. All gate budgets are calculated at the declared target, with a dash for a numerically zero-hit sensitivity configuration if applicable. Stable ties use lexical method order.}
+\resizebox{\linewidth}{!}{\begin{tabular}{llrrrrrr}\toprule
+Case & Ref.\ arm & Ref.\ gates & Reduced gates & Reduced \(j\) & Ref.\ \(j\) & One-round ref. & One-round reduced\\\midrule
+\input{evidence/pairs.tex}
+\end{tabular}}
+\end{table}
+
+\begin{table}[!ht]\centering\small
+\caption{Affine control exact counts from the bitset GF(2) path. The controls include cases with zero exact-period witnesses.}
+\begin{tabular}{lrrr}\toprule
+Case & Period & Exact points & Orbits\\\midrule
+\input{evidence/affine.tex}
+\end{tabular}
+\end{table}
+\begin{table}[!ht]\centering\small
+\caption{The cancer timing record exposes two clocks on the same ten processes per method. The paper uses the first-pass column for its cancer workload comparison. Values are seconds, median [Q1, Q3].}
+\begin{tabular}{lll}\toprule
+Method & Broader protocol & Preparation + first pass\\\midrule
+\input{evidence/additional_clock.tex}
+\end{tabular}
+\end{table}
+\clearpage
+
+\section{Rare-basin discovery outcomes}
+\begin{table}[!ht]\centering\small
+\caption{Rare-basin warm success counts from original per-trial prefix records. Each entry gives the numerator and denominator. For each case and budget the sampled CPU column picks the best observed arm descriptively. Dashes indicate an unavailable arm, for example a complete width rejection or rejected symbolic composition. Success means independently verified discovery of a least-mass novel basin in the exhaustive reference.}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrr}\toprule
+ &\multicolumn{3}{c}{Within 24 proposals}&\multicolumn{3}{c}{Within 128 logical updates}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Case & Terminal & Return & CPU & Terminal & Return & CPU\\\midrule
+\input{evidence/rare.tex}
+\end{tabular}}
+\end{table}
+\begin{table}[!ht]\centering\small
+\caption{Historical 50 ms rare discovery with a cold proposal cache in an already initialized process. These seed-matched comparisons are separate from the fresh-process campaign. Failed and unfinished trials remain in the denominator.}
+\begin{tabular}{llr}\toprule
+Case & Arm & Successes within 50 ms\\\midrule
+\input{evidence/rare_cold.tex}
+\end{tabular}
+\end{table}
+\clearpage
+\section{Tensor approximation outcomes}
+\begin{table}[!ht]\centering\small
+\caption{Selected event probabilities in percent and recorded event admission status. Capped cases can understate or overstate an event.}
+\begin{tabular}{llrrl}\toprule
+Fixture & Approximation path & Reference & Observed & Admission\\\midrule
+\input{evidence/tensor.tex}
+\end{tabular}
+\end{table}
+
+\section{Biological validation}
+\begin{table}[!ht]\centering\small
+\caption{Independent verification coverage. BBM 242 uses the shared fixed-input audit cohort with simultaneous confidence allocation across discovery sets. Skin2D uses fresh independent valid-level starts and a separate one-sided \(95\%\) bound. Unknown and unresolved outcomes both reduce coverage.}
+\begin{tabular}{lrrrr}\toprule
+Discovery set & Hits/trials & Unknown & Unresolved & Lower bound\\\midrule
+\input{evidence/coverage.tex}
+\end{tabular}
+\end{table}
+The Skin2D replay used the original source ranges and matched component IDs. The \SkinBits{} exported bits include \SkinHeld{} held inputs under the recorded context. The earlier audit had \SkinNovel{} visits outside its frozen discovery set. Those draws established additional verified fixed points and were excluded from the new certificate. Under the recorded conditions the local simulation evaluated \SkinRules{} rules with \SkinFallback{} classical rule fallbacks in \SkinRuntime{} seconds and used at most \SkinWires{} wires per circuit. The held-out biological rare-basin experiments do not establish a discovery benefit for coherent terminal masking.
+
+\clearpage
+\section{Guards, failures and traceability}
+\begin{table}[!ht]\centering\small
+\caption{Phase 11A circuit arms stopped before compilation. The reduced symbolic resolutions in the paper are separate from these four guards. No Phase 11A circuit worker timed out.}
+\resizebox{\linewidth}{!}{\begin{tabular}{llrrl}\toprule
+Case & Arm & Status & Wires & Reason\\\midrule
+\input{evidence/phase_guards.tex}
+\end{tabular}}
+\end{table}
+
+\begin{table}[!ht]\centering\small
+\caption{Earlier classical SAT runs that timed out in Phase 9B. Any partial witnesses stay in the historical JSONL. A timed-out run cannot certify enumeration completeness.}
+\begin{tabular}{lrrl}\toprule
+Case & Period & Checks before stop & Status\\\midrule
+\input{evidence/historical_timeouts.tex}
+\end{tabular}
+\end{table}
+
+Machine-readable files in \texttt{evidence/} retain all Phase 11A case arms and the in-scope negative outcomes. Earlier compiled-only and resource-guarded results are included with their original status. Six initial certificate-check failures arose from repeated literals. The fixed checker normalizes clauses and the six reruns are recorded separately from the initial failures. The complete Phase 9C trial summaries, historical circuit matrices, tensor data, threshold audit and cold trials are bundled unchanged from the evidence commit. The former methods-led manuscript remains a separate preserved source.
+
+The claims matrix identifies source selectors and closed questions. The reproduction guide gives a CPU-first path, a bounded GPU check, a separate timing campaign and criteria for an independent replication report. Exact identities, statuses and error envelopes are comparable across hosts. Wall times, sampled memory and throughput require separate hardware descriptions and variability reporting.
+
+\end{document}

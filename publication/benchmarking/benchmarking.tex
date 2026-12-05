@@ -1,0 +1,131 @@
+\documentclass[11pt]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,microtype,xcolor,hyperref,placeins}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal}
+\input{evidence/numbers.tex}
+\setlength{\emergencystretch}{2em}
+\title{Structural Reduction for Coherent Attractor Search\\A Comparative Benchmark in Synchronous Boolean Networks}
+\author{ATLANTIS research project\\\small Author and affiliation details pending approval}
+\date{5 December 2026\\\small Independent review draft}
+\newcommand{\GF}{\mathbb F_2}
+\newcommand{\oracle}{\mathcal{O}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Exact Boolean constraint reduction can shrink the input register of a coherent attractor-search oracle while increasing the cost of evaluating it. We compare full-history, checkpointed and feedback-trace circuits against exact classical methods with access to the same synchronous regulatory rules. In \Heldout{} held-out nonlinear configurations, \Positive{} had positive paired search endpoints. Elimination lowered the calculated gate budget by at least \(25\%\) in \Improved{} of those \Positive{} cases. Every winning primary schedule used zero Grover rounds. A separate calculation forcing one round per attempt favored reduction in \OneWins{} of \Positive{} cases. It was a resource estimate. A dense nonlinear counterexample reduced logical width from \DenseBefore{} to \DenseAfter{} wires and increased compiled CX count from \DenseBeforeCX{} to \DenseAfterCX{}. We verified clean circuit action on an RTX 4060 laptop GPU for \GpuArms{} circuit arms and checked \Proofs{} classical completeness certificates. Historical rare-basin experiments improved selected proposal success rates, while optimized classical methods remained faster in the measured end-to-end comparisons. These single-host results support a scoped benchmarking contribution. They provide no evidence of practical quantum advantage or a new mathematical theorem.
+\end{abstract}
+
+\section{Motivation and related work}
+Synchronous Boolean networks model the joint update of discrete regulatory variables \cite{kauffman,atlantis}. Attractor analysis can ask for one recurring orbit, every orbit within specified periods, or the probability that a sampled start reaches a known orbit. These endpoints give algorithms different information and require different denominators. This paper asks when exact structural reduction improves coherent search resources and how those formulations compare with classical algorithms that receive the same equations.
+
+Classical feedback vertex set (FVS) reconstruction of fixed points is established \cite{zhangfvs,zhengreduce}. A periodic network can be expanded into cyclic time layers and treated as a fixed-point system \cite{mori,akutsu}. The combination yields the same unique lift as the feedback trace used here. Dominant-set reduction gives a related periodic reconstruction through an induced delayed system \cite{espanadominant}. SAT unrolling, functional elimination and independent supports provide further classical precedents \cite{dubrova,eenbiere,ivriisupport,fleurykitten}. Affine exact-period counts can be obtained by solving linear systems and using divisor inversion \cite{drobyshev}.
+
+Mandr\`a and colleagues combine parity elimination with reduced-coordinate Grover search in exact satisfiability \cite{mandraxor}. Lu and colleagues describe a related construction for one-in-three SAT \cite{lursra}. Earlier quantum GRN studies apply reversible dynamics to terminal predecessors and rediscovery suppression \cite{weidnerlogic,rossini}. Reversible pebbling, resource-constrained synthesis and XOR--AND multiplicative depth model trade-offs that cannot be inferred from FVS size alone \cite{bennett,rosoracle,reqomp}. The contribution here is the comparison of gates, admission, simulator costs and independently checkable classical outcomes for a declared set of regulatory models. Phase 10D searched adjacent formulations and citation chains. The search was incomplete, and we had no access to the full relevant text of Akutsu's 2018 monograph \cite{akutsubook}.
+
+\section{Dynamics and competing formulations}
+Let \(F:\{0,1\}^{n}\to\{0,1\}^{n}\) be the simultaneous update map after explicit external inputs are held. A length-\(p\) phase-labelled trajectory satisfies \(x_t=F(x_{t-1\bmod p})\). It has least period \(p\) exactly when no proper divisor of \(p\) is a return time. Rotations represent the same orbit. For a start law \(\mu\), the basin mass of a verified orbit \(A\) is the probability under \(\mu\) of eventually reaching \(A\). A uniform draw over constraint labels supplies a different probability law.
+
+\paragraph{Trajectory and feedback search.}
+The full-history circuit computes reversible transitions while retaining intermediate states. The checkpoint variants trade storage for recomputation, including a rule-adaptive implementation. All search over \(n\) initial-state bits. A feedback-trace circuit instead fixes \(p|S|\) bits for a verified feedback cut \(S\). It extends the remaining vertices in dependency order, then checks the omitted equations and least-period constraints. To see the equivalence with classical phase expansion, form the graph with nodes \((v,t)\) and edges \((u,t-1)\to(v,t)\). Removing \(S\times\mathbb Z_p\) leaves a DAG because each retained edge increases the original topological rank. Applying fixed-point reconstruction to this graph gives the same lift and consistency check.
+
+\paragraph{Exact elimination and reversible marking.}
+The reduced trace represents residual constraints in square-free algebraic normal form. A residual equation that determines one variable permits substitution into every remaining equation and period test. Replaying substitutions backwards restores the removed coordinates. The accepted labels and phase-labelled trajectories remain in bijection. Elimination can increase intermediate term counts or exceed the compiler budget. The reversible checker computes its predicates into flags, applies a phase, and uncomputes the workspace. Candidate labels are lifted and independently checked against the original \(F\). Diffusion acts only on search wires. Neither oracle construction nor experimental search uses a list of undiscovered solutions.
+
+\paragraph{Classical comparators.}
+We use vectorized original-rule enumeration where feasible, feedback-trace enumeration, full and FVS-projected synchronous SAT, and a GF(2) baseline when rule affinity is verified. For an affine update \(F(x)=Ax+b\), solve \(F^d(x)=x\) for each \(d\mid p\), count \(2^{n-\mathrm{rank}}\) for a consistent system, and subtract counts of shorter exact periods. Bounded witness listing is charged separately. The SAT certificate path independently builds the full-period CNF from truth tables, validates each reported witness, blocks every rotation of those witnesses, and checks a reverse-unit-propagation refutation of the remaining formula. A refutation establishes completeness for its declared period and model context.
+
+\section{Experimental methodology}
+The Phase 11A panel and analysis policy were frozen at commit \texttt{1a02c64}. The \Cases{} configurations include \Heldout{} non-affine settings from \Networks{} synthetic networks with canalyzing, modular and dense elimination structures. Each synthetic network is evaluated at three periods. The panel also includes \AffineControls{} affine controls and previously used biological fixtures. Repeated periods on one network are dependent observations. The held-out evidence is descriptive and excludes the biological and affine controls. The unit of a circuit arm is one formulation on one configuration.
+
+Each circuit uses the same all-to-all \(\{U,\mathrm{CX}\}\) basis, transpiler seed and optimization level zero for counted resources. We record search and workspace width, raw and decomposed gates, depth, symbolic work, synthesis and compilation time, and simulator execution when admitted. An allocated wire count alone gives neither device memory use nor runtime. Phase 11A verified Aer GPU 0.18.2 with cuStateVec metadata, clean phase action up to global phase and one-iterate marginals. GPU pilot admission capped execution at \MaxGpu{} wires under a 4 GiB working budget. Device memory is sampled device-wide. Measurements share one Windows/WSL2 host with one laptop RTX 4060. Exact Clifford+T costs were outside this decomposition protocol.
+
+For \(K\) marked labels among \(N=2^{s}\) search labels, set \(\lambda=K/N\). A fixed \(j\) gives ideal success
+\[
+P_j=\sin^2\!\big((2j+1)\arcsin\sqrt\lambda\big).
+\]
+The common target is \(q=0.9\). At a fixed \(j\), use the smallest \(m\) with \(1-(1-P_j)^m\ge q\). If \(A\) is preparation, \(O\) the clean phase oracle and \(D\) diffusion, the gate budget is \(m[A+j(O+D)]\). We minimize within the frozen first-peak window with zero rounds allowed, and separately calculate the budget with \(j=1\). Known reference counts enter these retrospective estimates and did not set the actual GPU iterate. With zero marked labels there is no one-witness success budget. Bounded negative search and proof-certified absence are reported separately. Unknown-count randomized search and its oracle complexity follow standard amplification \cite{grover,bbht,brassard}. The rare-mark break-even gate ratio, ignoring setup, follows from \(\sqrt{N/K}\). It supplies no predictor of the unknown synthesized cost.
+
+\section{Structural reduction and circuit resources}
+Independent expanded-DAG reconstruction matched closure, full assignments and exact-period filtering on \LiftAssignments{} trace assignments from \LiftCases{} configurations. Other traces hit the enumeration width guard and kept independent full-state and SAT checks. The classical study independently replayed \Witnesses{} canonical cycle witnesses and checked \Proofs{} full-CNF refutations, with \Unsat{} cases having no witness. All \AffineControls{} affine controls matched GF(2) counts and bounded listings. The project regression suite passed \Tested{} tests.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Phase 11A arm outcomes. Each row has \Cases{} attempted configurations. GPU and CPU phase checks are disjoint subsets of compiled arms. Symbolically resolved cases do not have a compiled arm.}
+\begin{tabular}{lrrrrr}\toprule
+Formulation & Compiled & GPU & CPU phase & Guarded & Symbolic\\\midrule
+\input{evidence/status.tex}
+\end{tabular}
+\label{tab:status}
+\end{table}
+
+Of \Heldout{} held-out configurations, \Positive{} had positive marked sets and an admitted comparison with the reduced arm. The reduced budget beat the cheapest available baseline by at least \(25\%\) in \Improved{} of \Positive{} cases and tied in \Tied{} of \Positive{} (median ratio \MedianRatio{}). All \ZeroWins{} primary wins selected zero Grover rounds in both arms. The gains reflect the preparation cost and density of valid labels after structural elimination. A comparison restricted to unreduced feedback traces favored reduction in \TraceWins{} of \TracePairs{} positive pairings. The stronger baseline portfolio reduced the apparent benefit. In the separate fixed one-round calculation \OneWins{} of \Positive{} configurations favored reduction. No measured repeated one-round time-to-witness is inferred from that sensitivity analysis.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{evidence/resource.pdf}
+\caption{The left panel includes compiled Phase 11A arms with a common gate decomposition. The right panel shows the two undominated width/CX resource points in the dense nonlinear period-three case. Neither point was GPU-executed under the pilot policy.}
+\label{fig:resource}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{evidence/search-cost.pdf}
+\caption{Calculated matched-target gate ratios for the \Positive{} positive paired held-out settings. Orange marks use zero rounds. Blue marks use exactly one round in the right panel. Unity denotes equal gate budgets. The dotted line denotes a \(25\%\) reduction.}
+\label{fig:cost}
+\end{figure}
+
+The dense nonlinear period-three instance has \DenseSearch{} search wires under both the trajectory and reduced formulations. Reducing total width from \DenseBefore{} to \DenseAfter{} worsens CX from \DenseBeforeCX{} to \DenseAfterCX{}, a Pareto trade-off across width and gate objectives (Figure~\ref{fig:resource}). For yeast period two, feedback-trace CX rises from \YeastTraceCX{} to \YeastReducedCX{} at the same \YeastWidth{} total wires. These circuits are compile-only. Regulatory fan-in, FVS size and syntactic DAG size covary with cost ratio within the small panel. Elimination count and symbolic products give weak directional agreement. Related cases share rules, and no resource predictor was independently validated. The synthetic affine period-\AffinePeriod{} demonstration used \AffineN{} original variables. Reduction from \AffineTrace{} trace bits to \AffineSearch{} search bits returned to that original dimension, with \AffineWires{} total wires and \AffineMarked{} phase labels representing \AffineOrbits{} cycles.
+
+\FloatBarrier
+\section{Classical and quantum elapsed time}
+Within Phase 11A, exact vector enumeration took \EnumMin{}--\EnumMax{} ms and returned all witnesses. The phase-verified single GPU iterates took \GpuMinMs{}--\GpuMaxMs{} ms excluding exterior transpilation, with maximum observed device-wide use of \PeakGpuMiB{} MiB. These timers cover different work. The largest reduced circuit executed on GPU used \MaxReduced{} total wires. Across the GPU cohort, the maximum phase-amplitude and probability discrepancies were \(\PhaseError{}\times10^{-16}\) and \(\GpuError{}\times10^{-16}\).
+
+The historical cold campaign has \ColdProcesses{} fresh worker processes, ten per arm, on one host. It captured protocol and worker elapsed times. Affine enumeration visits every reduced label, while the GPU arm validates the law after a coherent iterate. The 7-bit sink uses equal proposal caps and independent replay. The cancer workload times preparation and the first matched trajectory pass from a fixed start. The GPU table arm runs local circuits, then uses tables classically. The supplement retains the additional cancer protocol clock and distinguishes fresh processes from a cold proposal cache in an initialized process.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Historical cold repetitions. Seconds are median [Q1, Q3]. The first timer is protocol time for affine and sink workloads, and preparation plus first trajectory pass for cancer. The second timer is worker wall time. Sink hits count independent trials within 24 proposals.}
+\resizebox{\linewidth}{!}{\begin{tabular}{llrllr}\toprule
+Workload & Method & Complete & Workload timer (s) & Worker (s) & Hits\\\midrule
+\input{evidence/cold.tex}
+\end{tabular}}
+\label{tab:cold}
+\end{table}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{evidence/cold.pdf}
+\caption{Individual fresh processes, medians and interquartile ranges for the workload clock in Table~\ref{tab:cold}. Compare times within a panel. The workloads and output contracts differ across panels.}
+\end{figure}
+
+The sink GPU arm found the target in \ColdSinkGpu{} versus \ColdSinkCpu{} for vector CPU at equal proposals. Its median workload time was longer. Optimized CPU methods likewise led the matched cancer trajectory comparison. The evidence does not establish practical quantum advantage or a timing guarantee beyond the tested host.
+
+\FloatBarrier
+\section{Rare-basin discovery and tensor approximation}
+The rare-basin campaign freezes known verified cycles, shares seed policies for matched comparators and verifies novelty by replay. Terminal exclusion marks \(F^H(x)\) outside the frozen cycle set. A return witness additionally requires a recurrence at a declared lag, which excludes transients and can miss unknown cycles with a different period or later entry. In the short-delay control terminal exclusion marked \DelayMarked{} of \DelayStarts{} starts, including \DelayKnown{} that eventually reached a known basin. The smallest-novel-basin label was determined by a separate exhaustive observer after the trials. Amplified proposal frequencies are not estimates of the original start law.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{evidence/rare.pdf}
+\caption{Post hoc verified rare-basin discovery under two fixed budgets. Each point uses 32 independent seeded trials in its arm with a Wilson \(95\%\) interval. CPU is the best sampled arm selected descriptively for that case and budget. The logical update score is a proxy for rule work. It excludes compilation and hardware costs. The supplement gives every case and the rejected arms.}
+\end{figure}
+
+Warm cache draws reuse simulation-derived probabilities. Each new probability law requires its own circuit fill. Some synthetic success differences survive the logical-update budget. The independent modules case and the held-out biological cases limit that conclusion. Earlier period and width guards, the yeast symbolic rejection, BBM 084 admission rejection, and the BBM 133 zero-novel-basin control remain in the evidence. Exact structural solvers exploit the same compact rule structure and recover the bounded synthetic targets.
+
+For tensor approximation, discarding normalized Schmidt squared masses \(a_i\) gives the exact-arithmetic event-discrepancy envelope \(\min(1,\sum_i\sqrt{a_i})\) when all truncations are tracked \cite{vidal,fuchs,verstraetemps}. The bound distinguishes ideal state error from numerical or sampling error. A rank-four replay assigned a selected event \(\TensorCap{}\%\) instead of the exact \(\TensorExact{}\%\). A separate affine event moved in the other direction. Both capped replays failed the event-specific admission check. A small generically compiled QiGA pilot simulates the open oracle once in a CPU MPS, subtracts the uniform state and samples the residual \cite{whitebox}. Of \QigaCases{} cases, \QigaHits{} had marked states and yielded verified samples. The remaining cases were empty under exhaustive replay. That pilot does not reproduce the study's optimized clause-MPO scaling experiments or constitute a competitive runtime comparison.
+
+\section{Biological scope and independent auditing}
+The conditioned rheumatoid-arthritis export has \BBMVariables{} Boolean variables with \BBMHeld{} fixed inputs. A coherent fixed-point predicate uses \BBMSearch{} search and \BBMWires{} total wires and yields a verified lifted witness for that context. The 760-bit-scale case is a separate hybrid path. The Skin2D export represents \SkinComponents{} original multivalued model components at \SkinBits{} Boolean bits. With \SkinHeld{} input bits fixed, local GPU circuits generated tables for \SkinRules{} regulated rules in \SkinCircuits{} circuits of at most \SkinWires{} wires, with \SkinFallback{} rule fallbacks. The CPU assembles transitions and follows trajectories. A \SkinStarts{}-start threshold-valid discovery run reached \SkinSeen{} cycles. Earlier audited starts, used only for expanded discovery, supplied additional verified identities and the final set contained \SkinFrozen{} fixed points. This is not evidence of global coherent search on the encoded network.
+
+For a frozen, verified attractor set, count unknown or unresolved outcomes as misses under a fresh original-law audit. Then resolved hits give a conservative estimate of captured mass. For \(n\) independent starts with no misses, the one-sided exact \(1-\alpha\) lower bound is \(\alpha^{1/n}\) \cite{clopper}. With misses, invert the binomial tail. The conditioned rheumatoid-arthritis arms share an independent audit cohort with simultaneous error allocation. Under the separate threshold-valid Skin2D level law, \SkinSuccess{}/\SkinAudit{} fresh starts reached a frozen fixed point by horizon \SkinHorizon{}, giving a one-sided \(95\%\) lower bound of \(\SkinBound{}\%\). Sampling over unrestricted Boolean bit patterns answers a different question. A high bound permits undiscovered small basins.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{evidence/tensor-coverage.pdf}
+\caption{Left, selected measurement event probabilities for the historical replay and reduced affine replay. Right, lower coverage bounds for matched conditioned rheumatoid-arthritis discovery sets and the separately conditioned Skin2D valid-level experiment. The right panel compares coverage of declared discovery sets under each audit law. Sample counts and inference scopes are in the supplement.}
+\end{figure}
+
+\FloatBarrier
+\section{Reproducibility and limitations}
+The evidence base is commit \texttt{b047675}. The archive includes raw records, run drivers, proofs, figure and table regeneration, source licenses and checksummed retrieval instructions for external models. Numerical tables and figures derive from the saved records and the separately captured regression output. Independent second-machine reproduction remains pending. The panel is small, uses specific update equations and input choices, and gives descriptive rather than population-level estimates across network families. Gate counts depend on the synthesis policy, and guarded configurations cannot contribute performance data. The exact-period endpoint covers only specified periods. Physical quantum hardware, alternative update semantics and broader biological inference are outside the demonstrated scope. The incomplete literature coverage keeps priority claims open.
+
+\section{Conclusion}
+Constraint reduction can increase the mass of valid search labels and enable narrower coherent circuits. Its gate and runtime benefits depend on the residual predicate, the strongest available baseline and the operational endpoint. The observed wins primarily reflect structural simplification before amplification. The reproducible positive and negative comparisons establish a benchmarking result and make the remaining limits testable.
+
+\small
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
