@@ -302,7 +302,40 @@ def _local_gpu_backend(memory):
                         max_memory_mb=memory, max_parallel_threads=2, max_parallel_experiments=1)
 
 
-def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_batch_size=16):
+def _pack_direct_circuits(queue, pack_width):
+    """Combine independent local circuits and make each output marginal addressable."""
+    from qiskit import QuantumCircuit
+
+    if not pack_width:
+        circuits = []
+        for prepared, module, _ in queue:
+            prepared.save_probabilities(list(range(len(module.inputs), module.width)))
+            circuits.append(prepared)
+        return circuits, [(i, "probabilities") for i in range(len(circuits))]
+    groups = []
+    for prepared, module, _ in queue:
+        width = prepared.num_qubits
+        if not groups or groups[-1][0] + width > pack_width:
+            groups.append((width, [(prepared, module)]))
+        else:
+            prior_width, bodies = groups[-1]
+            bodies.append((prepared, module))
+            groups[-1] = (prior_width + width, bodies)
+    circuits, locations = [], []
+    for slot, (width, bodies) in enumerate(groups):
+        combined = QuantumCircuit(width)
+        offset = 0
+        for group, (prepared, module) in enumerate(bodies):
+            combined.compose(prepared, qubits=range(offset, offset+prepared.num_qubits), inplace=True)
+            label = f"group_{group}"
+            combined.save_probabilities(list(range(offset+len(module.inputs), offset+module.width)), label=label)
+            locations.append((slot, label))
+            offset += prepared.num_qubits
+        circuits.append(combined)
+    return circuits, locations
+
+
+def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_batch_size=16, *, pack_width=0):
     from qiskit import QuantumCircuit, transpile
     from .ross.grouped import grouped_circuit
     from .ross.modular import decode_joint, step
@@ -312,6 +345,8 @@ def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_
     held = {i: network.clamped[name] for i, name in enumerate(network.names) if name in network.clamped}
     if Counter(planned_targets + list(fallback) + list(held)) != Counter(range(network.n)):
         raise ExecutionUnavailable("The circuit plan must account for every regulatory target exactly once")
+    if pack_width and (mode != "direct" or not 2 <= pack_width <= 12 or 48 * (1 << pack_width) > memory*1024**2):
+        raise ExecutionUnavailable("Product packing exceeds the direct mode width or memory budget")
     backend = _local_gpu_backend(memory)
     if "GPU" not in backend.available_devices():
         raise ExecutionUnavailable("Qiskit Aer GPU is unavailable in this environment")
@@ -364,11 +399,17 @@ def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_
 
             def flush():
                 nonlocal pending
+                packed, locations = _pack_direct_circuits(queue, pack_width)
                 stats["direct_prepare_seconds"] = stats.get("direct_prepare_seconds", 0.) + perf_counter()-pending
-                values = _timed_statevectors(backend, [job[0] for job in queue], wait, stats)
+                values = _timed_statevectors(backend, packed, wait, stats)
                 received = perf_counter()
-                for position, (_, module, indices) in enumerate(queue):
-                    probabilities = values.data(position)["probabilities"]
+                stats["local_group_instances"] = stats.get("local_group_instances", 0) + len(queue)
+                stats["max_submitted_wires"] = max(stats.get("max_submitted_wires", 0),
+                                                   max(circuit.num_qubits for circuit in packed))
+                payload = 0
+                for (slot, label), (_, module, indices) in zip(locations, queue, strict=True):
+                    probabilities = values.data(slot)[label]
+                    payload += np.asarray(probabilities).nbytes
                     label = int(np.argmax(probabilities))
                     error = abs(float(probabilities[label])-1)
                     if not np.isfinite(error) or error > 1e-9:
@@ -378,6 +419,7 @@ def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_
                 queue.clear()
                 pending = perf_counter()
                 stats["direct_decode_seconds"] = stats.get("direct_decode_seconds", 0.) + pending-received
+                stats["host_probability_bytes"] = stats.get("host_probability_bytes", 0) + payload
 
             for circuit, m in zip(circuits, modules, strict=True):
                 local_inputs = rows[:, m.inputs]
@@ -391,7 +433,6 @@ def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_
                     if wires:
                         prepared.x(wires)
                     prepared.compose(circuit, inplace=True)
-                    prepared.save_probabilities(list(range(len(m.inputs), m.width)))
                     queue.append((prepared, m, (0,) if len(rows) == 1 else np.flatnonzero(inverse == i)))
                     if len(queue) == direct_batch_size:
                         flush()

@@ -82,7 +82,7 @@ def atomic_save(path, data):
     temp.replace(path)
 
 
-def advance(network, identity, checkpoint, settings, target, limit):
+def advance(network, identity, checkpoint, settings, target, limit, *, pack_width=0):
     _validate(network, settings)
     if settings.mode != "direct" or settings.allow_classical_rules or settings.starts != 1 or settings.audit_samples:
         raise ValueError("Resumable trajectories require one strict direct GPU start")
@@ -133,7 +133,7 @@ def advance(network, identity, checkpoint, settings, target, limit):
     reason = "chunk limit"
     try:
         transition = _prepare_hybrid(network, local, "direct", memory, validate, wait, stats,
-                                     settings.direct_batch_size)
+                                     settings.direct_batch_size, pack_width=pack_width)
         current = rows[-1:]
         for _ in range(min(limit, target-begin)):
             before = perf_counter()
@@ -163,7 +163,8 @@ def advance(network, identity, checkpoint, settings, target, limit):
         observer.join(timeout=3.5)
     end = len(data["history"])-1
     chunk = dict(start_update=begin, end_update=end, verified_updates=end-begin,
-                 reason=reason, requested_target=target, settings=asdict(settings), device=device["name"],
+                 reason=reason, requested_target=target, settings=asdict(settings), pack_width=pack_width,
+                 device=device["name"],
                  sampled_peak_gpu_mib=max(row["used_mib"] for row in samples),
                  sampled_peak_utilization=max(row["utilization"] for row in samples),
                  history_recheck_seconds=replay_seconds, plan_seconds=plan_seconds,
@@ -185,6 +186,7 @@ def main():
     parser.add_argument("--config", type=Path, help="Explicit BNET conditions instead of all referenced external bits zero")
     parser.add_argument("--case-safe-symbols", action="store_true")
     parser.add_argument("--width", type=int, default=25)
+    parser.add_argument("--pack-width", type=int, choices=(0, 4, 6, 8, 10, 12), default=0)
     args = parser.parse_args()
     if not 1 <= args.chunk <= 60 or args.config and args.case_safe_symbols:
         parser.error("Use chunks of 1–60 updates and either a config or symbol relabelling")
@@ -207,7 +209,8 @@ def main():
                         state_order=[symbols.get(name, name) for name in network.names], config=config,
                         fixed_inputs={symbols.get(name, name): bit for name, bit in network.clamped.items()},
                         seed=args.seed, distribution=settings.distribution)
-        result = advance(network, identity, args.checkpoint, settings, args.target, args.chunk)
+        result = advance(network, identity, args.checkpoint, settings, args.target, args.chunk,
+                         pack_width=args.pack_width)
     print(json.dumps(dict(updates=len(result["history"])-1,
                           reason=result["chunks"][-1]["reason"] if result["chunks"] else None,
                           transient=result["attractor"]["transient"] if result["attractor"] else None,
