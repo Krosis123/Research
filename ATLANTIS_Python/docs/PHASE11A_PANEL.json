@@ -1,0 +1,691 @@
+{
+  "schema": 1,
+  "baseline": "e0aea1e",
+  "independent_test": "36 configurations from 12 newly specified rule sets; controls excluded from held-out scoring",
+  "basis": [
+    "u",
+    "cx"
+  ],
+  "optimization_level": 0,
+  "transpiler_seed": 17,
+  "methods": [
+    "history",
+    "checkpoint",
+    "adaptive",
+    "trace",
+    "reduced"
+  ],
+  "work_limits": {
+    "gpu_mib": 4096,
+    "gpu_run_wires": 20,
+    "cpu_oracle_check_wires": 13,
+    "max_case_seconds": 120
+  },
+  "analysis_policy": {
+    "target_success": 0.9,
+    "resources": "Count state preparation and each oracle plus diffusion for fixed j and independent restarts; compare j in the first-lobe window including unamplified proposals",
+    "heldout_gate_win_threshold": 0.75,
+    "heldout_paired_all": "Include every guard and zero-mark case, then report positive jointly admitted cases separately",
+    "predictors": "Family-stratified directional audit of elimination width, residual ANF term growth and oracle cost. No tuned fit."
+  },
+  "cases": [
+    {
+      "id": "canalyzing-1-p1",
+      "family": "canalyzing",
+      "seed": 0,
+      "period": 1,
+      "rules": {
+        "x0": "!x4",
+        "x1": "(x0 & (!x4 | x1))",
+        "x2": "(x1 & (x0 | x2))",
+        "x3": "(x2 & (x1 | x3))",
+        "x4": "(x3 & (x2 | x4))"
+      },
+      "gpu": true
+    },
+    {
+      "id": "canalyzing-1-p2",
+      "family": "canalyzing",
+      "seed": 0,
+      "period": 2,
+      "rules": {
+        "x0": "!x4",
+        "x1": "(x0 & (!x4 | x1))",
+        "x2": "(x1 & (x0 | x2))",
+        "x3": "(x2 & (x1 | x3))",
+        "x4": "(x3 & (x2 | x4))"
+      },
+      "gpu": true
+    },
+    {
+      "id": "canalyzing-1-p3",
+      "family": "canalyzing",
+      "seed": 0,
+      "period": 3,
+      "rules": {
+        "x0": "!x4",
+        "x1": "(x0 & (!x4 | x1))",
+        "x2": "(x1 & (x0 | x2))",
+        "x3": "(x2 & (x1 | x3))",
+        "x4": "(x3 & (x2 | x4))"
+      },
+      "gpu": false
+    },
+    {
+      "id": "canalyzing-2-p1",
+      "family": "canalyzing",
+      "seed": 1,
+      "period": 1,
+      "rules": {
+        "x0": "!x5",
+        "x1": "(x0 & (!x5 | x1))",
+        "x2": "(x1 & (x5 | x2))",
+        "x3": "(x2 & (!x5 | x3))",
+        "x4": "(x3 & (x1 | x4))",
+        "x5": "(x4 & (!x2 | x5))"
+      },
+      "gpu": false
+    },
+    {
+      "id": "canalyzing-2-p2",
+      "family": "canalyzing",
+      "seed": 1,
+      "period": 2,
+      "rules": {
+        "x0": "!x5",
+        "x1": "(x0 & (!x5 | x1))",
+        "x2": "(x1 & (x5 | x2))",
+        "x3": "(x2 & (!x5 | x3))",
+        "x4": "(x3 & (x1 | x4))",
+        "x5": "(x4 & (!x2 | x5))"
+      },
+      "gpu": false
+    },
+    {
+      "id": "canalyzing-2-p3",
+      "family": "canalyzing",
+      "seed": 1,
+      "period": 3,
+      "rules": {
+        "x0": "!x5",
+        "x1": "(x0 & (!x5 | x1))",
+        "x2": "(x1 & (x5 | x2))",
+        "x3": "(x2 & (!x5 | x3))",
+        "x4": "(x3 & (x1 | x4))",
+        "x5": "(x4 & (!x2 | x5))"
+      },
+      "gpu": false
+    },
+    {
+      "id": "canalyzing-3-p1",
+      "family": "canalyzing",
+      "seed": 2,
+      "period": 1,
+      "rules": {
+        "x0": "!x6",
+        "x1": "(x0 & (!x4 | x1))",
+        "x2": "(x1 & (x6 | x2))",
+        "x3": "(x2 & (x0 | x3))",
+        "x4": "(x3 & (x1 | x4))",
+        "x5": "(x4 & (!x0 | x5))",
+        "x6": "(x5 & (!x1 | x6))"
+      },
+      "gpu": true
+    },
+    {
+      "id": "canalyzing-3-p2",
+      "family": "canalyzing",
+      "seed": 2,
+      "period": 2,
+      "rules": {
+        "x0": "!x6",
+        "x1": "(x0 & (!x4 | x1))",
+        "x2": "(x1 & (x6 | x2))",
+        "x3": "(x2 & (x0 | x3))",
+        "x4": "(x3 & (x1 | x4))",
+        "x5": "(x4 & (!x0 | x5))",
+        "x6": "(x5 & (!x1 | x6))"
+      },
+      "gpu": false
+    },
+    {
+      "id": "canalyzing-3-p3",
+      "family": "canalyzing",
+      "seed": 2,
+      "period": 3,
+      "rules": {
+        "x0": "!x6",
+        "x1": "(x0 & (!x4 | x1))",
+        "x2": "(x1 & (x6 | x2))",
+        "x3": "(x2 & (x0 | x3))",
+        "x4": "(x3 & (x1 | x4))",
+        "x5": "(x4 & (!x0 | x5))",
+        "x6": "(x5 & (!x1 | x6))"
+      },
+      "gpu": false
+    },
+    {
+      "id": "canalyzing-4-p1",
+      "family": "canalyzing",
+      "seed": 3,
+      "period": 1,
+      "rules": {
+        "x0": "!x7",
+        "x1": "(x0 & (x6 | x1))",
+        "x2": "(x1 & (x7 | x2))",
+        "x3": "(x2 & (x1 | x3))",
+        "x4": "(x3 & (!x0 | x4))",
+        "x5": "(x4 & (x2 | x5))",
+        "x6": "(x5 & (x1 | x6))",
+        "x7": "(x6 & (!x5 | x7))"
+      },
+      "gpu": false
+    },
+    {
+      "id": "canalyzing-4-p2",
+      "family": "canalyzing",
+      "seed": 3,
+      "period": 2,
+      "rules": {
+        "x0": "!x7",
+        "x1": "(x0 & (x6 | x1))",
+        "x2": "(x1 & (x7 | x2))",
+        "x3": "(x2 & (x1 | x3))",
+        "x4": "(x3 & (!x0 | x4))",
+        "x5": "(x4 & (x2 | x5))",
+        "x6": "(x5 & (x1 | x6))",
+        "x7": "(x6 & (!x5 | x7))"
+      },
+      "gpu": false
+    },
+    {
+      "id": "canalyzing-4-p3",
+      "family": "canalyzing",
+      "seed": 3,
+      "period": 3,
+      "rules": {
+        "x0": "!x7",
+        "x1": "(x0 & (x6 | x1))",
+        "x2": "(x1 & (x7 | x2))",
+        "x3": "(x2 & (x1 | x3))",
+        "x4": "(x3 & (!x0 | x4))",
+        "x5": "(x4 & (x2 | x5))",
+        "x6": "(x5 & (x1 | x6))",
+        "x7": "(x6 & (!x5 | x7))"
+      },
+      "gpu": false
+    },
+    {
+      "id": "modular-1-p1",
+      "family": "modular",
+      "seed": 0,
+      "period": 1,
+      "rules": {
+        "x0": "!x1",
+        "x1": "x0 ^ (x1 & x2)",
+        "x2": "x3 & x0",
+        "x3": "x2 | (!x1 & x3)",
+        "x4": "(x3 ^ x2) & x0"
+      },
+      "gpu": true
+    },
+    {
+      "id": "modular-1-p2",
+      "family": "modular",
+      "seed": 0,
+      "period": 2,
+      "rules": {
+        "x0": "!x1",
+        "x1": "x0 ^ (x1 & x2)",
+        "x2": "x3 & x0",
+        "x3": "x2 | (!x1 & x3)",
+        "x4": "(x3 ^ x2) & x0"
+      },
+      "gpu": true
+    },
+    {
+      "id": "modular-1-p3",
+      "family": "modular",
+      "seed": 0,
+      "period": 3,
+      "rules": {
+        "x0": "!x1",
+        "x1": "x0 ^ (x1 & x2)",
+        "x2": "x3 & x0",
+        "x3": "x2 | (!x1 & x3)",
+        "x4": "(x3 ^ x2) & x0"
+      },
+      "gpu": false
+    },
+    {
+      "id": "modular-2-p1",
+      "family": "modular",
+      "seed": 1,
+      "period": 1,
+      "rules": {
+        "x0": "!x1",
+        "x1": "x0 ^ (x1 & x2)",
+        "x2": "x3 & x0",
+        "x3": "x2 | (!x1 & x3)",
+        "x4": "(x3 ^ x2) & x0",
+        "x5": "(x4 ^ x2) & x1"
+      },
+      "gpu": false
+    },
+    {
+      "id": "modular-2-p2",
+      "family": "modular",
+      "seed": 1,
+      "period": 2,
+      "rules": {
+        "x0": "!x1",
+        "x1": "x0 ^ (x1 & x2)",
+        "x2": "x3 & x0",
+        "x3": "x2 | (!x1 & x3)",
+        "x4": "(x3 ^ x2) & x0",
+        "x5": "(x4 ^ x2) & x1"
+      },
+      "gpu": false
+    },
+    {
+      "id": "modular-2-p3",
+      "family": "modular",
+      "seed": 1,
+      "period": 3,
+      "rules": {
+        "x0": "!x1",
+        "x1": "x0 ^ (x1 & x2)",
+        "x2": "x3 & x0",
+        "x3": "x2 | (!x1 & x3)",
+        "x4": "(x3 ^ x2) & x0",
+        "x5": "(x4 ^ x2) & x1"
+      },
+      "gpu": false
+    },
+    {
+      "id": "modular-3-p1",
+      "family": "modular",
+      "seed": 2,
+      "period": 1,
+      "rules": {
+        "x0": "!x1",
+        "x1": "x0 ^ (x1 & x2)",
+        "x2": "x3 & x0",
+        "x3": "x2 | (!x1 & x3)",
+        "x4": "(x3 ^ x2) & x0",
+        "x5": "(x4 ^ x2) & x1",
+        "x6": "(x5 ^ x2) & x0"
+      },
+      "gpu": true
+    },
+    {
+      "id": "modular-3-p2",
+      "family": "modular",
+      "seed": 2,
+      "period": 2,
+      "rules": {
+        "x0": "!x1",
+        "x1": "x0 ^ (x1 & x2)",
+        "x2": "x3 & x0",
+        "x3": "x2 | (!x1 & x3)",
+        "x4": "(x3 ^ x2) & x0",
+        "x5": "(x4 ^ x2) & x1",
+        "x6": "(x5 ^ x2) & x0"
+      },
+      "gpu": false
+    },
+    {
+      "id": "modular-3-p3",
+      "family": "modular",
+      "seed": 2,
+      "period": 3,
+      "rules": {
+        "x0": "!x1",
+        "x1": "x0 ^ (x1 & x2)",
+        "x2": "x3 & x0",
+        "x3": "x2 | (!x1 & x3)",
+        "x4": "(x3 ^ x2) & x0",
+        "x5": "(x4 ^ x2) & x1",
+        "x6": "(x5 ^ x2) & x0"
+      },
+      "gpu": false
+    },
+    {
+      "id": "modular-4-p1",
+      "family": "modular",
+      "seed": 3,
+      "period": 1,
+      "rules": {
+        "x0": "!x1",
+        "x1": "x0 ^ (x1 & x2)",
+        "x2": "x3 & x0",
+        "x3": "x2 | (!x1 & x3)",
+        "x4": "(x3 ^ x2) & x0",
+        "x5": "(x4 ^ x2) & x1",
+        "x6": "(x5 ^ x2) & x0",
+        "x7": "(x6 ^ x2) & x1"
+      },
+      "gpu": false
+    },
+    {
+      "id": "modular-4-p2",
+      "family": "modular",
+      "seed": 3,
+      "period": 2,
+      "rules": {
+        "x0": "!x1",
+        "x1": "x0 ^ (x1 & x2)",
+        "x2": "x3 & x0",
+        "x3": "x2 | (!x1 & x3)",
+        "x4": "(x3 ^ x2) & x0",
+        "x5": "(x4 ^ x2) & x1",
+        "x6": "(x5 ^ x2) & x0",
+        "x7": "(x6 ^ x2) & x1"
+      },
+      "gpu": false
+    },
+    {
+      "id": "modular-4-p3",
+      "family": "modular",
+      "seed": 3,
+      "period": 3,
+      "rules": {
+        "x0": "!x1",
+        "x1": "x0 ^ (x1 & x2)",
+        "x2": "x3 & x0",
+        "x3": "x2 | (!x1 & x3)",
+        "x4": "(x3 ^ x2) & x0",
+        "x5": "(x4 ^ x2) & x1",
+        "x6": "(x5 ^ x2) & x0",
+        "x7": "(x6 ^ x2) & x1"
+      },
+      "gpu": false
+    },
+    {
+      "id": "dense-elimination-1-p1",
+      "family": "dense-elimination",
+      "seed": 0,
+      "period": 1,
+      "rules": {
+        "x0": "x0 ^ (x4 & x3)",
+        "x1": "(x0 & x3) ^ (x1 | x2)",
+        "x2": "(x1 ^ x3) & (!x0 | x2)",
+        "x3": "(x2 ^ x4) & (!x1 | x3)",
+        "x4": "(x3 & x2) ^ (x4 | x0)"
+      },
+      "gpu": true
+    },
+    {
+      "id": "dense-elimination-1-p2",
+      "family": "dense-elimination",
+      "seed": 0,
+      "period": 2,
+      "rules": {
+        "x0": "x0 ^ (x4 & x3)",
+        "x1": "(x0 & x3) ^ (x1 | x2)",
+        "x2": "(x1 ^ x3) & (!x0 | x2)",
+        "x3": "(x2 ^ x4) & (!x1 | x3)",
+        "x4": "(x3 & x2) ^ (x4 | x0)"
+      },
+      "gpu": true
+    },
+    {
+      "id": "dense-elimination-1-p3",
+      "family": "dense-elimination",
+      "seed": 0,
+      "period": 3,
+      "rules": {
+        "x0": "x0 ^ (x4 & x3)",
+        "x1": "(x0 & x3) ^ (x1 | x2)",
+        "x2": "(x1 ^ x3) & (!x0 | x2)",
+        "x3": "(x2 ^ x4) & (!x1 | x3)",
+        "x4": "(x3 & x2) ^ (x4 | x0)"
+      },
+      "gpu": false
+    },
+    {
+      "id": "dense-elimination-2-p1",
+      "family": "dense-elimination",
+      "seed": 1,
+      "period": 1,
+      "rules": {
+        "x0": "x0 ^ (x5 & x4)",
+        "x1": "(x0 & x4) ^ (x1 | x2)",
+        "x2": "(x1 ^ x3) & (!x0 | x2)",
+        "x3": "(x2 ^ x4) & (!x0 | x3)",
+        "x4": "(x3 & x2) ^ (x4 | x5)",
+        "x5": "(x4 ^ x0) & (!x3 | x5)"
+      },
+      "gpu": false
+    },
+    {
+      "id": "dense-elimination-2-p2",
+      "family": "dense-elimination",
+      "seed": 1,
+      "period": 2,
+      "rules": {
+        "x0": "x0 ^ (x5 & x4)",
+        "x1": "(x0 & x4) ^ (x1 | x2)",
+        "x2": "(x1 ^ x3) & (!x0 | x2)",
+        "x3": "(x2 ^ x4) & (!x0 | x3)",
+        "x4": "(x3 & x2) ^ (x4 | x5)",
+        "x5": "(x4 ^ x0) & (!x3 | x5)"
+      },
+      "gpu": false
+    },
+    {
+      "id": "dense-elimination-2-p3",
+      "family": "dense-elimination",
+      "seed": 1,
+      "period": 3,
+      "rules": {
+        "x0": "x0 ^ (x5 & x4)",
+        "x1": "(x0 & x4) ^ (x1 | x2)",
+        "x2": "(x1 ^ x3) & (!x0 | x2)",
+        "x3": "(x2 ^ x4) & (!x0 | x3)",
+        "x4": "(x3 & x2) ^ (x4 | x5)",
+        "x5": "(x4 ^ x0) & (!x3 | x5)"
+      },
+      "gpu": false
+    },
+    {
+      "id": "dense-elimination-3-p1",
+      "family": "dense-elimination",
+      "seed": 2,
+      "period": 1,
+      "rules": {
+        "x0": "x0 ^ (x6 & x2)",
+        "x1": "(x0 & x6) ^ (x1 | x2)",
+        "x2": "(x1 ^ x3) & (!x4 | x2)",
+        "x3": "(x2 ^ x4) & (!x0 | x3)",
+        "x4": "(x3 & x1) ^ (x4 | x5)",
+        "x5": "(x4 ^ x6) & (!x0 | x5)",
+        "x6": "(x5 ^ x0) & (!x4 | x6)"
+      },
+      "gpu": true
+    },
+    {
+      "id": "dense-elimination-3-p2",
+      "family": "dense-elimination",
+      "seed": 2,
+      "period": 2,
+      "rules": {
+        "x0": "x0 ^ (x6 & x2)",
+        "x1": "(x0 & x6) ^ (x1 | x2)",
+        "x2": "(x1 ^ x3) & (!x4 | x2)",
+        "x3": "(x2 ^ x4) & (!x0 | x3)",
+        "x4": "(x3 & x1) ^ (x4 | x5)",
+        "x5": "(x4 ^ x6) & (!x0 | x5)",
+        "x6": "(x5 ^ x0) & (!x4 | x6)"
+      },
+      "gpu": false
+    },
+    {
+      "id": "dense-elimination-3-p3",
+      "family": "dense-elimination",
+      "seed": 2,
+      "period": 3,
+      "rules": {
+        "x0": "x0 ^ (x6 & x2)",
+        "x1": "(x0 & x6) ^ (x1 | x2)",
+        "x2": "(x1 ^ x3) & (!x4 | x2)",
+        "x3": "(x2 ^ x4) & (!x0 | x3)",
+        "x4": "(x3 & x1) ^ (x4 | x5)",
+        "x5": "(x4 ^ x6) & (!x0 | x5)",
+        "x6": "(x5 ^ x0) & (!x4 | x6)"
+      },
+      "gpu": false
+    },
+    {
+      "id": "dense-elimination-4-p1",
+      "family": "dense-elimination",
+      "seed": 3,
+      "period": 1,
+      "rules": {
+        "x0": "x0 ^ (x7 & x3)",
+        "x1": "(x0 & x4) ^ (x1 | x2)",
+        "x2": "(x1 ^ x3) & (!x5 | x2)",
+        "x3": "(x2 ^ x4) & (!x7 | x3)",
+        "x4": "(x3 & x0) ^ (x4 | x5)",
+        "x5": "(x4 ^ x6) & (!x0 | x5)",
+        "x6": "(x5 ^ x7) & (!x2 | x6)",
+        "x7": "(x6 & x1) ^ (x7 | x0)"
+      },
+      "gpu": false
+    },
+    {
+      "id": "dense-elimination-4-p2",
+      "family": "dense-elimination",
+      "seed": 3,
+      "period": 2,
+      "rules": {
+        "x0": "x0 ^ (x7 & x3)",
+        "x1": "(x0 & x4) ^ (x1 | x2)",
+        "x2": "(x1 ^ x3) & (!x5 | x2)",
+        "x3": "(x2 ^ x4) & (!x7 | x3)",
+        "x4": "(x3 & x0) ^ (x4 | x5)",
+        "x5": "(x4 ^ x6) & (!x0 | x5)",
+        "x6": "(x5 ^ x7) & (!x2 | x6)",
+        "x7": "(x6 & x1) ^ (x7 | x0)"
+      },
+      "gpu": false
+    },
+    {
+      "id": "dense-elimination-4-p3",
+      "family": "dense-elimination",
+      "seed": 3,
+      "period": 3,
+      "rules": {
+        "x0": "x0 ^ (x7 & x3)",
+        "x1": "(x0 & x4) ^ (x1 | x2)",
+        "x2": "(x1 ^ x3) & (!x5 | x2)",
+        "x3": "(x2 ^ x4) & (!x7 | x3)",
+        "x4": "(x3 & x0) ^ (x4 | x5)",
+        "x5": "(x4 ^ x6) & (!x0 | x5)",
+        "x6": "(x5 ^ x7) & (!x2 | x6)",
+        "x7": "(x6 & x1) ^ (x7 | x0)"
+      },
+      "gpu": false
+    },
+    {
+      "id": "affine-offset-p1",
+      "family": "affine-control",
+      "period": 1,
+      "rules": {
+        "a": "!a",
+        "b": "b ^ a",
+        "c": "a ^ b",
+        "d": "c ^ d"
+      },
+      "gpu": false
+    },
+    {
+      "id": "affine-offset-p2",
+      "family": "affine-control",
+      "period": 2,
+      "rules": {
+        "a": "!a",
+        "b": "b ^ a",
+        "c": "a ^ b",
+        "d": "c ^ d"
+      },
+      "gpu": false
+    },
+    {
+      "id": "affine-offset-p4",
+      "family": "affine-control",
+      "period": 4,
+      "rules": {
+        "a": "!a",
+        "b": "b ^ a",
+        "c": "a ^ b",
+        "d": "c ^ d"
+      },
+      "gpu": false
+    },
+    {
+      "id": "affine-singular-p1",
+      "family": "affine-control",
+      "period": 1,
+      "rules": {
+        "a": "0",
+        "b": "a ^ c",
+        "c": "b",
+        "d": "d"
+      },
+      "gpu": false
+    },
+    {
+      "id": "affine-singular-p2",
+      "family": "affine-control",
+      "period": 2,
+      "rules": {
+        "a": "0",
+        "b": "a ^ c",
+        "c": "b",
+        "d": "d"
+      },
+      "gpu": false
+    },
+    {
+      "id": "affine-singular-p3",
+      "family": "affine-control",
+      "period": 3,
+      "rules": {
+        "a": "0",
+        "b": "a ^ c",
+        "c": "b",
+        "d": "d"
+      },
+      "gpu": false
+    },
+    {
+      "id": "rossini4-p1",
+      "family": "historical-biological-control",
+      "period": 1,
+      "fixture": "rossini4",
+      "gpu": true
+    },
+    {
+      "id": "giacomantonio5-p2",
+      "family": "historical-biological-control",
+      "period": 2,
+      "fixture": "giacomantonio5",
+      "gpu": false
+    },
+    {
+      "id": "budding-yeast-taoma15-p1",
+      "family": "historical-biological-control",
+      "period": 1,
+      "fixture": "budding-yeast-taoma15",
+      "gpu": true
+    },
+    {
+      "id": "budding-yeast-taoma15-p2",
+      "family": "historical-biological-control",
+      "period": 2,
+      "fixture": "budding-yeast-taoma15",
+      "gpu": false
+    }
+  ]
+}
