@@ -142,3 +142,98 @@ def test_coherent_search_does_not_admit_unconstrained_threshold_bits(tmp_path):
     network = load_bnet(path, threshold_groups=[["L", "H"]])
     result = engine.plan_bnet(network, engine.BnetSettings(mode="dense"))
     assert any("threshold groups require hybrid" in reason for reason in result["rejection_reasons"])
+
+
+@pytest.mark.parametrize("starts,batch_size", [(1, 1), (3, 16)])
+def test_direct_reexecutes_circuits_for_each_tick(tmp_path, monkeypatch, starts, batch_size):
+    from qiskit_aer import AerSimulator
+
+    batches = []
+
+    class AerCpuTestDouble(AerSimulator):
+        def __init__(self, **options):
+            super().__init__(**dict(options, device="CPU", cuStateVec_enable=False))
+
+        def available_devices(self):
+            return ("GPU",)
+
+        def run(self, circuits, **kwargs):
+            batches.append(len(circuits))
+            job = super().run(circuits, **kwargs)
+
+            def result(timeout):
+                value = job.result(timeout=timeout)
+                for experiment in value.results:
+                    experiment.metadata.update(device="GPU", cuStateVec_enable=True)
+                return value
+
+            return SimpleNamespace(result=result)
+
+    monkeypatch.setattr(engine, "_local_gpu_backend",
+                        lambda memory: AerCpuTestDouble(method="statevector", max_memory_mb=memory))
+    monkeypatch.setattr(engine, "_device", lambda: dict(name="test double", free_mib=4096,
+                                                      used_mib=0, utilization=0))
+    path = model(tmp_path, "A,!A & I\nI,\n")
+    network = load_bnet(path, inputs={"I": 1})
+    settings = engine.BnetSettings(mode="direct", starts=starts, direct_batch_size=batch_size)
+    result = engine.run_bnet(network, settings, initial_states=[[0, 1]] * starts,
+                             verify_transitions=True)
+    assert result["circuits"] == sum(batches) == 2
+    assert result["updates"] == result["verified_transition_rows"] == 2 * starts
+    assert result["gpu_rules"] == ["A"] and not result["cpu_rules"]
+    assert result["attractors"][0]["period"] == 2
+
+
+def test_direct_rejects_incomplete_module_plan(tmp_path):
+    network = load_bnet(model(tmp_path, "A,!A\n"))
+    with pytest.raises(engine.ExecutionUnavailable, match="every regulatory target exactly once"):
+        engine._prepare_hybrid(network, (None, (), {}, {}), "direct", 4096, None, None, {})
+
+
+def test_direct_opt_in_wider_lowering_respects_memory_and_preserves_tables(tmp_path, monkeypatch):
+    names = [f"a{i}" for i in range(24)]
+    path = model(tmp_path, "".join(f"{name},{name}\n" for name in names)
+                 + "out," + " | ".join(names) + "\n")
+    network = load_bnet(path)
+    monkeypatch.setattr(engine, "_device", lambda: {"free_mib": 4096})
+    default = engine.plan_bnet(network, engine.BnetSettings(mode="direct", compiler="adaptive"))
+    assert "out" in default["classical_rules"]
+    wide = engine.BnetSettings(mode="direct", compiler="adaptive", direct_alternative_width=25)
+    admitted = engine.plan_bnet(network, wide)
+    assert admitted["classical_rules"] == {} and admitted["max_module_wires"] == 25
+    low_memory = engine.plan_bnet(network, engine.BnetSettings(mode="direct", compiler="adaptive",
+                                                              direct_alternative_width=25, memory_mib=512))
+    assert "out" in low_memory["classical_rules"]
+    tables = engine.plan_bnet(network, engine.BnetSettings(mode="tables", compiler="adaptive",
+                                                          direct_alternative_width=25))
+    assert "out" in tables["classical_rules"]
+
+
+def test_case_sensitive_benchmark_relabel_keeps_distinct_inputs(tmp_path):
+    from tools.benchmark_direct_scaling import case_safe_export
+
+    source = model(tmp_path, "A,a ^ I\na,A\n")
+    output = tmp_path / "relabeled.bnet"
+    mapping, _ = case_safe_export(source, output)
+    assert list(mapping.values()) == ["A", "a", "I"]
+    network = load_bnet(output, inputs={"qnode_0002": 1})
+    np.testing.assert_array_equal(network.step([[1, 1, 1], [0, 0, 1]]), [[0, 1, 1], [1, 0, 1]])
+
+
+def test_synthetic_scaling_network_has_no_inactive_padding(tmp_path):
+    import networkx as nx
+    from tools.benchmark_direct_scaling import synthetic_model
+
+    path = tmp_path / "synthetic.bnet"
+    path.write_text(synthetic_model(100), encoding="ascii")
+    network = load_bnet(path)
+    graph = nx.DiGraph()
+    for target, rule in enumerate(network.rules):
+        support = 0
+        terms = rule.anf()
+        for term in terms:
+            support |= term
+        assert support.bit_count() == len(rule.sources)
+        assert any(term.bit_count() > 1 for term in terms)
+        graph.add_edges_from((source, target) for source in rule.sources)
+    assert len(graph) == network.n == 100 and nx.is_strongly_connected(graph)
