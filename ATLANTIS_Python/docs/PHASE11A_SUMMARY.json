@@ -1,0 +1,840 @@
+{
+  "total_cases": 46,
+  "workers_without_results": 0,
+  "statuses": {
+    "history": {
+      "gpu_verified": 10,
+      "compiled": 31,
+      "cpu_phase_verified": 4,
+      "guarded": 1
+    },
+    "checkpoint": {
+      "gpu_verified": 10,
+      "compiled": 31,
+      "cpu_phase_verified": 4,
+      "guarded": 1
+    },
+    "adaptive": {
+      "gpu_verified": 10,
+      "compiled": 31,
+      "cpu_phase_verified": 4,
+      "guarded": 1
+    },
+    "trace": {
+      "gpu_verified": 11,
+      "compiled": 24,
+      "cpu_phase_verified": 10,
+      "guarded": 1
+    },
+    "reduced": {
+      "classically_resolved": 17,
+      "cpu_phase_verified": 6,
+      "gpu_verified": 4,
+      "compiled": 19
+    }
+  },
+  "holdout": {
+    "cases": 36,
+    "non_affine": 36,
+    "positive": 16,
+    "paired": 16,
+    "reduced_wins": 6,
+    "wins_at_least_25_percent": 6,
+    "zero_query_wins": 6,
+    "forced_one_round_wins": 6,
+    "median_ratio": 1.0,
+    "trace_only_pairs": 15,
+    "trace_only_reduced_wins": 10,
+    "pair_records": [
+      {
+        "case": "canalyzing-2-p1",
+        "family": "canalyzing",
+        "reference": "trace",
+        "reduced_gates": 72,
+        "reference_gates": 180,
+        "ratio": 0.4,
+        "oracle_ratio": 0.8033106134371957,
+        "eliminated": 1,
+        "saved_vs_best": 1,
+        "wire_delta": -2,
+        "zero_oracle_rounds": true,
+        "one_round_reduced_gates": 1788,
+        "one_round_reference_gates": 4660,
+        "one_round_win": true
+      },
+      {
+        "case": "canalyzing-3-p1",
+        "family": "canalyzing",
+        "reference": "trace",
+        "reduced_gates": 288,
+        "reference_gates": 288,
+        "ratio": 1.0,
+        "oracle_ratio": 1.0,
+        "eliminated": 0,
+        "saved_vs_best": 0,
+        "wire_delta": 0,
+        "zero_oracle_rounds": true,
+        "one_round_reduced_gates": 8950,
+        "one_round_reference_gates": 8950,
+        "one_round_win": false
+      },
+      {
+        "case": "canalyzing-3-p3",
+        "family": "canalyzing",
+        "reference": "adaptive",
+        "reduced_gates": 686,
+        "reference_gates": 686,
+        "ratio": 1.0,
+        "oracle_ratio": 2.349637896236495,
+        "eliminated": 11,
+        "saved_vs_best": 0,
+        "wire_delta": -13,
+        "zero_oracle_rounds": true,
+        "one_round_reduced_gates": 219296,
+        "one_round_reference_gates": 94248,
+        "one_round_win": false
+      },
+      {
+        "case": "canalyzing-4-p1",
+        "family": "canalyzing",
+        "reference": "trace",
+        "reduced_gates": 511,
+        "reference_gates": 511,
+        "ratio": 1.0,
+        "oracle_ratio": 1.0,
+        "eliminated": 0,
+        "saved_vs_best": 0,
+        "wire_delta": 0,
+        "zero_oracle_rounds": true,
+        "one_round_reduced_gates": 16704,
+        "one_round_reference_gates": 16704,
+        "one_round_win": false
+      },
+      {
+        "case": "modular-1-p3",
+        "family": "modular",
+        "reference": "adaptive",
+        "reduced_gates": 48,
+        "reference_gates": 120,
+        "ratio": 0.4,
+        "oracle_ratio": 1.1672981638006412,
+        "eliminated": 2,
+        "saved_vs_best": 1,
+        "wire_delta": -11,
+        "zero_oracle_rounds": true,
+        "one_round_reduced_gates": 4074,
+        "one_round_reference_gates": 10707,
+        "one_round_win": true
+      },
+      {
+        "case": "modular-2-p3",
+        "family": "modular",
+        "reference": "adaptive",
+        "reduced_gates": 48,
+        "reference_gates": 288,
+        "ratio": 0.16666666666666666,
+        "oracle_ratio": 0.9430186013656698,
+        "eliminated": 2,
+        "saved_vs_best": 2,
+        "wire_delta": -15,
+        "zero_oracle_rounds": true,
+        "one_round_reduced_gates": 4074,
+        "one_round_reference_gates": 16410,
+        "one_round_win": true
+      },
+      {
+        "case": "modular-3-p3",
+        "family": "modular",
+        "reference": "trace",
+        "reduced_gates": 48,
+        "reference_gates": 288,
+        "ratio": 0.16666666666666666,
+        "oracle_ratio": 1.3144076140466032,
+        "eliminated": 2,
+        "saved_vs_best": 2,
+        "wire_delta": -3,
+        "zero_oracle_rounds": true,
+        "one_round_reduced_gates": 4074,
+        "one_round_reference_gates": 16410,
+        "one_round_win": true
+      },
+      {
+        "case": "modular-4-p3",
+        "family": "modular",
+        "reference": "trace",
+        "reduced_gates": 48,
+        "reference_gates": 288,
+        "ratio": 0.16666666666666666,
+        "oracle_ratio": 1.3144076140466032,
+        "eliminated": 2,
+        "saved_vs_best": 2,
+        "wire_delta": -3,
+        "zero_oracle_rounds": true,
+        "one_round_reduced_gates": 4074,
+        "one_round_reference_gates": 16410,
+        "one_round_win": true
+      },
+      {
+        "case": "dense-elimination-1-p1",
+        "family": "dense-elimination",
+        "reference": "adaptive",
+        "reduced_gates": 60,
+        "reference_gates": 60,
+        "ratio": 1.0,
+        "oracle_ratio": 0.9540047581284695,
+        "eliminated": 0,
+        "saved_vs_best": 0,
+        "wire_delta": 0,
+        "zero_oracle_rounds": true,
+        "one_round_reduced_gates": 1341,
+        "one_round_reference_gates": 1341,
+        "one_round_win": false
+      },
+      {
+        "case": "dense-elimination-2-p1",
+        "family": "dense-elimination",
+        "reference": "adaptive",
+        "reduced_gates": 180,
+        "reference_gates": 438,
+        "ratio": 0.410958904109589,
+        "oracle_ratio": 0.8706231454005935,
+        "eliminated": 1,
+        "saved_vs_best": 1,
+        "wire_delta": -2,
+        "zero_oracle_rounds": true,
+        "one_round_reduced_gates": 6420,
+        "one_round_reference_gates": 14800,
+        "one_round_win": true
+      },
+      {
+        "case": "dense-elimination-2-p2",
+        "family": "dense-elimination",
+        "reference": "adaptive",
+        "reduced_gates": 216,
+        "reference_gates": 216,
+        "ratio": 1.0,
+        "oracle_ratio": 4.145271886461489,
+        "eliminated": 6,
+        "saved_vs_best": 0,
+        "wire_delta": -5,
+        "zero_oracle_rounds": true,
+        "one_round_reduced_gates": 104920,
+        "one_round_reference_gates": 26024,
+        "one_round_win": false
+      },
+      {
+        "case": "dense-elimination-3-p1",
+        "family": "dense-elimination",
+        "reference": "adaptive",
+        "reduced_gates": 182,
+        "reference_gates": 182,
+        "ratio": 1.0,
+        "oracle_ratio": 0.9630156472261735,
+        "eliminated": 0,
+        "saved_vs_best": 0,
+        "wire_delta": -2,
+        "zero_oracle_rounds": true,
+        "one_round_reduced_gates": 6528,
+        "one_round_reference_gates": 6528,
+        "one_round_win": false
+      },
+      {
+        "case": "dense-elimination-3-p2",
+        "family": "dense-elimination",
+        "reference": "adaptive",
+        "reduced_gates": 1029,
+        "reference_gates": 1029,
+        "ratio": 1.0,
+        "oracle_ratio": 4.98526235548215,
+        "eliminated": 7,
+        "saved_vs_best": 0,
+        "wire_delta": -7,
+        "zero_oracle_rounds": true,
+        "one_round_reduced_gates": 630144,
+        "one_round_reference_gates": 128256,
+        "one_round_win": false
+      },
+      {
+        "case": "dense-elimination-4-p1",
+        "family": "dense-elimination",
+        "reference": "adaptive",
+        "reduced_gates": 520,
+        "reference_gates": 520,
+        "ratio": 1.0,
+        "oracle_ratio": 0.9649890590809628,
+        "eliminated": 0,
+        "saved_vs_best": 0,
+        "wire_delta": -3,
+        "zero_oracle_rounds": true,
+        "one_round_reduced_gates": 16625,
+        "one_round_reference_gates": 16625,
+        "one_round_win": false
+      },
+      {
+        "case": "dense-elimination-4-p2",
+        "family": "dense-elimination",
+        "reference": "adaptive",
+        "reduced_gates": 1176,
+        "reference_gates": 1176,
+        "ratio": 1.0,
+        "oracle_ratio": 11.224554782403585,
+        "eliminated": 8,
+        "saved_vs_best": 0,
+        "wire_delta": -9,
+        "zero_oracle_rounds": true,
+        "one_round_reduced_gates": 1525488,
+        "one_round_reference_gates": 138384,
+        "one_round_win": false
+      },
+      {
+        "case": "dense-elimination-4-p3",
+        "family": "dense-elimination",
+        "reference": "adaptive",
+        "reduced_gates": 1568,
+        "reference_gates": 1568,
+        "ratio": 1.0,
+        "oracle_ratio": 28.97286602600339,
+        "eliminated": 16,
+        "saved_vs_best": 0,
+        "wire_delta": -15,
+        "zero_oracle_rounds": true,
+        "one_round_reduced_gates": 7896702,
+        "one_round_reference_gates": 276166,
+        "one_round_win": false
+      }
+    ],
+    "untuned_directions": {
+      "expression_dag_ops": {
+        "n": 16,
+        "untied_pairs": 69,
+        "concordance": 0.8840579710144928
+      },
+      "repeated_expression_ops": {
+        "n": 16,
+        "untied_pairs": 57,
+        "concordance": 0.22807017543859648
+      },
+      "expression_rule_count": {
+        "n": 16,
+        "untied_pairs": 56,
+        "concordance": 0.6785714285714286
+      },
+      "feedback": {
+        "n": 16,
+        "untied_pairs": 64,
+        "concordance": 0.984375
+      },
+      "mean_fanin": {
+        "n": 16,
+        "untied_pairs": 70,
+        "concordance": 0.9
+      },
+      "max_fanin": {
+        "n": 16,
+        "untied_pairs": 43,
+        "concordance": 0.9302325581395349
+      },
+      "max_rule_degree": {
+        "n": 16,
+        "untied_pairs": 0,
+        "concordance": null
+      },
+      "max_p_step_cone": {
+        "n": 16,
+        "untied_pairs": 52,
+        "concordance": 0.6538461538461539
+      },
+      "period": {
+        "n": 16,
+        "untied_pairs": 49,
+        "concordance": 0.20408163265306123
+      },
+      "variables": {
+        "n": 16,
+        "untied_pairs": 56,
+        "concordance": 0.6785714285714286
+      },
+      "eliminated": {
+        "n": 16,
+        "untied_pairs": 67,
+        "concordance": 0.44776119402985076
+      },
+      "substitution_products": {
+        "n": 16,
+        "untied_pairs": 68,
+        "concordance": 0.4411764705882353
+      },
+      "largest_intermediate": {
+        "n": 16,
+        "untied_pairs": 64,
+        "concordance": 0.5625
+      }
+    }
+  },
+  "classical": {
+    "lift_checks": 36,
+    "lift_labels": 20980,
+    "affine_cases": 6,
+    "verified_cycle_witnesses": 64,
+    "certificates": {
+      "rup_verified": 46
+    }
+  },
+  "gpu": {
+    "arms": 45,
+    "unique_cases": 11,
+    "max_total_wires": 20,
+    "records": [
+      {
+        "case": "canalyzing-1-p1",
+        "method": "history",
+        "cx": 476,
+        "wires": 11,
+        "gpu_s": 0.008047112999999939,
+        "peak_mib": 1528,
+        "phase_error": 8.326672684688674e-17,
+        "probability_error": 3.469446951953614e-17
+      },
+      {
+        "case": "canalyzing-1-p1",
+        "method": "checkpoint",
+        "cx": 476,
+        "wires": 11,
+        "gpu_s": 0.007450555999999331,
+        "peak_mib": 1623,
+        "phase_error": 8.326672684688674e-17,
+        "probability_error": 3.469446951953614e-17
+      },
+      {
+        "case": "canalyzing-1-p1",
+        "method": "adaptive",
+        "cx": 476,
+        "wires": 11,
+        "gpu_s": 0.0069981930000002635,
+        "peak_mib": 1623,
+        "phase_error": 8.326672684688674e-17,
+        "probability_error": 3.469446951953614e-17
+      },
+      {
+        "case": "canalyzing-1-p1",
+        "method": "trace",
+        "cx": 352,
+        "wires": 9,
+        "gpu_s": 0.0061348230000000115,
+        "peak_mib": 1623,
+        "phase_error": 8.326672684688674e-17,
+        "probability_error": 6.938893903907228e-17
+      },
+      {
+        "case": "canalyzing-1-p2",
+        "method": "history",
+        "cx": 1754,
+        "wires": 17,
+        "gpu_s": 0.01903699000000003,
+        "peak_mib": 1623,
+        "phase_error": 8.326672684688674e-17,
+        "probability_error": 4.163336342344337e-17
+      },
+      {
+        "case": "canalyzing-1-p2",
+        "method": "checkpoint",
+        "cx": 1754,
+        "wires": 17,
+        "gpu_s": 0.016673181999999898,
+        "peak_mib": 1623,
+        "phase_error": 8.326672684688674e-17,
+        "probability_error": 4.163336342344337e-17
+      },
+      {
+        "case": "canalyzing-1-p2",
+        "method": "adaptive",
+        "cx": 1754,
+        "wires": 17,
+        "gpu_s": 0.017340066999999237,
+        "peak_mib": 1641,
+        "phase_error": 8.326672684688674e-17,
+        "probability_error": 4.163336342344337e-17
+      },
+      {
+        "case": "canalyzing-1-p2",
+        "method": "trace",
+        "cx": 1072,
+        "wires": 16,
+        "gpu_s": 0.013993911000000026,
+        "peak_mib": 1623,
+        "phase_error": 4.85722573273506e-17,
+        "probability_error": 2.862293735361732e-17
+      },
+      {
+        "case": "canalyzing-3-p1",
+        "method": "history",
+        "cx": 684,
+        "wires": 15,
+        "gpu_s": 0.011151592000000932,
+        "peak_mib": 1538,
+        "phase_error": 6.93894028197061e-17,
+        "probability_error": 3.608224830031759e-16
+      },
+      {
+        "case": "canalyzing-3-p1",
+        "method": "checkpoint",
+        "cx": 684,
+        "wires": 15,
+        "gpu_s": 0.011035891999998881,
+        "peak_mib": 1633,
+        "phase_error": 6.93894028197061e-17,
+        "probability_error": 3.608224830031759e-16
+      },
+      {
+        "case": "canalyzing-3-p1",
+        "method": "adaptive",
+        "cx": 684,
+        "wires": 15,
+        "gpu_s": 0.01106792899999931,
+        "peak_mib": 1633,
+        "phase_error": 6.93894028197061e-17,
+        "probability_error": 3.608224830031759e-16
+      },
+      {
+        "case": "canalyzing-3-p1",
+        "method": "trace",
+        "cx": 670,
+        "wires": 12,
+        "gpu_s": 0.008812477000001095,
+        "peak_mib": 1633,
+        "phase_error": 5.551578885937187e-17,
+        "probability_error": 1.1102230246251565e-16
+      },
+      {
+        "case": "canalyzing-3-p1",
+        "method": "reduced",
+        "cx": 670,
+        "wires": 12,
+        "gpu_s": 0.007927351000001082,
+        "peak_mib": 1633,
+        "phase_error": 5.551578885937187e-17,
+        "probability_error": 1.1102230246251565e-16
+      },
+      {
+        "case": "modular-1-p1",
+        "method": "history",
+        "cx": 292,
+        "wires": 11,
+        "gpu_s": 0.008915295999997852,
+        "peak_mib": 1532,
+        "phase_error": 8.326672684688674e-17,
+        "probability_error": 3.469446951953614e-17
+      },
+      {
+        "case": "modular-1-p1",
+        "method": "checkpoint",
+        "cx": 292,
+        "wires": 11,
+        "gpu_s": 0.007058209000000204,
+        "peak_mib": 1655,
+        "phase_error": 8.326672684688674e-17,
+        "probability_error": 3.469446951953614e-17
+      },
+      {
+        "case": "modular-1-p1",
+        "method": "adaptive",
+        "cx": 292,
+        "wires": 11,
+        "gpu_s": 0.00725365299999936,
+        "peak_mib": 1627,
+        "phase_error": 8.326672684688674e-17,
+        "probability_error": 3.469446951953614e-17
+      },
+      {
+        "case": "modular-1-p1",
+        "method": "trace",
+        "cx": 36,
+        "wires": 5,
+        "gpu_s": 0.004808560000000739,
+        "peak_mib": 1627,
+        "phase_error": 1.1102230246251565e-16,
+        "probability_error": 1.1102230246251565e-16
+      },
+      {
+        "case": "modular-1-p2",
+        "method": "history",
+        "cx": 1018,
+        "wires": 17,
+        "gpu_s": 0.018852083999998825,
+        "peak_mib": 1627,
+        "phase_error": 8.326672684688674e-17,
+        "probability_error": 4.163336342344337e-17
+      },
+      {
+        "case": "modular-1-p2",
+        "method": "checkpoint",
+        "cx": 1018,
+        "wires": 17,
+        "gpu_s": 0.017175772999998173,
+        "peak_mib": 1627,
+        "phase_error": 8.326672684688674e-17,
+        "probability_error": 4.163336342344337e-17
+      },
+      {
+        "case": "modular-1-p2",
+        "method": "adaptive",
+        "cx": 1018,
+        "wires": 17,
+        "gpu_s": 0.017886059999998594,
+        "peak_mib": 1627,
+        "phase_error": 8.326672684688674e-17,
+        "probability_error": 4.163336342344337e-17
+      },
+      {
+        "case": "modular-1-p2",
+        "method": "trace",
+        "cx": 364,
+        "wires": 11,
+        "gpu_s": 0.009544715000000537,
+        "peak_mib": 1627,
+        "phase_error": 8.326672684688674e-17,
+        "probability_error": 6.938893903907228e-17
+      },
+      {
+        "case": "modular-3-p1",
+        "method": "history",
+        "cx": 428,
+        "wires": 15,
+        "gpu_s": 0.01165840699999876,
+        "peak_mib": 1647,
+        "phase_error": 6.938893903907228e-17,
+        "probability_error": 4.7704895589362195e-17
+      },
+      {
+        "case": "modular-3-p1",
+        "method": "checkpoint",
+        "cx": 428,
+        "wires": 15,
+        "gpu_s": 0.010270993999995426,
+        "peak_mib": 1647,
+        "phase_error": 6.938893903907228e-17,
+        "probability_error": 4.7704895589362195e-17
+      },
+      {
+        "case": "modular-3-p1",
+        "method": "adaptive",
+        "cx": 428,
+        "wires": 15,
+        "gpu_s": 0.009930707999998845,
+        "peak_mib": 1647,
+        "phase_error": 6.938893903907228e-17,
+        "probability_error": 4.7704895589362195e-17
+      },
+      {
+        "case": "modular-3-p1",
+        "method": "trace",
+        "cx": 36,
+        "wires": 5,
+        "gpu_s": 0.004150722999995082,
+        "peak_mib": 1649,
+        "phase_error": 1.1102230246251565e-16,
+        "probability_error": 1.1102230246251565e-16
+      },
+      {
+        "case": "dense-elimination-1-p1",
+        "method": "history",
+        "cx": 552,
+        "wires": 11,
+        "gpu_s": 0.009091253999997662,
+        "peak_mib": 1581,
+        "phase_error": 8.510432706640829e-17,
+        "probability_error": 1.3877787807814457e-16
+      },
+      {
+        "case": "dense-elimination-1-p1",
+        "method": "checkpoint",
+        "cx": 552,
+        "wires": 11,
+        "gpu_s": 0.007905685000004326,
+        "peak_mib": 1675,
+        "phase_error": 8.510432706640829e-17,
+        "probability_error": 1.3877787807814457e-16
+      },
+      {
+        "case": "dense-elimination-1-p1",
+        "method": "adaptive",
+        "cx": 552,
+        "wires": 11,
+        "gpu_s": 0.008350433000003932,
+        "peak_mib": 1675,
+        "phase_error": 8.510432706640829e-17,
+        "probability_error": 1.3877787807814457e-16
+      },
+      {
+        "case": "dense-elimination-1-p1",
+        "method": "trace",
+        "cx": 516,
+        "wires": 11,
+        "gpu_s": 0.007086888999999985,
+        "peak_mib": 1675,
+        "phase_error": 8.510432706640829e-17,
+        "probability_error": 1.3877787807814457e-16
+      },
+      {
+        "case": "dense-elimination-1-p1",
+        "method": "reduced",
+        "cx": 516,
+        "wires": 11,
+        "gpu_s": 0.008577637000001914,
+        "peak_mib": 1675,
+        "phase_error": 8.510432706640829e-17,
+        "probability_error": 1.3877787807814457e-16
+      },
+      {
+        "case": "dense-elimination-1-p2",
+        "method": "history",
+        "cx": 2058,
+        "wires": 17,
+        "gpu_s": 0.024600986999999463,
+        "peak_mib": 1678,
+        "phase_error": 1.1102230246251565e-16,
+        "probability_error": 4.5102810375396984e-17
+      },
+      {
+        "case": "dense-elimination-1-p2",
+        "method": "checkpoint",
+        "cx": 2058,
+        "wires": 17,
+        "gpu_s": 0.021225723000000585,
+        "peak_mib": 1678,
+        "phase_error": 1.1102230246251565e-16,
+        "probability_error": 4.5102810375396984e-17
+      },
+      {
+        "case": "dense-elimination-1-p2",
+        "method": "adaptive",
+        "cx": 2058,
+        "wires": 17,
+        "gpu_s": 0.021269807999999557,
+        "peak_mib": 1678,
+        "phase_error": 1.1102230246251565e-16,
+        "probability_error": 4.5102810375396984e-17
+      },
+      {
+        "case": "dense-elimination-1-p2",
+        "method": "trace",
+        "cx": 1280,
+        "wires": 20,
+        "gpu_s": 0.09416649599999971,
+        "peak_mib": 1678,
+        "phase_error": 3.122502256758253e-17,
+        "probability_error": 9.107298248878237e-18
+      },
+      {
+        "case": "dense-elimination-3-p1",
+        "method": "history",
+        "cx": 928,
+        "wires": 15,
+        "gpu_s": 0.012089844000001904,
+        "peak_mib": 1776,
+        "phase_error": 7.009080209873394e-17,
+        "probability_error": 3.400058012914542e-16
+      },
+      {
+        "case": "dense-elimination-3-p1",
+        "method": "checkpoint",
+        "cx": 928,
+        "wires": 15,
+        "gpu_s": 0.011327610000002153,
+        "peak_mib": 1776,
+        "phase_error": 7.009080209873394e-17,
+        "probability_error": 3.400058012914542e-16
+      },
+      {
+        "case": "dense-elimination-3-p1",
+        "method": "adaptive",
+        "cx": 928,
+        "wires": 15,
+        "gpu_s": 0.01056721899999502,
+        "peak_mib": 1776,
+        "phase_error": 7.009080209873394e-17,
+        "probability_error": 3.400058012914542e-16
+      },
+      {
+        "case": "dense-elimination-3-p1",
+        "method": "trace",
+        "cx": 886,
+        "wires": 13,
+        "gpu_s": 0.012607692999999642,
+        "peak_mib": 1775,
+        "phase_error": 4.164375428310639e-17,
+        "probability_error": 3.122502256758253e-16
+      },
+      {
+        "case": "dense-elimination-3-p1",
+        "method": "reduced",
+        "cx": 886,
+        "wires": 13,
+        "gpu_s": 0.012663537999998198,
+        "peak_mib": 1771,
+        "phase_error": 4.164375428310639e-17,
+        "probability_error": 3.122502256758253e-16
+      },
+      {
+        "case": "rossini4-p1",
+        "method": "history",
+        "cx": 152,
+        "wires": 9,
+        "gpu_s": 0.006016979999998284,
+        "peak_mib": 1639,
+        "phase_error": 8.588592475794653e-17,
+        "probability_error": 1.3877787807814457e-16
+      },
+      {
+        "case": "rossini4-p1",
+        "method": "checkpoint",
+        "cx": 152,
+        "wires": 9,
+        "gpu_s": 0.005960618999992562,
+        "peak_mib": 1734,
+        "phase_error": 8.588592475794653e-17,
+        "probability_error": 1.3877787807814457e-16
+      },
+      {
+        "case": "rossini4-p1",
+        "method": "adaptive",
+        "cx": 152,
+        "wires": 9,
+        "gpu_s": 0.005988118999994185,
+        "peak_mib": 1734,
+        "phase_error": 8.588592475794653e-17,
+        "probability_error": 1.3877787807814457e-16
+      },
+      {
+        "case": "rossini4-p1",
+        "method": "trace",
+        "cx": 108,
+        "wires": 7,
+        "gpu_s": 0.004981966000002558,
+        "peak_mib": 1734,
+        "phase_error": 1.6732310315217148e-16,
+        "probability_error": 1.1102230246251565e-16
+      },
+      {
+        "case": "rossini4-p1",
+        "method": "reduced",
+        "cx": 92,
+        "wires": 6,
+        "gpu_s": 0.0053399699999943095,
+        "peak_mib": 1733,
+        "phase_error": 1.6732310315217148e-16,
+        "probability_error": 1.1102230246251565e-16
+      },
+      {
+        "case": "budding-yeast-taoma15-p1",
+        "method": "trace",
+        "cx": 1752,
+        "wires": 11,
+        "gpu_s": 0.011018687000003524,
+        "peak_mib": 1689,
+        "phase_error": 8.32694751403983e-17,
+        "probability_error": 1.1102230246251565e-16
+      }
+    ]
+  }
+}
