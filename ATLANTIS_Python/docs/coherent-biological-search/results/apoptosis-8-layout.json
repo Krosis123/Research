@@ -1,0 +1,70 @@
+{
+  "model_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+  "target": "v_apoptosis_fibroblast_phenotype",
+  "target_value": 1,
+  "ticks": 2,
+  "candidates": [
+    "v_BAD_Fibroblast___Mitochondrion",
+    "v_AKT2_phosphorylated",
+    "v_CASP8_Fibroblast___Cytoplasm",
+    "v_Apoptosome_complex",
+    "v_FADD_Fibroblast___Cytoplasm",
+    "v_CFLAR_Fibroblast___Cytoplasm_active",
+    "v_BCL2L11_Fibroblast___Cytoplasm_active",
+    "v_BCL2L11_Fibroblast___Cytoplasm"
+  ],
+  "initially_on_sites": [
+    "v_AKT2_phosphorylated",
+    "v_CFLAR_Fibroblast___Cytoplasm_active"
+  ],
+  "fixed_input_count": 223,
+  "nonzero_fixed_inputs": [
+    "v_MIR192_rna"
+  ],
+  "backend": "dense",
+  "requested_strategy": "adaptive",
+  "lowering": "decision",
+  "symbolic_nodes": 18,
+  "construction_seconds": 0.0030225599999766928,
+  "search_bits": 8,
+  "total_wires": 9,
+  "scratch_wires": 1,
+  "rounds": 1,
+  "memory_budget_mib": 4096,
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "oracle": {
+    "width": 9,
+    "gates": 2512,
+    "depth": 1615,
+    "two_qubit": 1156
+  },
+  "state_preparation_hadamards": 8,
+  "forward": {
+    "width": 9,
+    "gates": 28,
+    "depth": 20,
+    "two_qubit": 0
+  },
+  "marking_z": 1,
+  "uncompute": {
+    "width": 9,
+    "gates": 28,
+    "depth": 20,
+    "two_qubit": 0
+  },
+  "status": "layout_only",
+  "abstract_layout": {
+    "all_to_all": {
+      "width": 9,
+      "depth": 2229,
+      "cx": 1222,
+      "gates": 3553
+    },
+    "nearest_neighbor_line": {
+      "width": 9,
+      "depth": 4246,
+      "cx": 4114,
+      "gates": 7061
+    }
+  }
+}

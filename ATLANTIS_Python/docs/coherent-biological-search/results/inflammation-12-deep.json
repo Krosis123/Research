@@ -1,0 +1,7 @@
+{
+  "search_bits": 12,
+  "exit_code": 124,
+  "backend": "tensor",
+  "status": "resource_or_execution_rejected",
+  "message": ""
+}
