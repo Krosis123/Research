@@ -47,6 +47,7 @@ def test_lift_with_nonlinear_delay_and_clamped_input():
 
 def test_certificate_accepts_conflict_and_rejects_false_assertion():
     assert verify_proof([[1],[-1]],["0"])==1
+    assert verify_proof([[1,1],[-1]],["0"])==1
     with pytest.raises(ValueError,match="not RUP"):
         verify_proof([[1]],["-1 0","0"])
     with pytest.raises(ValueError,match="terminal"):

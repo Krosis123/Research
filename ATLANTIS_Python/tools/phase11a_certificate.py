@@ -73,7 +73,7 @@ def rup(clause, clauses, deadline):
 
 def verify_proof(clauses, lines, *, seconds=5):
     """Check every addition by reverse unit propagation and require conflict."""
-    database = [tuple(clause) for clause in clauses]
+    database = [tuple(dict.fromkeys(clause)) for clause in clauses]
     deadline = perf_counter()+seconds
     additions = 0
     for line in lines:
