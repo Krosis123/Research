@@ -1,0 +1,3745 @@
+{
+  "logical_sha256": "ae19bf759cb037f6e63dc966d36d9fed3f8457a29164efa33067dfd4c444c631",
+  "source_sha256": "cbeca7ac45bb0ecedc39822530a180c731e6467a2d298e0b6bc4f6a3bd72e8af",
+  "qualitative_species": 371,
+  "dynamic": 286,
+  "classes": {
+    "COMPLEX": 73,
+    "PROTEIN": 254,
+    "RNA": 30,
+    "PHENOTYPE": 11,
+    "SIMPLE_MOLECULE": 2,
+    "GENE": 1
+  },
+  "dynamic_classes": {
+    "COMPLEX": 55,
+    "PROTEIN": 195,
+    "RNA": 24,
+    "PHENOTYPE": 11,
+    "SIMPLE_MOLECULE": 1
+  },
+  "distinct_linked_map_species": 371,
+  "source_ids_per_logical_component": {
+    "1": 371
+  },
+  "distinct_source_references": {
+    "geneReference": 1,
+    "rnaReference": 30,
+    "proteinReference": 225
+  },
+  "max_level_distribution": {
+    "1": 371
+  },
+  "component_crosswalk": [
+    {
+      "id": "csa163",
+      "name": "CSF2RA/CSF2RB_complex",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s731"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa96",
+      "name": "FN1/ITGAV_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa47"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa97",
+      "name": "CCNB1/CDC2_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa31"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa98",
+      "name": "NFKB_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa79"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa99",
+      "name": "WNT/FRIZZLED_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa72"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa107",
+      "name": "FAS/FASL_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa76"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa101",
+      "name": "RIPK1/TRAF6_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa10"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa102",
+      "name": "STAT1/STAT2_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa103"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa103",
+      "name": "NECTIN3/PTPRC/NECTIN1_complex",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa52"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa104",
+      "name": "EGF/EGFR_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa49"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa105",
+      "name": "IL6/IL6ST_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa66"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa108",
+      "name": "IL6/IL6R_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa67"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa109",
+      "name": "IFNA1/B1/IFNAR1/R2_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa102"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa110",
+      "name": "DOCK2/CRKL_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa53"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa136",
+      "name": "IKK_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa16"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa112",
+      "name": "CTNNB/CK1A/AXIN/GSK3B/APC_complex",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa75"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa114",
+      "name": "NFKB/N_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa80"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa137",
+      "name": "TAB1/TAB2/TRAF6_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa85"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa116",
+      "name": "IL1B/IL1R1_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa70"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa117",
+      "name": "TGFB1/TGFBR1_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa51"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa118",
+      "name": "TAB1/TAB2/TAK1_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa5"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa368",
+      "name": "CD40LG/CD40_complex",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s3508"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa122",
+      "name": "TRAF2/TRAF5_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa99"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa124",
+      "name": "IL18/IL18R_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa69"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa125",
+      "name": "IRAK1/IRAK4_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa81"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa126",
+      "name": "RANK/RANKL_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa100"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa370",
+      "name": "EDA/EDA2R_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3529"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa128",
+      "name": "IL17A/IL17RA_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa71"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa129",
+      "name": "TICAM1/TICAM2_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa87"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa130",
+      "name": "ISGF3_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa106"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa131",
+      "name": "TIRAP/MYD88_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa1"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa132",
+      "name": "TNF/TNFRSF1A,B_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa50"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa133",
+      "name": "MIF/CXCR4_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4295"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa111",
+      "name": "IKBA/NFKB1/RELA_complex",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa77"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa135",
+      "name": "NFKB1/MAP3K8_complex",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa19"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa134",
+      "name": "TBK1/IKBKE_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa11"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa115",
+      "name": "TAB1/TAB2_complex",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa93"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa139",
+      "name": "SHP2/GRB2_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa101"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa120",
+      "name": "ICAM1/ITGB2/ITGAL_complex",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s4567"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa369",
+      "name": "JAG1/NOTCH3_complex",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s3525"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa144",
+      "name": "MAPK3_complex",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa17"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa146",
+      "name": "Apoptosome_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa107"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa148",
+      "name": "IL1A/IL1R1_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa45"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa153",
+      "name": "gamma secretase_complex",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s1070"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa154",
+      "name": "ncid/rbpj/snw1_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s1486"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa158",
+      "name": "PLXNB1/MET/sema4a_complex",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s3550"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa159",
+      "name": "sst/sstr_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4568"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa160",
+      "name": "CXCL10/CXCR3_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3522"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa100",
+      "name": "FGF1/FGFR4_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4549"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa162",
+      "name": "IFNG/IFNGR1/R2_complex",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s1143"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa330",
+      "name": "PITPNM3/CCL18_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3127"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa164",
+      "name": "CSF2RA/CSF2RB/CSF2_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s1150"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa267",
+      "name": "HBEGF/EGFR_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4550"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa271",
+      "name": "NFKB2/RELB_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4483"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa282",
+      "name": "IKK1/IKK2_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s2805"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa283",
+      "name": "RELA/NFKB1/NFKBIE_complex",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s2810"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa303",
+      "name": "ITGA4/ITGB1/col4a3_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4560"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa302",
+      "name": "ITGA4/ITGB1_complex",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s4558"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa95",
+      "name": "IGF1/IGF1R_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa55"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa331",
+      "name": "CCR2/CCL2_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3145"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa161",
+      "name": "CXCR2/CXCL8_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s1130"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa337",
+      "name": "ITGA4/ITGB1/sema7a_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4559"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa340",
+      "name": "IL10RA/IL10RB/IL10_complex",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s3252"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa367",
+      "name": "AREG/EGFR_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3500"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa121",
+      "name": "LBP/CD14_complex",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa43"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa143",
+      "name": "LY96/TLR2,4_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_csa44"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa127",
+      "name": "PDGFC/PDGFRB_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4556"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa371",
+      "name": "TRAF3/TRAF6_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3532"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa156",
+      "name": "ITGA5/ITGB1/col4a5_complex",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s4564"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa374",
+      "name": "VEGFA/VEGFR_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4570"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa332",
+      "name": "CCL5/CCR5_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3577"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa383",
+      "name": "CCL5/ACKR2_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3669"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "csa456",
+      "name": "CXCL13/CXCR3_complex",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4281"
+      ],
+      "classes": "COMPLEX"
+    },
+    {
+      "id": "sa707",
+      "name": "MCL1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1813"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa709",
+      "name": "JAK1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1707"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa710",
+      "name": "ELK1_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa835"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa712",
+      "name": "MAP3K7_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1451"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa720",
+      "name": "HOMODIMER_space_STAT1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4486"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa728",
+      "name": "TLR5",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s186"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa729",
+      "name": "IGF1",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1025"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa735",
+      "name": "VEGFA_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1098"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa736",
+      "name": "TNFSF11_Fibroblast : Extracellular Space",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4472"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa737",
+      "name": "DKK1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1422"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa738",
+      "name": "GAB2_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa941"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa740",
+      "name": "CTSK_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1717"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa743",
+      "name": "RUNX1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1365"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa745",
+      "name": "RIPK3",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa276"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa746",
+      "name": "BTRC_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1160"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa747",
+      "name": "CRKL_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa786"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa750",
+      "name": "RAF1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4529"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa753",
+      "name": "FN1_Fibroblast : Extracellular Space",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4473"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa754",
+      "name": "NFKB1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s266"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa761",
+      "name": "ADAMTS4",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1642"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa764",
+      "name": "CREB1_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4487"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa765",
+      "name": "NOD2",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1110"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa767",
+      "name": "FOS",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4488"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa771",
+      "name": "CCL2_Fibroblast : secreted components",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3143"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa772",
+      "name": "ADAMTS9_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1345"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa773",
+      "name": "FADD",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s1269"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa778",
+      "name": "DOCK2",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1001"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa779",
+      "name": "IL1R1",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa982"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa784",
+      "name": "TRAF1_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s2680"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa787",
+      "name": "CCND2",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa213"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa788",
+      "name": "angiogenesis_signal_phenotype",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa960"
+      ],
+      "classes": "PHENOTYPE"
+    },
+    {
+      "id": "sa794",
+      "name": "PI4,5-P__2_simple_molecule",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa953"
+      ],
+      "classes": "SIMPLE_MOLECULE"
+    },
+    {
+      "id": "sa796",
+      "name": "HOMODIMER_space_STAT3",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4489"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa798",
+      "name": "MIR155_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa199"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa799",
+      "name": "TSC2_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa739"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa803",
+      "name": "STAT3_Fibroblast : Cytoplasm",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4533"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa804",
+      "name": "IL1A",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa981"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa806",
+      "name": "IL18_Fibroblast : Extracellular Space",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4474"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa816",
+      "name": "MMP13",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1635"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa823",
+      "name": "MAPK1_empty",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa271"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa825",
+      "name": "PIK3R5_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa311"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa826",
+      "name": "JUN_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4490"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa831",
+      "name": "TP73_phosphorylated",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s4491"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa834",
+      "name": "EGFR",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa994"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa836",
+      "name": "TRAF2",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa299"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa841",
+      "name": "NFAT5_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4492"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa843",
+      "name": "MAP3K1_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa114"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa846",
+      "name": "MAP3K8_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa265"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa847",
+      "name": "PTK2B_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa826"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa848",
+      "name": "SARM1",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa192"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa851",
+      "name": "TRAF6_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1361"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa852",
+      "name": "FOXO3",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4493"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa855",
+      "name": "CXCL9",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1740"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa857",
+      "name": "IRAK4_Fibroblast : Cytoplasm",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4515"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa858",
+      "name": "WNT5A",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1332"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa861",
+      "name": "PP2A",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa314"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa863",
+      "name": "MMP3",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4505"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa865",
+      "name": "MAP3K5_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa301"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa866",
+      "name": "MIR338-5P_rna",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1318"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa872",
+      "name": "TXK",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1027"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa873",
+      "name": "YY1",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s4494"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa874",
+      "name": "BID",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1443"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa876",
+      "name": "MAPKAPK2_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa356"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa883",
+      "name": "SMAD7",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1799"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa888",
+      "name": "IFNa1/B1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1729"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa891",
+      "name": "osteoclastogenesis_signal_phenotype",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1275"
+      ],
+      "classes": "PHENOTYPE"
+    },
+    {
+      "id": "sa894",
+      "name": "TRAF3",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa80"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa896",
+      "name": "IRF9",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1738"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa900",
+      "name": "SOS1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s1232"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa901",
+      "name": "STAT1_Fibroblast : Cytoplasm",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4532"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa903",
+      "name": "PMAIP1_Fibroblast : Cytoplasm_active",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4525"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa904",
+      "name": "JAK3",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa757"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa908",
+      "name": "IL7",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s4506"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa911",
+      "name": "MIR192_rna",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1291"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa912",
+      "name": "TP53_phosphorylated",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s4495"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa913",
+      "name": "STAT1_Fibroblast : nucleus",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4496"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa917",
+      "name": "CALCINEURIN",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1670"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa922",
+      "name": "LY96",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa979"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa923",
+      "name": "TRAF3IP2_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1352"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa926",
+      "name": "TRAF6",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s42"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa934",
+      "name": "NFKBIA_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s164"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa942",
+      "name": "BCL2L11_Fibroblast : Cytoplasm",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1827"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa944",
+      "name": "MAPK3_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1207"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa945",
+      "name": "CXCL10_Fibroblast : secreted components",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3519"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa946",
+      "name": "DUSP7",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa627"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa951",
+      "name": "SHC2_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa777"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa953",
+      "name": "SOCS3",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s1297"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa955",
+      "name": "MAP4K4_phosphorylated",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa112"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa957",
+      "name": "ARHGEF2",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa390"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa958",
+      "name": "MAP3K7_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1158"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa961",
+      "name": "CFLAR_Fibroblast : Cytoplasm_active",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1831"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa965",
+      "name": "BCL2A1_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa281"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa967",
+      "name": "IL1B_Fibroblast : Extracellular Space",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4475"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa969",
+      "name": "MIR146A_rna",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa291"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa970",
+      "name": "GNAI3",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1020"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa974",
+      "name": "CFLAR_Fibroblast : Cytoplasm",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1830"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa976",
+      "name": "EPHB2",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa837"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa979",
+      "name": "CXCL1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1754"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa981",
+      "name": "MIR10a_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1150"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa988",
+      "name": "MMP1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4507"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa990",
+      "name": "MAP3K2,3,4",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa918"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa992",
+      "name": "CASP3",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4530"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa993",
+      "name": "CCND1_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1100"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa995",
+      "name": "PLA2G2A_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa568"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa997",
+      "name": "CXCL3",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1756"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1001",
+      "name": "TICAM2",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1505"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1002",
+      "name": "proliferation/survival_fibroblast_phenotype",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa952"
+      ],
+      "classes": "PHENOTYPE"
+    },
+    {
+      "id": "sa1003",
+      "name": "PTGS2_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa162"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa1004",
+      "name": "TYK2",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4526"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1005",
+      "name": "FOXO1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4497"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1006",
+      "name": "TCF/LEF",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s4498"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1015",
+      "name": "NRAS",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa331"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1018",
+      "name": "IL17A_Fibroblast : Extracellular Space",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4476"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1019",
+      "name": "CSK",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa824"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1022",
+      "name": "EGF",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa993"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1031",
+      "name": "TICAM1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa68"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1032",
+      "name": "CDC25B,C",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa812"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1034",
+      "name": "LTBP1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa936"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1037",
+      "name": "TNFRSF10B_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa705"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa1038",
+      "name": "Cell_chemotaxis_migration_fibroblast_phenotype",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1424"
+      ],
+      "classes": "PHENOTYPE"
+    },
+    {
+      "id": "sa1039",
+      "name": "PMAIP1_Fibroblast : Cytoplasm",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4517"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1043",
+      "name": "STAT2",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1760"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1047",
+      "name": "IRAK1_Fibroblast : Cytoplasm",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s207"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1050",
+      "name": "TGFB1_Fibroblast : Extracellular Space_active",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa746"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1053",
+      "name": "JAK2",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4528"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1056",
+      "name": "MAPK9_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1805"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1057",
+      "name": "BAK1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1815"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1058",
+      "name": "TNFRSF10A_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa704"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa1059",
+      "name": "RAC1,2",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa368"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1060",
+      "name": "FGF1",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa963"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1061",
+      "name": "MAP2K3_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa371"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1065",
+      "name": "NFKBIA_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa153"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa1069",
+      "name": "VAV1,2,3_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4557"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1077",
+      "name": "MAP2K7_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1213"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1081",
+      "name": "DVL1_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1364"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1088",
+      "name": "BCL2L1_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s961"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa1092",
+      "name": "BAX_Fibroblast : Mitochondrion",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1444"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1093",
+      "name": "PTEN",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1534"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1095",
+      "name": "inflammation_signal_phenotype",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1739"
+      ],
+      "classes": "PHENOTYPE"
+    },
+    {
+      "id": "sa1100",
+      "name": "IRAK1_Fibroblast : Cytoplasm_active",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1486"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1106",
+      "name": "CPNE3_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1298"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa1107",
+      "name": "matrix degradation_signal_phenotype",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1636"
+      ],
+      "classes": "PHENOTYPE"
+    },
+    {
+      "id": "sa1110",
+      "name": "BRAF_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1628"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1114",
+      "name": "cGAS",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1131"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1116",
+      "name": "RPS6KB1_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa682"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1119",
+      "name": "ZC3H12A",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1140"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1121",
+      "name": "GRB2",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa306"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1122",
+      "name": "TGFB1_Fibroblast : Extracellular Space",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa745"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1123",
+      "name": "BCL2L11_Fibroblast : Cytoplasm_active",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1828"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1126",
+      "name": "CASP8",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s1273"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1127",
+      "name": "STAT3_Fibroblast : nucleus",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4499"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1129",
+      "name": "PI3,4,5-P__3_simple_molecule",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa954"
+      ],
+      "classes": "SIMPLE_MOLECULE"
+    },
+    {
+      "id": "sa1132",
+      "name": "AKT2_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa313"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1135",
+      "name": "RHOA",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa421"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1142",
+      "name": "MIR650_rna",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1388"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa1143",
+      "name": "MAPK8_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa117"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1144",
+      "name": "IRF5_Fibroblast : nucleus",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4500"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1145",
+      "name": "CCNA2",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa212"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1150",
+      "name": "MAP2K4_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa116"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1152",
+      "name": "YAP1_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa401"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1155",
+      "name": "TRADD",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4527"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1157",
+      "name": "MMP9",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4508"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1158",
+      "name": "IRF3_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4501"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1160",
+      "name": "apoptosis_fibroblast_phenotype",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa948"
+      ],
+      "classes": "PHENOTYPE"
+    },
+    {
+      "id": "sa1161",
+      "name": "AKT2",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa312"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1164",
+      "name": "tBID",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1826"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1166",
+      "name": "THBS1_rna",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa959"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa1175",
+      "name": "BCL2",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4531"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1180",
+      "name": "CXCL2",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1755"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1182",
+      "name": "TIRAP",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa53"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1189",
+      "name": "IRF5_Fibroblast : Cytoplasm",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s374"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1191",
+      "name": "MAPK1_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa272"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1192",
+      "name": "BAD",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1825"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1198",
+      "name": "MAP2K1_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa270"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1200",
+      "name": "DAXX",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s1422"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1203",
+      "name": "IRAK4_Fibroblast : Cytoplasm_active",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1484"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1204",
+      "name": "CDKN1A",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa209"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1206",
+      "name": "GSK3B",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1416"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1207",
+      "name": "TNF_Fibroblast : Extracellular Space",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4477"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1211",
+      "name": "SRC_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1317"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1217",
+      "name": "GAB1",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa308"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1218",
+      "name": "MAPK14_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa127"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1219",
+      "name": "CTNNB1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4502"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1220",
+      "name": "BAX_Fibroblast : Mitochondrion_active",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1445"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1221",
+      "name": "IL6_Fibroblast : Extracellular Space",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4478"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1222",
+      "name": "MIR451A_rna",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1124"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa1223",
+      "name": "YWHAQ",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa385"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1225",
+      "name": "RIPK1",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa71"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1235",
+      "name": "MYD88",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s1247"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1239",
+      "name": "MAP3K14_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa197"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1240",
+      "name": "MAP2K6_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa126"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1241",
+      "name": "CAV1_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1293"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa1245",
+      "name": "COMP",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa937"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1247",
+      "name": "CYCS",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s1555"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1248",
+      "name": "APAF1",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1820"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1249",
+      "name": "CASP9",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s1270"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1258",
+      "name": "p38MAPK_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1285"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1259",
+      "name": "p38MAPK_empty",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1284"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1260",
+      "name": "RAB5A",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1801"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1264",
+      "name": "CCL5_Fibroblast : secreted components",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3575"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1266",
+      "name": "SERPINE1_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa951"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa1276",
+      "name": "NCID",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4503"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1277",
+      "name": "snw1",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s1469"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1278",
+      "name": "rbpj",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s1470"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1280",
+      "name": "hes1_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s1471"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa1285",
+      "name": "rasa1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s1475"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1287",
+      "name": "ngef",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s1100"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1289",
+      "name": "sst",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s1476"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1292",
+      "name": "ADCY8",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s1118"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1294",
+      "name": "PRKACA",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s1479"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1301",
+      "name": "CXCL8_Fibroblast : Extracellular Space",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s1132"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1305",
+      "name": "TGFb1",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s1137"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1307",
+      "name": "IFNB1_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s1139"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa1310",
+      "name": "CSF2_Fibroblast : Extracellular Space",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s295"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa1319",
+      "name": "PTPN11_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa305"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2462",
+      "name": "CSF2_Fibroblast : secreted components",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s1933"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2463",
+      "name": "CXCL8_Fibroblast : secreted components",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s2442"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2464",
+      "name": "IFNb1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s2443"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2465",
+      "name": "TNF_Fibroblast : secreted components",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s15"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2466",
+      "name": "IL1B_Fibroblast : secreted components",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1325"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2467",
+      "name": "IL17A_Fibroblast : secreted components",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1329"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2468",
+      "name": "IL18_Fibroblast : secreted components",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1311"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2469",
+      "name": "IL6_Fibroblast : secreted components",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4509"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2470",
+      "name": "ICAM1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s2449"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2471",
+      "name": "FN1_Fibroblast : secreted components",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa989"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2472",
+      "name": "TNFSF11_Fibroblast : secreted components",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa1694"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2473",
+      "name": "HBEGF",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s2451"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2477",
+      "name": "CSF1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s2527"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2478",
+      "name": "IL34",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s2455"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2483",
+      "name": "CHUK_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s2707"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2494",
+      "name": "CCL21",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s2721"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2523",
+      "name": "IRF1_Fibroblast : Cytoplasm",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s2758"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2525",
+      "name": "IRF1_Fibroblast : nucleus",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4504"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2526",
+      "name": "CD84",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s2759"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2557",
+      "name": "SH2D1A",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s2798"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2559",
+      "name": "PRKCQ",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s2800"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2561",
+      "name": "IKK2_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s2802"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2563",
+      "name": "IKK1_phosphorylated",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s2804"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2567",
+      "name": "NFKBIE",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s2809"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2590",
+      "name": "sema3A",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s2835"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2613",
+      "name": "vegfc",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s2863"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2629",
+      "name": "col4a4",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s2882"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2659",
+      "name": "col4a3",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s2926"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2677",
+      "name": "tgfb3",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s2952"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2687",
+      "name": "INHBB",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s2962"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2702",
+      "name": "CTF1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s2987"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2734",
+      "name": "IL11",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3030"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2749",
+      "name": "IL17F",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3052"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2790",
+      "name": "bmp6",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3112"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2805",
+      "name": "CCL18",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s3129"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2808",
+      "name": "pyk2_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3134"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2810",
+      "name": "AMAP1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3140"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2812",
+      "name": "IKBKB_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3142"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2813",
+      "name": "CCL2_Fibroblast : Extracellular Space",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4479"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2851",
+      "name": "IFNa1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3185"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2864",
+      "name": "PTPN6",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s3198"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2865",
+      "name": "LCK_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s_id_sa734"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa2877",
+      "name": "sema7a",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s3220"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3105",
+      "name": "AREG",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s3499"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3112",
+      "name": "CD40",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3507"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3123",
+      "name": "CXCL10_Fibroblast : Extracellular Space",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4480"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3125",
+      "name": "CXCR3",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s3521"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3130",
+      "name": "EDA",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s3527"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3147",
+      "name": "PDGFC",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s3546"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3160",
+      "name": "VEGFa_Fibroblast : Extracellular Space",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3561"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3167",
+      "name": "CCL5_Fibroblast : Extracellular Space",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4481"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3191",
+      "name": "JAG1_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3607"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa3194",
+      "name": "jag1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3610"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3195",
+      "name": "EFNB1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3611"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3197",
+      "name": "efnb1_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3613"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa3214",
+      "name": "IFNE",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3636"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3218",
+      "name": "IL12A",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3640"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3221",
+      "name": "IL12B",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3643"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3225",
+      "name": "GAS6",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3647"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3234",
+      "name": "PRL",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3657"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3247",
+      "name": "ARRB2",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3674"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3254",
+      "name": "GAL_rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3682"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa3256",
+      "name": "gal",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3684"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3296",
+      "name": "HLA-B",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3740"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3318",
+      "name": "SEMA4D",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3769"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3333",
+      "name": "WNT5B_gene",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s3791"
+      ],
+      "classes": "GENE"
+    },
+    {
+      "id": "sa3334",
+      "name": "WNT5B _rna",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3792"
+      ],
+      "classes": "RNA"
+    },
+    {
+      "id": "sa3335",
+      "name": "WNT5B",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s3793"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3601",
+      "name": "IL10",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4175"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3621",
+      "name": "VCAM1",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4199"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3679",
+      "name": "CXCL13",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s4274"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3694",
+      "name": "MIF",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4482"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3802",
+      "name": "LTA",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4450"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3813",
+      "name": "ICOSLG",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4463"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3815",
+      "name": "T cells activation_signal_phenotype",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4464"
+      ],
+      "classes": "PHENOTYPE"
+    },
+    {
+      "id": "sa3816",
+      "name": "MDM2",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4523"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3817",
+      "name": "MDM2_phosphorylated",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4524"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3820",
+      "name": "VEGFa_Fibroblast : secreted components",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4543"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3821",
+      "name": "apoptosis_signal_phenotype",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4544"
+      ],
+      "classes": "PHENOTYPE"
+    },
+    {
+      "id": "sa3822",
+      "name": "proliferation/survival_signal_phenotype",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4545"
+      ],
+      "classes": "PHENOTYPE"
+    },
+    {
+      "id": "sa3823",
+      "name": "Cell_chemotaxis_migration_signal_phenotype",
+      "constant": false,
+      "max_level": 1,
+      "source_ids": [
+        "s4546"
+      ],
+      "classes": "PHENOTYPE"
+    },
+    {
+      "id": "sa3824",
+      "name": "FASLG",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s4547"
+      ],
+      "classes": "PROTEIN"
+    },
+    {
+      "id": "sa3826",
+      "name": "PRKG1",
+      "constant": true,
+      "max_level": 1,
+      "source_ids": [
+        "s4569"
+      ],
+      "classes": "PROTEIN"
+    }
+  ]
+}

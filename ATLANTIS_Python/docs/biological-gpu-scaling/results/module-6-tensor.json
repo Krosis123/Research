@@ -1,0 +1,77 @@
+{
+  "nodes_requested": 6,
+  "source_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+  "boundary_state_index": 0,
+  "backend": "tensor",
+  "status": "passed",
+  "block_one": [
+    "v_IFNg_M1_macrophage___Secreted_components",
+    "v_IFNg_TH1___extracellular_space",
+    "v_RELA_NFKB1_complex_M1_macrophage___nucleus"
+  ],
+  "block_two": [
+    "v_CXCL1_M1_macrophage___Secreted_components",
+    "v_NFAT5",
+    "v_c_JUN"
+  ],
+  "marked_output": "v_IFNg_TH1___extracellular_space",
+  "variable_boundary": {
+    "v_AP_1_phosphorylated": 0,
+    "v_ERK1_phosphorylated_M1_macrophage___Cytoplasm": 1,
+    "v_IFNg_TH1___secreted_components": 0,
+    "v_JNK1_phosphorylated_M1_macrophage___nucleus": 1,
+    "v_RELA_NFKB1_complex_M1_macrophage___Cytoplasm": 0,
+    "v_STAT1_STAT1_complex_M1_macrophage___nucleus": 1,
+    "v_STAT4_STAT4_complex_M1_macrophage___nucleus": 1,
+    "v_p38_MAP_KINASE_phosphorylated_M1_macrophage___Cytoplasm": 1,
+    "v_CypA": 0,
+    "v_Prkcd_M1_macrophage___Cytoplasm": 0
+  },
+  "ticks": 2,
+  "intermediate_tick_support": [
+    "v_IFNg_M1_macrophage___Secreted_components"
+  ],
+  "essential_phase_inputs": [
+    "v_RELA_NFKB1_complex_M1_macrophage___nucleus",
+    "v_NFAT5"
+  ],
+  "marked": 16,
+  "input_labels": 64,
+  "wires": 8,
+  "cuquantum": "26.11.0",
+  "reference_schmidt_rank": 2,
+  "verification": [
+    {
+      "task": "phase",
+      "device": "GPU",
+      "device_id": 0,
+      "driver_device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "amplitude_error": 1.0081383270235152e-16,
+      "scratch_leakage": 1.5434276656238173e-32,
+      "depth": 24,
+      "gates": 39,
+      "cx": 14,
+      "stored_bonds": null,
+      "reserved_pool_bytes": 31232,
+      "compile_seconds": 0.0024877289999984953,
+      "execute_seconds": 0.8432632399999989,
+      "zero_outcome_probability": 0.015625000000000014
+    },
+    {
+      "task": "interference",
+      "device": "GPU",
+      "device_id": 0,
+      "driver_device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "amplitude_error": 3.029388232909546e-16,
+      "scratch_leakage": 1.5626869650676903e-32,
+      "depth": 25,
+      "gates": 45,
+      "cx": 14,
+      "stored_bonds": null,
+      "reserved_pool_bytes": 34304,
+      "compile_seconds": 0.0021990780000002985,
+      "execute_seconds": 0.022853765999997222,
+      "zero_outcome_probability": 0.2500000000000001
+    }
+  ]
+}

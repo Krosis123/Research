@@ -1,0 +1,11 @@
+{
+  "sbml_sha256": "2e61c294daedbd8a6aba30e20ca55c2352b31bac67f598d4e10c586ebb0ea8ff",
+  "trajectory_rules": 853,
+  "clamped_variables": 223,
+  "checked_updates": 155,
+  "checked_dynamic_outputs": 132215,
+  "mismatches": [],
+  "transient": 25,
+  "period": 130,
+  "trajectory_sha256": "1ba7b7cc8610f24b006c3743b43376babb825982a72b33019d08253650eb9540"
+}
