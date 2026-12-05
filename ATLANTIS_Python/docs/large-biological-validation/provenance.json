@@ -1,0 +1,35 @@
+{
+  "parent_checkpoint": "9e5192589c638687be825cf8b308ebc371ceceae",
+  "original_model_provenance": "../biological-gpu-scaling/provenance.json",
+  "multicellular_source_publication": "https://doi.org/10.1038/s41746-024-01396-y",
+  "verified_multicellular_file_fingerprints": {
+    "bnet": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+    "sbml_qual": "2e61c294daedbd8a6aba30e20ca55c2352b31bac67f598d4e10c586ebb0ea8ff",
+    "celldesigner_interaction_map": "188c5d41c2f09bedf8d6291c83f92b79c3c8250cacbb4710613dc75089705057"
+  },
+  "hgnc": {
+    "archive": "https://www.genenames.org/download/archive/",
+    "release": "2026-12-01",
+    "download": "https://storage.googleapis.com/public-download-files/hgnc/archive/archive/monthly/tsv/hgnc_complete_set_2026-12-01.txt",
+    "sha256": "93072525b78fe9af096a1ce20faf94aaa2f82344ee45bf690bd7111cf8937d6f",
+    "resolver": "Intersect recognized stable-accession candidates when consistent. If an explicit annotation conflicts, keep the ambiguity. Unanimous evidence across the same typed CellDesigner reference can resolve a missing direct annotation. Never use a displayed component name as a gene identifier."
+  },
+  "gpu": {
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "memory_budget_mib": 4096,
+    "direct": "WSL2, Aer GPU 0.18.2, Qiskit 2.6.2, cuStateVec confirmed",
+    "tensor": "WSL2, isolated cuQuantum 26.11.0 GPU environment, exact TN and uncapped MPS"
+  },
+  "trajectory_policy": {
+    "earlier_reference_seed_excluded_from_new_cohort": 11807,
+    "first_new_seed": 11808,
+    "last_new_seed": 11823,
+    "prefix_sizes": [4, 8, 16],
+    "cumulative_cap_per_initial_state": 256,
+    "max_updates_per_chunk": 48,
+    "outer_timeout_seconds": 280,
+    "initial_distribution": "Uniform independent bits over all free variables; all 223 original external inputs clamped at zero.",
+    "strict_gpu": true,
+    "coverage_audit": false
+  }
+}
