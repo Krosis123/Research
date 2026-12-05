@@ -76,6 +76,7 @@ def collect(commit, historical, build):
     retained.update(git_contents(EVIDENCE,
                                 "ATLANTIS_Python/atlantis", "ATLANTIS_Python/tools", "ATLANTIS_Python/tests",
                                 "ATLANTIS_Python/examples", "ATLANTIS_Python/docs", "ATLANTIS_Python/LICENSE",
+                                "ATLANTIS_Python/validation/matlab_*.mat",
                                 "ATLANTIS_Python/THIRD_PARTY_NOTICES.md", "ATLANTIS_Python/README.md",
                                 "ATLANTIS_Python/pyproject.toml", "ATLANTIS_Python/requirements.txt",
                                 "ATLANTIS_Python/requirements-quantum.txt", "ATLANTIS_Python/requirements-integrated.lock.txt",
@@ -98,7 +99,7 @@ Evidence commit {EVIDENCE}
 - [Human review and document sources](publication/benchmarking/README.md)
 - [Second-machine procedure and acceptance checks](publication/benchmarking/SECOND_MACHINE.md)
 
-The package includes the audited model-fixture subset, current tested code, original Phase 9C event files and generated evidence. External model exports are available through the pinned retrieval manifest. The original methods-led manuscript is preserved as a separate source. Keep this package under human research review.
+The package includes the audited regression fixtures, current tested code, original Phase 9C event files and generated evidence. External model exports are available through the pinned retrieval manifest. The original methods-led manuscript is preserved as a separate source. Keep this package under human research review.
 """.encode("utf-8")
     return retained
 
