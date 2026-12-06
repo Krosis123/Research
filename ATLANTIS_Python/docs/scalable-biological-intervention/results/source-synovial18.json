@@ -1,0 +1,63 @@
+{
+  "case": "synovial18",
+  "mode": "source",
+  "search_bits": 18,
+  "model_load_seconds": 0.14946038099999726,
+  "predicate_nodes": 46,
+  "symbolic_gpu_gate_construction_s": 0.002049736000003577,
+  "oracle_phase_gates": 24,
+  "maximum_gate_support": 18,
+  "source_sha256": "2e61c294daedbd8a6aba30e20ca55c2352b31bac67f598d4e10c586ebb0ea8ff",
+  "labels_checked": 256,
+  "equation_outputs": 436736,
+  "phenotype_ones": [
+    [
+      766,
+      2,
+      23
+    ],
+    [
+      503,
+      2,
+      152
+    ],
+    [
+      836,
+      2,
+      110
+    ],
+    [
+      809,
+      2,
+      251
+    ]
+  ],
+  "components": 1076,
+  "fixed_inputs": 223,
+  "source_ids": {
+    "v_RELA_NFKB1_complex_M1_macrophage___nucleus": "csa72",
+    "v_STAT3_STAT3_complex_M1_macrophage___nucleus": "csa66",
+    "v_NFKB_N_complex": "csa114",
+    "v_RELA_NFKB1_complex_M2_macrophage_nucleus": "csa220",
+    "v_STAT4_STAT4_complex_TH1___nucleus": "csa346",
+    "v_STAT1_STAT1_complex_TH1___nucleus": "csa366",
+    "v_NFKB1_RELA_complex": "csa416",
+    "v_ERK1_phosphorylated_M1_macrophage___Cytoplasm": "sa52",
+    "v_AKT1_M1_macrophage___Cytoplasm": "sa123",
+    "v_BCL2_M1_macrophage__Mitochondria_membrane": "sa231",
+    "v_apoptosis_M1_macrophage_phenotype": "sa260",
+    "v_inflammation_signal_phenotype": "sa265",
+    "v_Matrix_degradation_signal_phenotype": "sa266",
+    "v_proliferation_survival_M1_macrophage_phenotype": "sa268",
+    "v_MDM2_phosphorylated_M1_macrophage___Cytoplasm": "sa278",
+    "v_BCL2L1_M1_macrophage__Mitochondria": "sa281",
+    "v_FOXO_M1_macrophage___nucleus": "sa435",
+    "v_CCL2_Fibroblast___secreted_components": "sa771",
+    "v_STAT1_Fibroblast___nucleus": "sa913",
+    "v_STAT3_Fibroblast___nucleus": "sa1127",
+    "v_C_EBPb_phosphorylated": "sa2043",
+    "v_CCL2_M1_macrophage___Secreted_components": "sa2454"
+  },
+  "wall_s": 0.28012475100000245,
+  "status": "passed"
+}

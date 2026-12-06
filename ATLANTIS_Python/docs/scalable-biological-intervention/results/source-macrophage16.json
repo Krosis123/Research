@@ -1,0 +1,49 @@
+{
+  "case": "macrophage16",
+  "mode": "source",
+  "search_bits": 16,
+  "model_load_seconds": 0.15046005800000728,
+  "predicate_nodes": 51,
+  "symbolic_gpu_gate_construction_s": 0.0018660829999959105,
+  "oracle_phase_gates": 128,
+  "maximum_gate_support": 16,
+  "source_sha256": "2e61c294daedbd8a6aba30e20ca55c2352b31bac67f598d4e10c586ebb0ea8ff",
+  "labels_checked": 256,
+  "equation_outputs": 436736,
+  "phenotype_ones": [
+    [
+      766,
+      2,
+      128
+    ],
+    [
+      503,
+      2,
+      176
+    ]
+  ],
+  "components": 1076,
+  "fixed_inputs": 223,
+  "source_ids": {
+    "v_RELA_NFKB1_complex_M1_macrophage___nucleus": "csa72",
+    "v_NICD_CSL_SKIP_MAML1_ep300_complex": "csa63",
+    "v_STAT1_STAT2_IRF9_complex": "csa49",
+    "v_STAT1_STAT1_complex_M1_macrophage___nucleus": "csa54",
+    "v_NFKB_N_complex": "csa114",
+    "v_RELA_NFKB1_complex_M2_macrophage_nucleus": "csa220",
+    "v_AP_1_phosphorylated": "sa54",
+    "v_XIAP_M1_macrophage___Cytoplasm": "sa88",
+    "v_ERK1_phosphorylated_M1_macrophage___nucleus": "sa180",
+    "v_BCL2_M1_macrophage__Mitochondria_membrane": "sa231",
+    "v_FADD_M1_macrophage___Cytoplasm": "sa235",
+    "v_CASP8_M1_macrophage___Cytoplasm": "sa237",
+    "v_apoptosis_M1_macrophage_phenotype": "sa260",
+    "v_Matrix_degradation_signal_phenotype": "sa266",
+    "v_MDM2_phosphorylated_M1_macrophage___Cytoplasm": "sa278",
+    "v_BCL2L1_M1_macrophage__Mitochondria": "sa281",
+    "v_Bim_M1_macrophage__Mitochondria": "sa286",
+    "v_C_EBPb_phosphorylated": "sa2043"
+  },
+  "wall_s": 0.24238501300000337,
+  "status": "passed"
+}

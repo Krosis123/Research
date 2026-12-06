@@ -1,0 +1,54 @@
+{
+  "case": "persistent20",
+  "mode": "plan",
+  "search_bits": 20,
+  "model_load_seconds": 0.14980933300000032,
+  "predicate_nodes": 59,
+  "symbolic_gpu_gate_construction_s": 0.0018809409999995808,
+  "oracle_phase_gates": 50,
+  "maximum_gate_support": 17,
+  "phase": {
+    "width": 21,
+    "gates": 7263,
+    "depth": 5546,
+    "two_qubit": 3168
+  },
+  "terminal_compute": {
+    "width": 22,
+    "gates": 7965,
+    "depth": 6018,
+    "two_qubit": 3468
+  },
+  "diffuser": {
+    "width": 21,
+    "gates": 290,
+    "depth": 188,
+    "two_qubit": 108
+  },
+  "preparation_hadamards": 20,
+  "compile_seconds": 0.12552303400000042,
+  "existing_compiler": {
+    "lowering": "decision",
+    "phase": {
+      "width": 21,
+      "gates": 15803,
+      "depth": 9188,
+      "two_qubit": 7174
+    },
+    "diffuser": {
+      "width": 21,
+      "gates": 290,
+      "depth": 188,
+      "two_qubit": 108
+    },
+    "terminal_compute": {
+      "width": 21,
+      "gates": 15803,
+      "depth": 9188,
+      "two_qubit": 7174
+    },
+    "compile_seconds": 0.2050836890000003
+  },
+  "wall_s": 0.33250306599999924,
+  "status": "passed"
+}

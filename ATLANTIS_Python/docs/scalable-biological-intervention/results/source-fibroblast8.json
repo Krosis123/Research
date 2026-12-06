@@ -1,0 +1,35 @@
+{
+  "case": "fibroblast8",
+  "mode": "source",
+  "search_bits": 8,
+  "model_load_seconds": 0.1468263969999981,
+  "predicate_nodes": 18,
+  "symbolic_gpu_gate_construction_s": 0.0016849590000020953,
+  "oracle_phase_gates": 6,
+  "maximum_gate_support": 8,
+  "source_sha256": "2e61c294daedbd8a6aba30e20ca55c2352b31bac67f598d4e10c586ebb0ea8ff",
+  "labels_checked": 256,
+  "equation_outputs": 436736,
+  "phenotype_ones": [
+    [
+      769,
+      2,
+      87
+    ]
+  ],
+  "components": 1076,
+  "fixed_inputs": 223,
+  "source_ids": {
+    "v_Apoptosome_complex": "csa146",
+    "v_FADD_Fibroblast___Cytoplasm": "sa773",
+    "v_BCL2L11_Fibroblast___Cytoplasm": "sa942",
+    "v_CFLAR_Fibroblast___Cytoplasm_active": "sa961",
+    "v_BCL2L11_Fibroblast___Cytoplasm_active": "sa1123",
+    "v_CASP8_Fibroblast___Cytoplasm": "sa1126",
+    "v_AKT2_phosphorylated": "sa1132",
+    "v_apoptosis_fibroblast_phenotype": "sa1160",
+    "v_BAD_Fibroblast___Mitochondrion": "sa1192"
+  },
+  "wall_s": 0.3673261100000076,
+  "status": "passed"
+}
