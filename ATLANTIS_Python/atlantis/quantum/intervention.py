@@ -21,9 +21,18 @@ class ReducedRule:
 
 def pulse_cone(network, target, candidates, background, ticks):
     """Substitute x(0)=background XOR pulses into the original time-unrolled rules."""
-    if not 1 <= ticks <= 3 or not 1 <= len(candidates) <= 20 or len(set(candidates)) != len(candidates):
-        raise ValueError("Use distinct pulse sites, up to twenty search bits and three ticks")
-    if any(not 0 <= i < network.n for i in (target, *candidates)):
+    return pulse_predicate(network, ((target, ticks, 1),), candidates, background)
+
+
+def pulse_predicate(network, conditions, candidates, background):
+    """Conjoin observed phenotype bits using a shared, time-indexed Boolean DAG."""
+    conditions = tuple(conditions)
+    if not conditions or any(not 1 <= ticks <= 3 or value not in (0, 1) for _, ticks, value in conditions):
+        raise ValueError("Conditions require Boolean readouts after one to three updates")
+    # Cone discovery can inspect a larger symbolic support before choosing a simulator width.
+    if not 1 <= len(candidates) <= 128 or len(set(candidates)) != len(candidates):
+        raise ValueError("Use up to 128 distinct pulse sites for symbolic cone discovery")
+    if any(not 0 <= i < network.n for i in (*candidates, *(target for target, _, _ in conditions))):
         raise ValueError("Pulse or target index is outside the network")
     if len(background) != network.n or any(value not in (0, 1) for value in background):
         raise ValueError("Background must contain one bit per component")
@@ -86,7 +95,10 @@ def pulse_cone(network, target, candidates, background, ticks):
             values.append(value)
         return values[rule.result]
 
-    root = at(ticks, target)
+    root = 1
+    for target, ticks, value in conditions:
+        node = at(ticks, target)
+        root = combine("&", root, node if value else negate(node))
     connected = _connected(root, nodes)
     positions = {key: i for i, key in enumerate(sorted(connected))}
     reduced = []
