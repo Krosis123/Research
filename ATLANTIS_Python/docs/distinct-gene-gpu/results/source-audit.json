@@ -1,0 +1,5002 @@
+{
+  "workbook_sha256": "5fda62b33b0a323fd094940558158a61ffec382f08497ee5b247f28870a661ff",
+  "metabolic_sha256": "94aac2f6a6d3a1b6e7e8c2f824381d4e4c5900b8b0401fb9a0841996bb3eb071",
+  "imported_bnet_sha256": "bb897e2752da0ec9c7b875018d5c32fe4ffafe098cf69adaadb8a98241c676d1",
+  "source_loci": 1010,
+  "macro_count": 17,
+  "regulator_symbols": 103,
+  "regulator_loci": 104,
+  "physical_boundary_atoms": 137,
+  "fixed_aliases": {
+    "adiy": [
+      "b4116"
+    ],
+    "allr": [
+      "b0506"
+    ],
+    "alls": [
+      "b0504"
+    ],
+    "appy": [
+      "b0564"
+    ],
+    "arac": [
+      "b0064"
+    ],
+    "arca": [
+      "b4401"
+    ],
+    "argr": [
+      "b3237"
+    ],
+    "asnc": [
+      "b3743"
+    ],
+    "atoc": [
+      "b2220"
+    ],
+    "atos": [
+      "b2219"
+    ],
+    "beti": [
+      "b0313"
+    ],
+    "bira": [
+      "b3973"
+    ],
+    "cadc": [
+      "b4133"
+    ],
+    "caif": [
+      "b0034"
+    ],
+    "cbl": [
+      "b1987"
+    ],
+    "cita": [
+      "b0619"
+    ],
+    "citb": [
+      "b0620"
+    ],
+    "cpxr": [
+      "b3912"
+    ],
+    "cra": [
+      "b0080"
+    ],
+    "crp": [
+      "b3357"
+    ],
+    "cynr": [
+      "b0338"
+    ],
+    "cysb": [
+      "b1275"
+    ],
+    "cytr": [
+      "b3934"
+    ],
+    "dcur": [
+      "b4124"
+    ],
+    "dcus": [
+      "b4125"
+    ],
+    "deor": [
+      "b0840"
+    ],
+    "dsdc": [
+      "b2364"
+    ],
+    "exur": [
+      "b3094"
+    ],
+    "fadr": [
+      "b1187"
+    ],
+    "feab": [
+      "b1385"
+    ],
+    "fear": [
+      "b1384"
+    ],
+    "fhla": [
+      "b2731"
+    ],
+    "fis": [
+      "b3261"
+    ],
+    "fnr": [
+      "b1334"
+    ],
+    "fucr": [
+      "b2805"
+    ],
+    "fur": [
+      "b0683"
+    ],
+    "galr": [
+      "b2837"
+    ],
+    "gals": [
+      "b2151"
+    ],
+    "gatr": [
+      "b2087",
+      "b2090"
+    ],
+    "gcva": [
+      "b2808"
+    ],
+    "gcvr": [
+      "b2479"
+    ],
+    "glcc": [
+      "b2980"
+    ],
+    "glnb": [
+      "b2553"
+    ],
+    "glnd": [
+      "b0167"
+    ],
+    "glng": [
+      "b3868"
+    ],
+    "glpr": [
+      "b3423"
+    ],
+    "gntr": [
+      "b3438"
+    ],
+    "gutm": [
+      "b2706"
+    ],
+    "gutr": [
+      "b2707"
+    ],
+    "hcar": [
+      "b2537"
+    ],
+    "iclr": [
+      "b4018"
+    ],
+    "idnr": [
+      "b4264"
+    ],
+    "ilvy": [
+      "b3773"
+    ],
+    "kdgr": [
+      "b1827"
+    ],
+    "kdpd": [
+      "b0695"
+    ],
+    "kdpe": [
+      "b0694"
+    ],
+    "laci": [
+      "b0345"
+    ],
+    "lrp": [
+      "b0889"
+    ],
+    "lysr": [
+      "b2839"
+    ],
+    "mali": [
+      "b1620"
+    ],
+    "malt": [
+      "b3418"
+    ],
+    "mara": [
+      "b1531"
+    ],
+    "melr": [
+      "b4118"
+    ],
+    "metj": [
+      "b3938"
+    ],
+    "metr": [
+      "b3828"
+    ],
+    "mhpr": [
+      "b0346"
+    ],
+    "mlc": [
+      "b1594"
+    ],
+    "mtlr": [
+      "b3601"
+    ],
+    "nac": [
+      "b1988"
+    ],
+    "nadr": [
+      "b4390"
+    ],
+    "nagc": [
+      "b0676"
+    ],
+    "narl": [
+      "b1221"
+    ],
+    "nhar": [
+      "b0020"
+    ],
+    "ompr": [
+      "b3405"
+    ],
+    "oxyr": [
+      "b3961"
+    ],
+    "pdhr": [
+      "b0113"
+    ],
+    "phob": [
+      "b0399"
+    ],
+    "phor": [
+      "b0400"
+    ],
+    "purr": [
+      "b1658"
+    ],
+    "rbsr": [
+      "b3753"
+    ],
+    "rhar": [
+      "b3906"
+    ],
+    "rhas": [
+      "b3905"
+    ],
+    "rob": [
+      "b4396"
+    ],
+    "rpir": [
+      "b4089"
+    ],
+    "rpoe": [
+      "b2573"
+    ],
+    "rpon": [
+      "b3202"
+    ],
+    "rpos": [
+      "b2741"
+    ],
+    "sdar": [
+      "b0162"
+    ],
+    "soxr": [
+      "b4063"
+    ],
+    "soxs": [
+      "b4062"
+    ],
+    "tdca": [
+      "b3118"
+    ],
+    "tdcr": [
+      "b3119"
+    ],
+    "torr": [
+      "b0995"
+    ],
+    "tors": [
+      "b0993"
+    ],
+    "trer": [
+      "b4241"
+    ],
+    "trpr": [
+      "b4393"
+    ],
+    "tyrr": [
+      "b1323"
+    ],
+    "uhpa": [
+      "b3669"
+    ],
+    "uhpb": [
+      "b3668"
+    ],
+    "uxur": [
+      "b4324"
+    ],
+    "xapr": [
+      "b2405"
+    ],
+    "xylr": [
+      "b3569"
+    ],
+    "yiaj": [
+      "b3574"
+    ]
+  },
+  "boundary_names": {
+    "2ddglcn(e)>0": "imc_input_000",
+    "3hpppn(e)>0": "imc_input_001",
+    "5dglcn(e)>0": "imc_input_002",
+    "ac(e)>0": "imc_input_003",
+    "acac(e)>0": "imc_input_004",
+    "acgam(e)>0": "imc_input_005",
+    "ade(e)>0": "imc_input_006",
+    "agdc>0": "imc_input_007",
+    "ala-d(e)>0": "imc_input_008",
+    "ala-l(e)>0": "imc_input_009",
+    "altrh>0": "imc_input_010",
+    "arab-l(e)>0": "imc_input_011",
+    "arg-l(e)>0": "imc_input_012",
+    "asn-l(e)>0": "imc_input_013",
+    "asp-l(e)>0": "imc_input_014",
+    "btn(e)>0": "imc_input_015",
+    "cbi(e)>0": "imc_input_016",
+    "chol(e)>0": "imc_input_017",
+    "cit(e)>0": "imc_input_018",
+    "csn(e)>0": "imc_input_019",
+    "cynt(e)>0": "imc_input_020",
+    "cys-l(e)>0": "imc_input_021",
+    "cytd(e)>0": "imc_input_022",
+    "dipyridyl": "imc_input_023",
+    "dmso(e)>0": "imc_input_024",
+    "fbp>0": "imc_input_025",
+    "fe2(e)>0": "imc_input_026",
+    "for(e)>0": "imc_input_027",
+    "fru(e)>0": "imc_input_028",
+    "fuc-l(e)>0": "imc_input_029",
+    "fum(e)>0": "imc_input_030",
+    "g6p(e)>0": "imc_input_031",
+    "gal(e)>0": "imc_input_032",
+    "galct-d(e)>0": "imc_input_033",
+    "galctn-d(e)>0": "imc_input_034",
+    "galt(e)>0": "imc_input_035",
+    "gam(e)>0": "imc_input_036",
+    "glc-d(e)>0": "imc_input_037",
+    "glcn(e)>0": "imc_input_038",
+    "glcpts>0": "imc_input_039",
+    "glcr(e)>0": "imc_input_040",
+    "gln-l(e)>0": "imc_input_041",
+    "glu-l(e)>0": "imc_input_042",
+    "gly(e)>0": "imc_input_043",
+    "glyc(e)>0": "imc_input_044",
+    "glyclt(e)>0": "imc_input_045",
+    "growth>0": "imc_input_046",
+    "gua(e)>0": "imc_input_047",
+    "gui1<0": "imc_input_048",
+    "gui1>0": "imc_input_049",
+    "gui2<0": "imc_input_050",
+    "gui2>0": "imc_input_051",
+    "h2o2(e)>0": "imc_input_052",
+    "hdca(e)>0": "imc_input_053",
+    "heat shock": "imc_input_054",
+    "high nad": "imc_input_055",
+    "high osmolarity": "imc_input_056",
+    "his-l(e)>0": "imc_input_057",
+    "hxan(e)>0": "imc_input_058",
+    "idon-l(e)>0": "imc_input_059",
+    "ile-l(e)>0": "imc_input_060",
+    "ins(e)>0": "imc_input_061",
+    "k(e)>1": "imc_input_062",
+    "lac-d(e)>0": "imc_input_063",
+    "lac-l(e)>0": "imc_input_064",
+    "lbmedia": "imc_input_065",
+    "lcts(e)>0": "imc_input_066",
+    "ldh_d2>0": "imc_input_067",
+    "ldh_d<0": "imc_input_068",
+    "leu-l(e)>0": "imc_input_069",
+    "lys-l(e)>0": "imc_input_070",
+    "mal-l(e)>0": "imc_input_071",
+    "malt(e)>0": "imc_input_072",
+    "malthx(e)>0": "imc_input_073",
+    "maltpt(e)>0": "imc_input_074",
+    "malttr(e)>0": "imc_input_075",
+    "maltttr(e)>0": "imc_input_076",
+    "man(e)>0": "imc_input_077",
+    "manao<0": "imc_input_078",
+    "manao>0": "imc_input_079",
+    "me1>0": "imc_input_080",
+    "me2>0": "imc_input_081",
+    "melib(e)>0": "imc_input_082",
+    "met-l(e)>0": "imc_input_083",
+    "mnl(e)>0": "imc_input_084",
+    "mnnh>0": "imc_input_085",
+    "na1(e)>0": "imc_input_086",
+    "nh4(e)>0": "imc_input_087",
+    "nh4(e)>2": "imc_input_088",
+    "no2(e)>0": "imc_input_089",
+    "no3(e)>0": "imc_input_090",
+    "o2(e)>0": "imc_input_091",
+    "ocdca(e)>0": "imc_input_092",
+    "oxidative stress": "imc_input_093",
+    "pfk>0": "imc_input_094",
+    "pgi>0": "imc_input_095",
+    "ph<4": "imc_input_096",
+    "ph<7": "imc_input_097",
+    "phe-l(e)>0": "imc_input_098",
+    "phe-l(e)>10": "imc_input_099",
+    "pi(e)<0.000000004m": "imc_input_100",
+    "ppa(e)>0": "imc_input_101",
+    "ppm2<0": "imc_input_102",
+    "ppm2>0": "imc_input_103",
+    "pppn(e)>0": "imc_input_104",
+    "pro-l(e)>0": "imc_input_105",
+    "pyk>0": "imc_input_106",
+    "pyr(e)>0": "imc_input_107",
+    "rib-d(e)>0": "imc_input_108",
+    "rich medium": "imc_input_109",
+    "rmn(e)>0": "imc_input_110",
+    "salicylate": "imc_input_111",
+    "sbt-d(e)>0": "imc_input_112",
+    "ser-d(e)>0": "imc_input_113",
+    "ser-l(e)>0": "imc_input_114",
+    "so4(e)>0": "imc_input_115",
+    "stress": "imc_input_116",
+    "stringent": "imc_input_117",
+    "succ(e)>0": "imc_input_118",
+    "succt2_2>0": "imc_input_119",
+    "succt2_3>0": "imc_input_120",
+    "tagurr<0": "imc_input_121",
+    "tagurr>0": "imc_input_122",
+    "tala>0": "imc_input_123",
+    "tartr-l(e)>0": "imc_input_124",
+    "thr-l(e)>0": "imc_input_125",
+    "thym(e)>0": "imc_input_126",
+    "tkt2>0": "imc_input_127",
+    "tmao(e)>0": "imc_input_128",
+    "tre(e)>0": "imc_input_129",
+    "trp-l(e)>0": "imc_input_130",
+    "ttdca(e)>0": "imc_input_131",
+    "tyr-l(e)>0": "imc_input_132",
+    "ura(e)>0": "imc_input_133",
+    "val-l(e)>0": "imc_input_134",
+    "xtsn(e)>0": "imc_input_135",
+    "xyl-d(e)>0": "imc_input_136"
+  },
+  "source_literal_outputs": [
+    "b0116",
+    "b0118",
+    "b0506",
+    "b2415",
+    "b2416",
+    "b2417",
+    "b2706",
+    "b2797",
+    "b2926",
+    "b3202",
+    "b3869"
+  ],
+  "annotation": {
+    "sha256": "4d10f03a9620e8e5c8433906bbb7d37f10dad868c7015bd5b455c9305302c6f0",
+    "refseq_assembly": "GCF_000005845.2",
+    "chromosome": "NC_000913.3",
+    "verified_protein_coding_genes": 572,
+    "exact_tag_matches": 574,
+    "exact_tag_class_counts": {
+      "protein_coding": 572,
+      "pseudogene": 2
+    },
+    "unique_ncbi_gene_ids": 574,
+    "uncounted_legacy_tags": [
+      "b1898",
+      "b1899",
+      "b2087",
+      "b2090",
+      "b3111",
+      "b3112",
+      "b3692",
+      "b3767",
+      "b3768"
+    ],
+    "retired_gatr_fragments": [
+      "b2087",
+      "b2090"
+    ],
+    "direct_locus_to_refseq": {
+      "b0002": {
+        "GeneID": "945803",
+        "class": "protein_coding",
+        "symbol": "thrA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0003": {
+        "GeneID": "947498",
+        "class": "protein_coding",
+        "symbol": "thrB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0004": {
+        "GeneID": "945198",
+        "class": "protein_coding",
+        "symbol": "thrC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0019": {
+        "GeneID": "944758",
+        "class": "protein_coding",
+        "symbol": "nhaA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0020": {
+        "GeneID": "944757",
+        "class": "protein_coding",
+        "symbol": "nhaR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0031": {
+        "GeneID": "944762",
+        "class": "protein_coding",
+        "symbol": "dapB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0032": {
+        "GeneID": "949025",
+        "class": "protein_coding",
+        "symbol": "carA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0033": {
+        "GeneID": "944775",
+        "class": "protein_coding",
+        "symbol": "carB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0034": {
+        "GeneID": "944795",
+        "class": "protein_coding",
+        "symbol": "caiF",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0036": {
+        "GeneID": "948995",
+        "class": "protein_coding",
+        "symbol": "caiD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0038": {
+        "GeneID": "948997",
+        "class": "protein_coding",
+        "symbol": "caiB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0040": {
+        "GeneID": "944765",
+        "class": "protein_coding",
+        "symbol": "caiT",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0052": {
+        "GeneID": "944919",
+        "class": "protein_coding",
+        "symbol": "pdxA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0061": {
+        "GeneID": "945294",
+        "class": "protein_coding",
+        "symbol": "araD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0062": {
+        "GeneID": "947511",
+        "class": "protein_coding",
+        "symbol": "araA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0063": {
+        "GeneID": "946017",
+        "class": "protein_coding",
+        "symbol": "araB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0064": {
+        "GeneID": "944780",
+        "class": "protein_coding",
+        "symbol": "araC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0071": {
+        "GeneID": "945642",
+        "class": "protein_coding",
+        "symbol": "leuD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0072": {
+        "GeneID": "945076",
+        "class": "protein_coding",
+        "symbol": "leuC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0073": {
+        "GeneID": "944798",
+        "class": "protein_coding",
+        "symbol": "leuB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0074": {
+        "GeneID": "947465",
+        "class": "protein_coding",
+        "symbol": "leuA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0077": {
+        "GeneID": "948793",
+        "class": "protein_coding",
+        "symbol": "ilvI",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0078": {
+        "GeneID": "947267",
+        "class": "protein_coding",
+        "symbol": "ilvH",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0080": {
+        "GeneID": "944804",
+        "class": "protein_coding",
+        "symbol": "cra",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0104": {
+        "GeneID": "948986",
+        "class": "protein_coding",
+        "symbol": "guaC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0112": {
+        "GeneID": "946018",
+        "class": "protein_coding",
+        "symbol": "aroP",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0113": {
+        "GeneID": "944827",
+        "class": "protein_coding",
+        "symbol": "pdhR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0114": {
+        "GeneID": "944834",
+        "class": "protein_coding",
+        "symbol": "aceE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0115": {
+        "GeneID": "944794",
+        "class": "protein_coding",
+        "symbol": "aceF",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0116": {
+        "GeneID": "944854",
+        "class": "protein_coding",
+        "symbol": "lpd",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0118": {
+        "GeneID": "944864",
+        "class": "protein_coding",
+        "symbol": "acnB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0124": {
+        "GeneID": "944830",
+        "class": "protein_coding",
+        "symbol": "gcd",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0125": {
+        "GeneID": "946624",
+        "class": "protein_coding",
+        "symbol": "hpt",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0162": {
+        "GeneID": "944860",
+        "class": "protein_coding",
+        "symbol": "cdaR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0167": {
+        "GeneID": "944863",
+        "class": "protein_coding",
+        "symbol": "glnD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0180": {
+        "GeneID": "944888",
+        "class": "protein_coding",
+        "symbol": "fabZ",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0197": {
+        "GeneID": "944893",
+        "class": "protein_coding",
+        "symbol": "metQ",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0198": {
+        "GeneID": "944894",
+        "class": "protein_coding",
+        "symbol": "metI",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0199": {
+        "GeneID": "944896",
+        "class": "protein_coding",
+        "symbol": "metN",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0221": {
+        "GeneID": "949007",
+        "class": "protein_coding",
+        "symbol": "fadE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0273": {
+        "GeneID": "944844",
+        "class": "protein_coding",
+        "symbol": "argF",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0312": {
+        "GeneID": "947376",
+        "class": "protein_coding",
+        "symbol": "betB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0313": {
+        "GeneID": "944981",
+        "class": "protein_coding",
+        "symbol": "betI",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0314": {
+        "GeneID": "945079",
+        "class": "protein_coding",
+        "symbol": "betT",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0331": {
+        "GeneID": "944990",
+        "class": "protein_coding",
+        "symbol": "prpB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0333": {
+        "GeneID": "947528",
+        "class": "protein_coding",
+        "symbol": "prpC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0334": {
+        "GeneID": "945931",
+        "class": "protein_coding",
+        "symbol": "prpD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0335": {
+        "GeneID": "946891",
+        "class": "protein_coding",
+        "symbol": "prpE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0336": {
+        "GeneID": "944994",
+        "class": "protein_coding",
+        "symbol": "codB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0337": {
+        "GeneID": "944996",
+        "class": "protein_coding",
+        "symbol": "codA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0338": {
+        "GeneID": "945001",
+        "class": "protein_coding",
+        "symbol": "cynR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0340": {
+        "GeneID": "948998",
+        "class": "protein_coding",
+        "symbol": "cynS",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0341": {
+        "GeneID": "946770",
+        "class": "protein_coding",
+        "symbol": "cynX",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0343": {
+        "GeneID": "949083",
+        "class": "protein_coding",
+        "symbol": "lacY",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0344": {
+        "GeneID": "945006",
+        "class": "protein_coding",
+        "symbol": "lacZ",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0345": {
+        "GeneID": "945007",
+        "class": "protein_coding",
+        "symbol": "lacI",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0346": {
+        "GeneID": "945938",
+        "class": "protein_coding",
+        "symbol": "mhpR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0347": {
+        "GeneID": "945197",
+        "class": "protein_coding",
+        "symbol": "mhpA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0348": {
+        "GeneID": "945047",
+        "class": "protein_coding",
+        "symbol": "mhpB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0349": {
+        "GeneID": "944954",
+        "class": "protein_coding",
+        "symbol": "mhpC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0350": {
+        "GeneID": "944768",
+        "class": "protein_coding",
+        "symbol": "mhpD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0351": {
+        "GeneID": "945008",
+        "class": "protein_coding",
+        "symbol": "mhpF",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0352": {
+        "GeneID": "945012",
+        "class": "protein_coding",
+        "symbol": "mhpE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0365": {
+        "GeneID": "945030",
+        "class": "protein_coding",
+        "symbol": "tauA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0366": {
+        "GeneID": "945027",
+        "class": "protein_coding",
+        "symbol": "tauB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0367": {
+        "GeneID": "945026",
+        "class": "protein_coding",
+        "symbol": "tauC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0368": {
+        "GeneID": "945021",
+        "class": "protein_coding",
+        "symbol": "tauD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0388": {
+        "GeneID": "945031",
+        "class": "protein_coding",
+        "symbol": "aroL",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0399": {
+        "GeneID": "945046",
+        "class": "protein_coding",
+        "symbol": "phoB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0400": {
+        "GeneID": "945044",
+        "class": "protein_coding",
+        "symbol": "phoR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0403": {
+        "GeneID": "949131",
+        "class": "protein_coding",
+        "symbol": "malZ",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0428": {
+        "GeneID": "945073",
+        "class": "protein_coding",
+        "symbol": "cyoE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0429": {
+        "GeneID": "944918",
+        "class": "protein_coding",
+        "symbol": "cyoD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0430": {
+        "GeneID": "946897",
+        "class": "protein_coding",
+        "symbol": "cyoC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0431": {
+        "GeneID": "945615",
+        "class": "protein_coding",
+        "symbol": "cyoB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0432": {
+        "GeneID": "945080",
+        "class": "protein_coding",
+        "symbol": "cyoA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0504": {
+        "GeneID": "945139",
+        "class": "protein_coding",
+        "symbol": "allS",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0505": {
+        "GeneID": "945141",
+        "class": "protein_coding",
+        "symbol": "allA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0506": {
+        "GeneID": "945333",
+        "class": "protein_coding",
+        "symbol": "allR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0507": {
+        "GeneID": "945394",
+        "class": "protein_coding",
+        "symbol": "gcl",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0509": {
+        "GeneID": "945146",
+        "class": "protein_coding",
+        "symbol": "glxR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0512": {
+        "GeneID": "945134",
+        "class": "protein_coding",
+        "symbol": "allB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0514": {
+        "GeneID": "945129",
+        "class": "protein_coding",
+        "symbol": "glxK",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0516": {
+        "GeneID": "945150",
+        "class": "protein_coding",
+        "symbol": "allC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0522": {
+        "GeneID": "945153",
+        "class": "protein_coding",
+        "symbol": "purK",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0523": {
+        "GeneID": "949031",
+        "class": "protein_coding",
+        "symbol": "purE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0564": {
+        "GeneID": "948797",
+        "class": "protein_coding",
+        "symbol": "appY",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0583": {
+        "GeneID": "945194",
+        "class": "protein_coding",
+        "symbol": "entD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0593": {
+        "GeneID": "945511",
+        "class": "protein_coding",
+        "symbol": "entC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0594": {
+        "GeneID": "947426",
+        "class": "protein_coding",
+        "symbol": "entE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0595": {
+        "GeneID": "946178",
+        "class": "protein_coding",
+        "symbol": "entB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0596": {
+        "GeneID": "945284",
+        "class": "protein_coding",
+        "symbol": "entA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0612": {
+        "GeneID": "949070",
+        "class": "protein_coding",
+        "symbol": "citT",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0615": {
+        "GeneID": "945230",
+        "class": "protein_coding",
+        "symbol": "citF",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0616": {
+        "GeneID": "945406",
+        "class": "protein_coding",
+        "symbol": "citE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0617": {
+        "GeneID": "945415",
+        "class": "protein_coding",
+        "symbol": "citD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0619": {
+        "GeneID": "945233",
+        "class": "protein_coding",
+        "symbol": "dpiB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0620": {
+        "GeneID": "947008",
+        "class": "protein_coding",
+        "symbol": "dpiA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0621": {
+        "GeneID": "945000",
+        "class": "protein_coding",
+        "symbol": "dcuC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0652": {
+        "GeneID": "945254",
+        "class": "protein_coding",
+        "symbol": "gltL",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0653": {
+        "GeneID": "947354",
+        "class": "protein_coding",
+        "symbol": "gltK",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0654": {
+        "GeneID": "945443",
+        "class": "protein_coding",
+        "symbol": "gltJ",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0655": {
+        "GeneID": "946938",
+        "class": "protein_coding",
+        "symbol": "gltI",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0676": {
+        "GeneID": "945285",
+        "class": "protein_coding",
+        "symbol": "nagC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0677": {
+        "GeneID": "945289",
+        "class": "protein_coding",
+        "symbol": "nagA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0678": {
+        "GeneID": "945290",
+        "class": "protein_coding",
+        "symbol": "nagB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0679": {
+        "GeneID": "945292",
+        "class": "protein_coding",
+        "symbol": "nagE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0683": {
+        "GeneID": "945295",
+        "class": "protein_coding",
+        "symbol": "fur",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0694": {
+        "GeneID": "945302",
+        "class": "protein_coding",
+        "symbol": "kdpE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0695": {
+        "GeneID": "946744",
+        "class": "protein_coding",
+        "symbol": "kdpD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0696": {
+        "GeneID": "947508",
+        "class": "protein_coding",
+        "symbol": "kdpC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0697": {
+        "GeneID": "947450",
+        "class": "protein_coding",
+        "symbol": "kdpB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0698": {
+        "GeneID": "946045",
+        "class": "protein_coding",
+        "symbol": "kdpA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0721": {
+        "GeneID": "945316",
+        "class": "protein_coding",
+        "symbol": "sdhC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0722": {
+        "GeneID": "945322",
+        "class": "protein_coding",
+        "symbol": "sdhD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0723": {
+        "GeneID": "945402",
+        "class": "protein_coding",
+        "symbol": "sdhA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0724": {
+        "GeneID": "945300",
+        "class": "protein_coding",
+        "symbol": "sdhB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0733": {
+        "GeneID": "945341",
+        "class": "protein_coding",
+        "symbol": "cydA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0734": {
+        "GeneID": "945347",
+        "class": "protein_coding",
+        "symbol": "cydB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0754": {
+        "GeneID": "945605",
+        "class": "protein_coding",
+        "symbol": "aroG",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0757": {
+        "GeneID": "945358",
+        "class": "protein_coding",
+        "symbol": "galK",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0758": {
+        "GeneID": "945357",
+        "class": "protein_coding",
+        "symbol": "galT",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0759": {
+        "GeneID": "945354",
+        "class": "protein_coding",
+        "symbol": "galE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0774": {
+        "GeneID": "945376",
+        "class": "protein_coding",
+        "symbol": "bioA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0775": {
+        "GeneID": "945370",
+        "class": "protein_coding",
+        "symbol": "bioB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0776": {
+        "GeneID": "945384",
+        "class": "protein_coding",
+        "symbol": "bioF",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0778": {
+        "GeneID": "945387",
+        "class": "protein_coding",
+        "symbol": "bioD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0840": {
+        "GeneID": "945453",
+        "class": "protein_coding",
+        "symbol": "deoR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0871": {
+        "GeneID": "946132",
+        "class": "protein_coding",
+        "symbol": "poxB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0889": {
+        "GeneID": "949051",
+        "class": "protein_coding",
+        "symbol": "lrp",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0894": {
+        "GeneID": "945508",
+        "class": "protein_coding",
+        "symbol": "dmsA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0895": {
+        "GeneID": "945507",
+        "class": "protein_coding",
+        "symbol": "dmsB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0896": {
+        "GeneID": "945502",
+        "class": "protein_coding",
+        "symbol": "dmsC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0902": {
+        "GeneID": "945517",
+        "class": "protein_coding",
+        "symbol": "pflA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0903": {
+        "GeneID": "945514",
+        "class": "protein_coding",
+        "symbol": "pflB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0904": {
+        "GeneID": "945513",
+        "class": "protein_coding",
+        "symbol": "focA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0907": {
+        "GeneID": "945527",
+        "class": "protein_coding",
+        "symbol": "serC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0931": {
+        "GeneID": "946648",
+        "class": "protein_coding",
+        "symbol": "pncB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0945": {
+        "GeneID": "945556",
+        "class": "protein_coding",
+        "symbol": "pyrD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0954": {
+        "GeneID": "945568",
+        "class": "protein_coding",
+        "symbol": "fabA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0972": {
+        "GeneID": "945579",
+        "class": "protein_coding",
+        "symbol": "hyaA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0973": {
+        "GeneID": "945580",
+        "class": "protein_coding",
+        "symbol": "hyaB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0974": {
+        "GeneID": "945581",
+        "class": "protein_coding",
+        "symbol": "hyaC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0993": {
+        "GeneID": "945595",
+        "class": "protein_coding",
+        "symbol": "torS",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0995": {
+        "GeneID": "946182",
+        "class": "protein_coding",
+        "symbol": "torR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0996": {
+        "GeneID": "946252",
+        "class": "protein_coding",
+        "symbol": "torC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b0997": {
+        "GeneID": "946267",
+        "class": "protein_coding",
+        "symbol": "torA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1014": {
+        "GeneID": "945600",
+        "class": "protein_coding",
+        "symbol": "putA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1015": {
+        "GeneID": "945602",
+        "class": "protein_coding",
+        "symbol": "putP",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1062": {
+        "GeneID": "945787",
+        "class": "protein_coding",
+        "symbol": "pyrC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1091": {
+        "GeneID": "946003",
+        "class": "protein_coding",
+        "symbol": "fabH",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1092": {
+        "GeneID": "945766",
+        "class": "protein_coding",
+        "symbol": "fabD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1093": {
+        "GeneID": "945645",
+        "class": "protein_coding",
+        "symbol": "fabG",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1095": {
+        "GeneID": "946665",
+        "class": "protein_coding",
+        "symbol": "fabF",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1101": {
+        "GeneID": "945651",
+        "class": "protein_coding",
+        "symbol": "ptsG",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1109": {
+        "GeneID": "946792",
+        "class": "protein_coding",
+        "symbol": "ndh",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1131": {
+        "GeneID": "945695",
+        "class": "protein_coding",
+        "symbol": "purB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1187": {
+        "GeneID": "948652",
+        "class": "protein_coding",
+        "symbol": "fadR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1189": {
+        "GeneID": "945752",
+        "class": "protein_coding",
+        "symbol": "dadA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1190": {
+        "GeneID": "945754",
+        "class": "protein_coding",
+        "symbol": "dadX",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1197": {
+        "GeneID": "945757",
+        "class": "protein_coding",
+        "symbol": "treA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1207": {
+        "GeneID": "945772",
+        "class": "protein_coding",
+        "symbol": "prs",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1221": {
+        "GeneID": "945795",
+        "class": "protein_coding",
+        "symbol": "narL",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1223": {
+        "GeneID": "945783",
+        "class": "protein_coding",
+        "symbol": "narK",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1224": {
+        "GeneID": "945782",
+        "class": "protein_coding",
+        "symbol": "narG",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1225": {
+        "GeneID": "945780",
+        "class": "protein_coding",
+        "symbol": "narH",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1226": {
+        "GeneID": "945807",
+        "class": "protein_coding",
+        "symbol": "narJ",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1227": {
+        "GeneID": "945808",
+        "class": "protein_coding",
+        "symbol": "narI",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1241": {
+        "GeneID": "945837",
+        "class": "protein_coding",
+        "symbol": "adhE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1260": {
+        "GeneID": "946204",
+        "class": "protein_coding",
+        "symbol": "trpA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1261": {
+        "GeneID": "945768",
+        "class": "protein_coding",
+        "symbol": "trpB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1262": {
+        "GeneID": "945519",
+        "class": "protein_coding",
+        "symbol": "trpC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1263": {
+        "GeneID": "945109",
+        "class": "protein_coding",
+        "symbol": "trpD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1264": {
+        "GeneID": "945846",
+        "class": "protein_coding",
+        "symbol": "trpE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1275": {
+        "GeneID": "945771",
+        "class": "protein_coding",
+        "symbol": "cysB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1276": {
+        "GeneID": "946724",
+        "class": "protein_coding",
+        "symbol": "acnA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1288": {
+        "GeneID": "945870",
+        "class": "protein_coding",
+        "symbol": "fabI",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1323": {
+        "GeneID": "945879",
+        "class": "protein_coding",
+        "symbol": "tyrR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1334": {
+        "GeneID": "945908",
+        "class": "protein_coding",
+        "symbol": "fnr",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1384": {
+        "GeneID": "945941",
+        "class": "protein_coding",
+        "symbol": "feaR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1385": {
+        "GeneID": "945933",
+        "class": "protein_coding",
+        "symbol": "feaB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1386": {
+        "GeneID": "945939",
+        "class": "protein_coding",
+        "symbol": "tynA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1474": {
+        "GeneID": "946035",
+        "class": "protein_coding",
+        "symbol": "fdnG",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1475": {
+        "GeneID": "948794",
+        "class": "protein_coding",
+        "symbol": "fdnH",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1476": {
+        "GeneID": "946038",
+        "class": "protein_coding",
+        "symbol": "fdnI",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1493": {
+        "GeneID": "946058",
+        "class": "protein_coding",
+        "symbol": "gadB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1519": {
+        "GeneID": "946074",
+        "class": "protein_coding",
+        "symbol": "tam",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1521": {
+        "GeneID": "945542",
+        "class": "protein_coding",
+        "symbol": "uxaB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1524": {
+        "GeneID": "944973",
+        "class": "protein_coding",
+        "symbol": "glsB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1531": {
+        "GeneID": "947613",
+        "class": "protein_coding",
+        "symbol": "marA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1594": {
+        "GeneID": "945510",
+        "class": "protein_coding",
+        "symbol": "mlc",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1611": {
+        "GeneID": "946147",
+        "class": "protein_coding",
+        "symbol": "fumC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1612": {
+        "GeneID": "946826",
+        "class": "protein_coding",
+        "symbol": "fumA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1620": {
+        "GeneID": "947104",
+        "class": "protein_coding",
+        "symbol": "malI",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1621": {
+        "GeneID": "946009",
+        "class": "protein_coding",
+        "symbol": "malX",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1622": {
+        "GeneID": "945937",
+        "class": "protein_coding",
+        "symbol": "malY",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1623": {
+        "GeneID": "945851",
+        "class": "protein_coding",
+        "symbol": "add",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1646": {
+        "GeneID": "945343",
+        "class": "protein_coding",
+        "symbol": "sodC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1658": {
+        "GeneID": "945226",
+        "class": "protein_coding",
+        "symbol": "purR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1676": {
+        "GeneID": "946179",
+        "class": "protein_coding",
+        "symbol": "pykF",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1702": {
+        "GeneID": "946209",
+        "class": "protein_coding",
+        "symbol": "ppsA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1704": {
+        "GeneID": "946229",
+        "class": "protein_coding",
+        "symbol": "aroH",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1732": {
+        "GeneID": "946234",
+        "class": "protein_coding",
+        "symbol": "katE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1744": {
+        "GeneID": "946256",
+        "class": "protein_coding",
+        "symbol": "astE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1745": {
+        "GeneID": "946259",
+        "class": "protein_coding",
+        "symbol": "astB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1746": {
+        "GeneID": "946260",
+        "class": "protein_coding",
+        "symbol": "astD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1747": {
+        "GeneID": "946261",
+        "class": "protein_coding",
+        "symbol": "astA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1748": {
+        "GeneID": "946255",
+        "class": "protein_coding",
+        "symbol": "astC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1761": {
+        "GeneID": "946802",
+        "class": "protein_coding",
+        "symbol": "gdhA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1805": {
+        "GeneID": "946327",
+        "class": "protein_coding",
+        "symbol": "fadD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1814": {
+        "GeneID": "946331",
+        "class": "protein_coding",
+        "symbol": "sdaA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1817": {
+        "GeneID": "946334",
+        "class": "protein_coding",
+        "symbol": "manX",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1818": {
+        "GeneID": "946332",
+        "class": "protein_coding",
+        "symbol": "manY",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1819": {
+        "GeneID": "946342",
+        "class": "protein_coding",
+        "symbol": "manZ",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1827": {
+        "GeneID": "946129",
+        "class": "protein_coding",
+        "symbol": "kdgR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1849": {
+        "GeneID": "946368",
+        "class": "protein_coding",
+        "symbol": "purT",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1850": {
+        "GeneID": "946367",
+        "class": "protein_coding",
+        "symbol": "eda",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1851": {
+        "GeneID": "946362",
+        "class": "protein_coding",
+        "symbol": "edd",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1896": {
+        "GeneID": "946405",
+        "class": "protein_coding",
+        "symbol": "otsA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1897": {
+        "GeneID": "946406",
+        "class": "protein_coding",
+        "symbol": "otsB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1900": {
+        "GeneID": "946408",
+        "class": "protein_coding",
+        "symbol": "araG",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1901": {
+        "GeneID": "946409",
+        "class": "protein_coding",
+        "symbol": "araF",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1907": {
+        "GeneID": "946412",
+        "class": "protein_coding",
+        "symbol": "tyrP",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1987": {
+        "GeneID": "946502",
+        "class": "protein_coding",
+        "symbol": "cbl",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1988": {
+        "GeneID": "946501",
+        "class": "protein_coding",
+        "symbol": "nac",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1991": {
+        "GeneID": "946517",
+        "class": "protein_coding",
+        "symbol": "cobT",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1992": {
+        "GeneID": "946520",
+        "class": "protein_coding",
+        "symbol": "cobS",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b1993": {
+        "GeneID": "946519",
+        "class": "protein_coding",
+        "symbol": "cobU",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2066": {
+        "GeneID": "946597",
+        "class": "protein_coding",
+        "symbol": "udk",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2091": {
+        "GeneID": "946598",
+        "class": "protein_coding",
+        "symbol": "gatD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2092": {
+        "GeneID": "946603",
+        "class": "pseudogene",
+        "symbol": "gatC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2093": {
+        "GeneID": "946610",
+        "class": "protein_coding",
+        "symbol": "gatB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2094": {
+        "GeneID": "946633",
+        "class": "protein_coding",
+        "symbol": "gatA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2095": {
+        "GeneID": "946641",
+        "class": "protein_coding",
+        "symbol": "gatZ",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2096": {
+        "GeneID": "946636",
+        "class": "protein_coding",
+        "symbol": "gatY",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2097": {
+        "GeneID": "946632",
+        "class": "protein_coding",
+        "symbol": "fbaB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2143": {
+        "GeneID": "946663",
+        "class": "protein_coding",
+        "symbol": "cdd",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2148": {
+        "GeneID": "949039",
+        "class": "protein_coding",
+        "symbol": "mglC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2149": {
+        "GeneID": "949036",
+        "class": "protein_coding",
+        "symbol": "mglA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2150": {
+        "GeneID": "949041",
+        "class": "protein_coding",
+        "symbol": "mglB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2151": {
+        "GeneID": "949043",
+        "class": "protein_coding",
+        "symbol": "galS",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2167": {
+        "GeneID": "946672",
+        "class": "protein_coding",
+        "symbol": "fruA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2168": {
+        "GeneID": "946676",
+        "class": "protein_coding",
+        "symbol": "fruK",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2169": {
+        "GeneID": "946677",
+        "class": "protein_coding",
+        "symbol": "fruB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2210": {
+        "GeneID": "946702",
+        "class": "protein_coding",
+        "symbol": "mqo",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2219": {
+        "GeneID": "949011",
+        "class": "protein_coding",
+        "symbol": "atoS",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2220": {
+        "GeneID": "947444",
+        "class": "protein_coding",
+        "symbol": "atoC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2221": {
+        "GeneID": "947525",
+        "class": "protein_coding",
+        "symbol": "atoD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2222": {
+        "GeneID": "946719",
+        "class": "protein_coding",
+        "symbol": "atoA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2223": {
+        "GeneID": "946721",
+        "class": "protein_coding",
+        "symbol": "atoE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2224": {
+        "GeneID": "946727",
+        "class": "protein_coding",
+        "symbol": "atoB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2232": {
+        "GeneID": "946607",
+        "class": "protein_coding",
+        "symbol": "ubiG",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2234": {
+        "GeneID": "946612",
+        "class": "protein_coding",
+        "symbol": "nrdA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2235": {
+        "GeneID": "946732",
+        "class": "protein_coding",
+        "symbol": "nrdB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2239": {
+        "GeneID": "946725",
+        "class": "protein_coding",
+        "symbol": "glpQ",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2240": {
+        "GeneID": "946704",
+        "class": "protein_coding",
+        "symbol": "glpT",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2241": {
+        "GeneID": "946713",
+        "class": "protein_coding",
+        "symbol": "glpA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2242": {
+        "GeneID": "946733",
+        "class": "protein_coding",
+        "symbol": "glpB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2243": {
+        "GeneID": "946735",
+        "class": "protein_coding",
+        "symbol": "glpC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2276": {
+        "GeneID": "945136",
+        "class": "protein_coding",
+        "symbol": "nuoN",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2277": {
+        "GeneID": "947731",
+        "class": "protein_coding",
+        "symbol": "nuoM",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2278": {
+        "GeneID": "945540",
+        "class": "protein_coding",
+        "symbol": "nuoL",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2279": {
+        "GeneID": "947580",
+        "class": "protein_coding",
+        "symbol": "nuoK",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2280": {
+        "GeneID": "946756",
+        "class": "protein_coding",
+        "symbol": "nuoJ",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2281": {
+        "GeneID": "946757",
+        "class": "protein_coding",
+        "symbol": "nuoI",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2282": {
+        "GeneID": "946761",
+        "class": "protein_coding",
+        "symbol": "nuoH",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2283": {
+        "GeneID": "946762",
+        "class": "protein_coding",
+        "symbol": "nuoG",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2284": {
+        "GeneID": "946753",
+        "class": "protein_coding",
+        "symbol": "nuoF",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2285": {
+        "GeneID": "946746",
+        "class": "protein_coding",
+        "symbol": "nuoE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2286": {
+        "GeneID": "946759",
+        "class": "protein_coding",
+        "symbol": "nuoC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2287": {
+        "GeneID": "946738",
+        "class": "protein_coding",
+        "symbol": "nuoB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2288": {
+        "GeneID": "946764",
+        "class": "protein_coding",
+        "symbol": "nuoA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2306": {
+        "GeneID": "946789",
+        "class": "protein_coding",
+        "symbol": "hisP",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2307": {
+        "GeneID": "946790",
+        "class": "protein_coding",
+        "symbol": "hisM",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2308": {
+        "GeneID": "947235",
+        "class": "protein_coding",
+        "symbol": "hisQ",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2309": {
+        "GeneID": "945309",
+        "class": "protein_coding",
+        "symbol": "hisJ",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2310": {
+        "GeneID": "949030",
+        "class": "protein_coding",
+        "symbol": "argT",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2311": {
+        "GeneID": "949033",
+        "class": "protein_coding",
+        "symbol": "ubiX",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2312": {
+        "GeneID": "946794",
+        "class": "protein_coding",
+        "symbol": "purF",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2323": {
+        "GeneID": "946799",
+        "class": "protein_coding",
+        "symbol": "fabB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2344": {
+        "GeneID": "946820",
+        "class": "protein_coding",
+        "symbol": "fadL",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2364": {
+        "GeneID": "948828",
+        "class": "protein_coding",
+        "symbol": "dsdC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2366": {
+        "GeneID": "946837",
+        "class": "protein_coding",
+        "symbol": "dsdA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2393": {
+        "GeneID": "946895",
+        "class": "protein_coding",
+        "symbol": "nupC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2405": {
+        "GeneID": "946862",
+        "class": "protein_coding",
+        "symbol": "xapR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2406": {
+        "GeneID": "946868",
+        "class": "protein_coding",
+        "symbol": "xapB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2407": {
+        "GeneID": "946878",
+        "class": "protein_coding",
+        "symbol": "xapA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2413": {
+        "GeneID": "946875",
+        "class": "protein_coding",
+        "symbol": "cysZ",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2414": {
+        "GeneID": "946877",
+        "class": "protein_coding",
+        "symbol": "cysK",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2415": {
+        "GeneID": "946886",
+        "class": "protein_coding",
+        "symbol": "ptsH",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2416": {
+        "GeneID": "946879",
+        "class": "protein_coding",
+        "symbol": "ptsI",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2417": {
+        "GeneID": "946880",
+        "class": "protein_coding",
+        "symbol": "crr",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2421": {
+        "GeneID": "946888",
+        "class": "protein_coding",
+        "symbol": "cysM",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2422": {
+        "GeneID": "946889",
+        "class": "protein_coding",
+        "symbol": "cysA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2423": {
+        "GeneID": "2847743",
+        "class": "protein_coding",
+        "symbol": "cysW",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2424": {
+        "GeneID": "946882",
+        "class": "protein_coding",
+        "symbol": "cysU",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2425": {
+        "GeneID": "946883",
+        "class": "protein_coding",
+        "symbol": "cysP",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2476": {
+        "GeneID": "946957",
+        "class": "protein_coding",
+        "symbol": "purC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2479": {
+        "GeneID": "946950",
+        "class": "protein_coding",
+        "symbol": "gcvR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2492": {
+        "GeneID": "949032",
+        "class": "protein_coding",
+        "symbol": "focB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2499": {
+        "GeneID": "946975",
+        "class": "protein_coding",
+        "symbol": "purM",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2500": {
+        "GeneID": "946973",
+        "class": "protein_coding",
+        "symbol": "purN",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2507": {
+        "GeneID": "947334",
+        "class": "protein_coding",
+        "symbol": "guaA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2508": {
+        "GeneID": "946985",
+        "class": "protein_coding",
+        "symbol": "guaB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2537": {
+        "GeneID": "947000",
+        "class": "protein_coding",
+        "symbol": "hcaR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2538": {
+        "GeneID": "946998",
+        "class": "protein_coding",
+        "symbol": "hcaE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2539": {
+        "GeneID": "946997",
+        "class": "protein_coding",
+        "symbol": "hcaF",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2540": {
+        "GeneID": "947015",
+        "class": "protein_coding",
+        "symbol": "hcaC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2541": {
+        "GeneID": "945346",
+        "class": "protein_coding",
+        "symbol": "hcaB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2542": {
+        "GeneID": "945427",
+        "class": "protein_coding",
+        "symbol": "hcaD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2551": {
+        "GeneID": "947022",
+        "class": "protein_coding",
+        "symbol": "glyA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2553": {
+        "GeneID": "947016",
+        "class": "protein_coding",
+        "symbol": "glnB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2557": {
+        "GeneID": "947032",
+        "class": "protein_coding",
+        "symbol": "purL",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2564": {
+        "GeneID": "947039",
+        "class": "protein_coding",
+        "symbol": "pdxJ",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2573": {
+        "GeneID": "947050",
+        "class": "protein_coding",
+        "symbol": "rpoE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2574": {
+        "GeneID": "947049",
+        "class": "protein_coding",
+        "symbol": "nadB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2599": {
+        "GeneID": "947081",
+        "class": "protein_coding",
+        "symbol": "pheA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2600": {
+        "GeneID": "947115",
+        "class": "protein_coding",
+        "symbol": "tyrA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2601": {
+        "GeneID": "947084",
+        "class": "protein_coding",
+        "symbol": "aroF",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2702": {
+        "GeneID": "947575",
+        "class": "protein_coding",
+        "symbol": "srlA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2703": {
+        "GeneID": "948933",
+        "class": "protein_coding",
+        "symbol": "srlE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2704": {
+        "GeneID": "948971",
+        "class": "protein_coding",
+        "symbol": "srlB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2705": {
+        "GeneID": "948937",
+        "class": "protein_coding",
+        "symbol": "srlD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2706": {
+        "GeneID": "948938",
+        "class": "protein_coding",
+        "symbol": "gutM",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2707": {
+        "GeneID": "948942",
+        "class": "protein_coding",
+        "symbol": "srlR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2719": {
+        "GeneID": "947191",
+        "class": "protein_coding",
+        "symbol": "hycG",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2720": {
+        "GeneID": "947048",
+        "class": "protein_coding",
+        "symbol": "hycF",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2721": {
+        "GeneID": "947396",
+        "class": "protein_coding",
+        "symbol": "hycE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2722": {
+        "GeneID": "948994",
+        "class": "protein_coding",
+        "symbol": "hycD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2723": {
+        "GeneID": "945327",
+        "class": "protein_coding",
+        "symbol": "hycC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2724": {
+        "GeneID": "948002",
+        "class": "protein_coding",
+        "symbol": "hycB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2731": {
+        "GeneID": "947181",
+        "class": "protein_coding",
+        "symbol": "fhlA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2741": {
+        "GeneID": "947210",
+        "class": "protein_coding",
+        "symbol": "rpoS",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2750": {
+        "GeneID": "947221",
+        "class": "protein_coding",
+        "symbol": "cysC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2751": {
+        "GeneID": "947219",
+        "class": "protein_coding",
+        "symbol": "cysN",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2752": {
+        "GeneID": "947217",
+        "class": "protein_coding",
+        "symbol": "cysD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2762": {
+        "GeneID": "947230",
+        "class": "protein_coding",
+        "symbol": "cysH",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2763": {
+        "GeneID": "947231",
+        "class": "protein_coding",
+        "symbol": "cysI",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2764": {
+        "GeneID": "947239",
+        "class": "protein_coding",
+        "symbol": "cysJ",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2787": {
+        "GeneID": "947258",
+        "class": "protein_coding",
+        "symbol": "gudD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2796": {
+        "GeneID": "947264",
+        "class": "protein_coding",
+        "symbol": "sdaC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2797": {
+        "GeneID": "947262",
+        "class": "protein_coding",
+        "symbol": "sdaB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2799": {
+        "GeneID": "947273",
+        "class": "protein_coding",
+        "symbol": "fucO",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2800": {
+        "GeneID": "947282",
+        "class": "protein_coding",
+        "symbol": "fucA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2801": {
+        "GeneID": "947487",
+        "class": "protein_coding",
+        "symbol": "fucP",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2802": {
+        "GeneID": "946195",
+        "class": "protein_coding",
+        "symbol": "fucI",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2803": {
+        "GeneID": "946022",
+        "class": "protein_coding",
+        "symbol": "fucK",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2805": {
+        "GeneID": "946905",
+        "class": "protein_coding",
+        "symbol": "fucR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2808": {
+        "GeneID": "947278",
+        "class": "protein_coding",
+        "symbol": "gcvA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2818": {
+        "GeneID": "947289",
+        "class": "protein_coding",
+        "symbol": "argA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2837": {
+        "GeneID": "947314",
+        "class": "protein_coding",
+        "symbol": "galR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2838": {
+        "GeneID": "947313",
+        "class": "protein_coding",
+        "symbol": "lysA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2839": {
+        "GeneID": "947311",
+        "class": "protein_coding",
+        "symbol": "lysR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2841": {
+        "GeneID": "947341",
+        "class": "protein_coding",
+        "symbol": "araE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2903": {
+        "GeneID": "947394",
+        "class": "protein_coding",
+        "symbol": "gcvP",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2904": {
+        "GeneID": "947393",
+        "class": "protein_coding",
+        "symbol": "gcvH",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2905": {
+        "GeneID": "947390",
+        "class": "protein_coding",
+        "symbol": "gcvT",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2926": {
+        "GeneID": "947414",
+        "class": "protein_coding",
+        "symbol": "pgk",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2927": {
+        "GeneID": "947413",
+        "class": "protein_coding",
+        "symbol": "epd",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2938": {
+        "GeneID": "947432",
+        "class": "protein_coding",
+        "symbol": "speA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2943": {
+        "GeneID": "947434",
+        "class": "protein_coding",
+        "symbol": "galP",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2957": {
+        "GeneID": "947454",
+        "class": "protein_coding",
+        "symbol": "ansB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2964": {
+        "GeneID": "946282",
+        "class": "protein_coding",
+        "symbol": "nupG",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2965": {
+        "GeneID": "947457",
+        "class": "protein_coding",
+        "symbol": "speC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2975": {
+        "GeneID": "947259",
+        "class": "protein_coding",
+        "symbol": "glcA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2976": {
+        "GeneID": "948857",
+        "class": "protein_coding",
+        "symbol": "glcB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2980": {
+        "GeneID": "947466",
+        "class": "protein_coding",
+        "symbol": "glcC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2987": {
+        "GeneID": "947475",
+        "class": "protein_coding",
+        "symbol": "pitB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2994": {
+        "GeneID": "945182",
+        "class": "protein_coding",
+        "symbol": "hybC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b2997": {
+        "GeneID": "945902",
+        "class": "protein_coding",
+        "symbol": "hybO",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3008": {
+        "GeneID": "946240",
+        "class": "protein_coding",
+        "symbol": "metC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3061": {
+        "GeneID": "947565",
+        "class": "protein_coding",
+        "symbol": "ttdA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3062": {
+        "GeneID": "947568",
+        "class": "protein_coding",
+        "symbol": "ttdB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3091": {
+        "GeneID": "947603",
+        "class": "protein_coding",
+        "symbol": "uxaA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3092": {
+        "GeneID": "947599",
+        "class": "protein_coding",
+        "symbol": "uxaC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3093": {
+        "GeneID": "947601",
+        "class": "protein_coding",
+        "symbol": "exuT",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3094": {
+        "GeneID": "947602",
+        "class": "protein_coding",
+        "symbol": "exuR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3114": {
+        "GeneID": "947623",
+        "class": "protein_coding",
+        "symbol": "tdcE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3115": {
+        "GeneID": "947635",
+        "class": "protein_coding",
+        "symbol": "tdcD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3116": {
+        "GeneID": "947629",
+        "class": "protein_coding",
+        "symbol": "tdcC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3117": {
+        "GeneID": "947633",
+        "class": "protein_coding",
+        "symbol": "tdcB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3118": {
+        "GeneID": "947494",
+        "class": "protein_coding",
+        "symbol": "tdcA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3119": {
+        "GeneID": "944907",
+        "class": "protein_coding",
+        "symbol": "tdcR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3124": {
+        "GeneID": "947632",
+        "class": "protein_coding",
+        "symbol": "garK",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3125": {
+        "GeneID": "947631",
+        "class": "protein_coding",
+        "symbol": "garR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3126": {
+        "GeneID": "947630",
+        "class": "protein_coding",
+        "symbol": "garL",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3128": {
+        "GeneID": "947641",
+        "class": "protein_coding",
+        "symbol": "garD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3161": {
+        "GeneID": "947675",
+        "class": "protein_coding",
+        "symbol": "mtr",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3202": {
+        "GeneID": "947714",
+        "class": "protein_coding",
+        "symbol": "rpoN",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3212": {
+        "GeneID": "947724",
+        "class": "protein_coding",
+        "symbol": "gltB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3213": {
+        "GeneID": "947723",
+        "class": "protein_coding",
+        "symbol": "gltD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3236": {
+        "GeneID": "947854",
+        "class": "protein_coding",
+        "symbol": "mdh",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3237": {
+        "GeneID": "947861",
+        "class": "protein_coding",
+        "symbol": "argR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3261": {
+        "GeneID": "947697",
+        "class": "protein_coding",
+        "symbol": "fis",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3357": {
+        "GeneID": "947867",
+        "class": "protein_coding",
+        "symbol": "crp",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3359": {
+        "GeneID": "947864",
+        "class": "protein_coding",
+        "symbol": "argD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3365": {
+        "GeneID": "947868",
+        "class": "protein_coding",
+        "symbol": "nirB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3366": {
+        "GeneID": "947881",
+        "class": "protein_coding",
+        "symbol": "nirD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3367": {
+        "GeneID": "2847757",
+        "class": "protein_coding",
+        "symbol": "nirC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3368": {
+        "GeneID": "947880",
+        "class": "protein_coding",
+        "symbol": "cysG",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3405": {
+        "GeneID": "947913",
+        "class": "protein_coding",
+        "symbol": "ompR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3415": {
+        "GeneID": "947924",
+        "class": "protein_coding",
+        "symbol": "gntT",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3416": {
+        "GeneID": "947923",
+        "class": "protein_coding",
+        "symbol": "malQ",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3417": {
+        "GeneID": "947922",
+        "class": "protein_coding",
+        "symbol": "malP",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3418": {
+        "GeneID": "947921",
+        "class": "protein_coding",
+        "symbol": "malT",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3423": {
+        "GeneID": "947926",
+        "class": "pseudogene",
+        "symbol": "glpR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3425": {
+        "GeneID": "947935",
+        "class": "protein_coding",
+        "symbol": "glpE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3426": {
+        "GeneID": "947934",
+        "class": "protein_coding",
+        "symbol": "glpD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3428": {
+        "GeneID": "947931",
+        "class": "protein_coding",
+        "symbol": "glgP",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3437": {
+        "GeneID": "947937",
+        "class": "protein_coding",
+        "symbol": "gntK",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3438": {
+        "GeneID": "947946",
+        "class": "protein_coding",
+        "symbol": "gntR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3450": {
+        "GeneID": "947953",
+        "class": "protein_coding",
+        "symbol": "ugpC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3451": {
+        "GeneID": "947959",
+        "class": "protein_coding",
+        "symbol": "ugpE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3452": {
+        "GeneID": "947957",
+        "class": "protein_coding",
+        "symbol": "ugpA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3453": {
+        "GeneID": "947962",
+        "class": "protein_coding",
+        "symbol": "ugpB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3454": {
+        "GeneID": "947961",
+        "class": "protein_coding",
+        "symbol": "livF",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3455": {
+        "GeneID": "947967",
+        "class": "protein_coding",
+        "symbol": "livG",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3456": {
+        "GeneID": "947966",
+        "class": "protein_coding",
+        "symbol": "livM",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3457": {
+        "GeneID": "947965",
+        "class": "protein_coding",
+        "symbol": "livH",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3458": {
+        "GeneID": "947964",
+        "class": "protein_coding",
+        "symbol": "livK",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3460": {
+        "GeneID": "947971",
+        "class": "protein_coding",
+        "symbol": "livJ",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3500": {
+        "GeneID": "948014",
+        "class": "protein_coding",
+        "symbol": "gor",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3517": {
+        "GeneID": "948027",
+        "class": "protein_coding",
+        "symbol": "gadA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3519": {
+        "GeneID": "948037",
+        "class": "protein_coding",
+        "symbol": "treF",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3526": {
+        "GeneID": "948041",
+        "class": "protein_coding",
+        "symbol": "kdgK",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3528": {
+        "GeneID": "948039",
+        "class": "protein_coding",
+        "symbol": "dctA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3564": {
+        "GeneID": "948133",
+        "class": "protein_coding",
+        "symbol": "xylB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3565": {
+        "GeneID": "948141",
+        "class": "protein_coding",
+        "symbol": "xylA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3566": {
+        "GeneID": "948090",
+        "class": "protein_coding",
+        "symbol": "xylF",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3567": {
+        "GeneID": "948127",
+        "class": "protein_coding",
+        "symbol": "xylG",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3568": {
+        "GeneID": "948083",
+        "class": "protein_coding",
+        "symbol": "xylH",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3569": {
+        "GeneID": "948086",
+        "class": "protein_coding",
+        "symbol": "xylR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3572": {
+        "GeneID": "948087",
+        "class": "protein_coding",
+        "symbol": "avtA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3574": {
+        "GeneID": "948084",
+        "class": "protein_coding",
+        "symbol": "plaR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3575": {
+        "GeneID": "948096",
+        "class": "protein_coding",
+        "symbol": "yiaK",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3579": {
+        "GeneID": "948091",
+        "class": "protein_coding",
+        "symbol": "yiaO",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3581": {
+        "GeneID": "948098",
+        "class": "protein_coding",
+        "symbol": "sgbH",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3583": {
+        "GeneID": "948099",
+        "class": "protein_coding",
+        "symbol": "sgbE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3588": {
+        "GeneID": "948104",
+        "class": "protein_coding",
+        "symbol": "aldB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3599": {
+        "GeneID": "948118",
+        "class": "protein_coding",
+        "symbol": "mtlA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3600": {
+        "GeneID": "948117",
+        "class": "protein_coding",
+        "symbol": "mtlD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3601": {
+        "GeneID": "948116",
+        "class": "protein_coding",
+        "symbol": "mtlR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3603": {
+        "GeneID": "948114",
+        "class": "protein_coding",
+        "symbol": "lldP",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3605": {
+        "GeneID": "948121",
+        "class": "protein_coding",
+        "symbol": "lldD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3607": {
+        "GeneID": "948126",
+        "class": "protein_coding",
+        "symbol": "cysE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3616": {
+        "GeneID": "948139",
+        "class": "protein_coding",
+        "symbol": "tdh",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3617": {
+        "GeneID": "948138",
+        "class": "protein_coding",
+        "symbol": "kbl",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3642": {
+        "GeneID": "948157",
+        "class": "protein_coding",
+        "symbol": "pyrE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3653": {
+        "GeneID": "948166",
+        "class": "protein_coding",
+        "symbol": "gltS",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3666": {
+        "GeneID": "948201",
+        "class": "protein_coding",
+        "symbol": "uhpT",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3668": {
+        "GeneID": "948195",
+        "class": "protein_coding",
+        "symbol": "uhpB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3669": {
+        "GeneID": "948178",
+        "class": "protein_coding",
+        "symbol": "uhpA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3670": {
+        "GeneID": "948183",
+        "class": "protein_coding",
+        "symbol": "ilvN",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3671": {
+        "GeneID": "948182",
+        "class": "protein_coding",
+        "symbol": "ilvB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3691": {
+        "GeneID": "948196",
+        "class": "protein_coding",
+        "symbol": "dgoT",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3693": {
+        "GeneID": "948207",
+        "class": "protein_coding",
+        "symbol": "dgoK",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3708": {
+        "GeneID": "948221",
+        "class": "protein_coding",
+        "symbol": "tnaA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3709": {
+        "GeneID": "948220",
+        "class": "protein_coding",
+        "symbol": "tnaB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3725": {
+        "GeneID": "948240",
+        "class": "protein_coding",
+        "symbol": "pstB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3726": {
+        "GeneID": "948239",
+        "class": "protein_coding",
+        "symbol": "pstA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3727": {
+        "GeneID": "948238",
+        "class": "protein_coding",
+        "symbol": "pstC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3728": {
+        "GeneID": "948237",
+        "class": "protein_coding",
+        "symbol": "pstS",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3730": {
+        "GeneID": "948246",
+        "class": "protein_coding",
+        "symbol": "glmU",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3743": {
+        "GeneID": "948259",
+        "class": "protein_coding",
+        "symbol": "asnC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3744": {
+        "GeneID": "948258",
+        "class": "protein_coding",
+        "symbol": "asnA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3748": {
+        "GeneID": "948267",
+        "class": "protein_coding",
+        "symbol": "rbsD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3749": {
+        "GeneID": "948264",
+        "class": "protein_coding",
+        "symbol": "rbsA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3750": {
+        "GeneID": "948262",
+        "class": "protein_coding",
+        "symbol": "rbsC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3751": {
+        "GeneID": "948261",
+        "class": "protein_coding",
+        "symbol": "rbsB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3752": {
+        "GeneID": "948260",
+        "class": "protein_coding",
+        "symbol": "rbsK",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3753": {
+        "GeneID": "948266",
+        "class": "protein_coding",
+        "symbol": "rbsR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3769": {
+        "GeneID": "948279",
+        "class": "protein_coding",
+        "symbol": "ilvM",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3773": {
+        "GeneID": "948284",
+        "class": "protein_coding",
+        "symbol": "ilvY",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3774": {
+        "GeneID": "948286",
+        "class": "protein_coding",
+        "symbol": "ilvC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3806": {
+        "GeneID": "947755",
+        "class": "protein_coding",
+        "symbol": "cyaA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3828": {
+        "GeneID": "948310",
+        "class": "protein_coding",
+        "symbol": "metR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3829": {
+        "GeneID": "948323",
+        "class": "protein_coding",
+        "symbol": "metE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3831": {
+        "GeneID": "948987",
+        "class": "protein_coding",
+        "symbol": "udp",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3845": {
+        "GeneID": "948324",
+        "class": "protein_coding",
+        "symbol": "fadA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3846": {
+        "GeneID": "948336",
+        "class": "protein_coding",
+        "symbol": "fadB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3868": {
+        "GeneID": "948361",
+        "class": "protein_coding",
+        "symbol": "glnG",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3869": {
+        "GeneID": "948360",
+        "class": "protein_coding",
+        "symbol": "glnL",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3870": {
+        "GeneID": "948370",
+        "class": "protein_coding",
+        "symbol": "glnA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3892": {
+        "GeneID": "948383",
+        "class": "protein_coding",
+        "symbol": "fdoI",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3893": {
+        "GeneID": "948395",
+        "class": "protein_coding",
+        "symbol": "fdoH",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3894": {
+        "GeneID": "948394",
+        "class": "protein_coding",
+        "symbol": "fdoG",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3902": {
+        "GeneID": "948401",
+        "class": "protein_coding",
+        "symbol": "rhaD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3903": {
+        "GeneID": "948400",
+        "class": "protein_coding",
+        "symbol": "rhaA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3904": {
+        "GeneID": "948399",
+        "class": "protein_coding",
+        "symbol": "rhaB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3905": {
+        "GeneID": "948397",
+        "class": "protein_coding",
+        "symbol": "rhaS",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3906": {
+        "GeneID": "948396",
+        "class": "protein_coding",
+        "symbol": "rhaR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3907": {
+        "GeneID": "948398",
+        "class": "protein_coding",
+        "symbol": "rhaT",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3908": {
+        "GeneID": "948403",
+        "class": "protein_coding",
+        "symbol": "sodA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3909": {
+        "GeneID": "948407",
+        "class": "protein_coding",
+        "symbol": "kdgT",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3912": {
+        "GeneID": "948404",
+        "class": "protein_coding",
+        "symbol": "cpxR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3917": {
+        "GeneID": "948411",
+        "class": "protein_coding",
+        "symbol": "sbp",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3926": {
+        "GeneID": "948423",
+        "class": "protein_coding",
+        "symbol": "glpK",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3934": {
+        "GeneID": "948427",
+        "class": "protein_coding",
+        "symbol": "cytR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3938": {
+        "GeneID": "948435",
+        "class": "protein_coding",
+        "symbol": "metJ",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3939": {
+        "GeneID": "948434",
+        "class": "protein_coding",
+        "symbol": "metB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3940": {
+        "GeneID": "948433",
+        "class": "protein_coding",
+        "symbol": "metL",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3942": {
+        "GeneID": "948431",
+        "class": "protein_coding",
+        "symbol": "katG",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3951": {
+        "GeneID": "948454",
+        "class": "protein_coding",
+        "symbol": "pflD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3952": {
+        "GeneID": "948453",
+        "class": "protein_coding",
+        "symbol": "pflC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3957": {
+        "GeneID": "948456",
+        "class": "protein_coding",
+        "symbol": "argE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3958": {
+        "GeneID": "948455",
+        "class": "protein_coding",
+        "symbol": "argC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3959": {
+        "GeneID": "948464",
+        "class": "protein_coding",
+        "symbol": "argB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3960": {
+        "GeneID": "948463",
+        "class": "protein_coding",
+        "symbol": "argH",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3961": {
+        "GeneID": "948462",
+        "class": "protein_coding",
+        "symbol": "oxyR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b3973": {
+        "GeneID": "948469",
+        "class": "protein_coding",
+        "symbol": "birA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4005": {
+        "GeneID": "948504",
+        "class": "protein_coding",
+        "symbol": "purD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4013": {
+        "GeneID": "948513",
+        "class": "protein_coding",
+        "symbol": "metA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4014": {
+        "GeneID": "948512",
+        "class": "protein_coding",
+        "symbol": "aceB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4015": {
+        "GeneID": "948517",
+        "class": "protein_coding",
+        "symbol": "aceA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4018": {
+        "GeneID": "948524",
+        "class": "protein_coding",
+        "symbol": "iclR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4019": {
+        "GeneID": "948522",
+        "class": "protein_coding",
+        "symbol": "metH",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4024": {
+        "GeneID": "948531",
+        "class": "protein_coding",
+        "symbol": "lysC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4031": {
+        "GeneID": "948529",
+        "class": "protein_coding",
+        "symbol": "xylE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4032": {
+        "GeneID": "948530",
+        "class": "protein_coding",
+        "symbol": "malG",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4033": {
+        "GeneID": "948532",
+        "class": "protein_coding",
+        "symbol": "malF",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4034": {
+        "GeneID": "948538",
+        "class": "protein_coding",
+        "symbol": "malE",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4035": {
+        "GeneID": "948537",
+        "class": "protein_coding",
+        "symbol": "malK",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4036": {
+        "GeneID": "948548",
+        "class": "protein_coding",
+        "symbol": "lamB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4039": {
+        "GeneID": "948545",
+        "class": "protein_coding",
+        "symbol": "ubiC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4040": {
+        "GeneID": "948540",
+        "class": "protein_coding",
+        "symbol": "ubiA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4054": {
+        "GeneID": "948563",
+        "class": "protein_coding",
+        "symbol": "tyrB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4062": {
+        "GeneID": "948567",
+        "class": "protein_coding",
+        "symbol": "soxS",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4063": {
+        "GeneID": "948566",
+        "class": "protein_coding",
+        "symbol": "soxR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4069": {
+        "GeneID": "948572",
+        "class": "protein_coding",
+        "symbol": "acs",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4079": {
+        "GeneID": "948584",
+        "class": "protein_coding",
+        "symbol": "fdhF",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4089": {
+        "GeneID": "948603",
+        "class": "protein_coding",
+        "symbol": "alsR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4090": {
+        "GeneID": "948602",
+        "class": "protein_coding",
+        "symbol": "rpiB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4111": {
+        "GeneID": "948626",
+        "class": "protein_coding",
+        "symbol": "proP",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4116": {
+        "GeneID": "948627",
+        "class": "protein_coding",
+        "symbol": "adiY",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4117": {
+        "GeneID": "948638",
+        "class": "protein_coding",
+        "symbol": "adiA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4118": {
+        "GeneID": "948637",
+        "class": "protein_coding",
+        "symbol": "melR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4119": {
+        "GeneID": "948636",
+        "class": "protein_coding",
+        "symbol": "melA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4120": {
+        "GeneID": "948635",
+        "class": "protein_coding",
+        "symbol": "melB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4122": {
+        "GeneID": "948642",
+        "class": "protein_coding",
+        "symbol": "fumB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4123": {
+        "GeneID": "948641",
+        "class": "protein_coding",
+        "symbol": "dcuB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4124": {
+        "GeneID": "948640",
+        "class": "protein_coding",
+        "symbol": "dcuR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4125": {
+        "GeneID": "948639",
+        "class": "protein_coding",
+        "symbol": "dcuS",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4131": {
+        "GeneID": "948643",
+        "class": "protein_coding",
+        "symbol": "cadA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4132": {
+        "GeneID": "948654",
+        "class": "protein_coding",
+        "symbol": "cadB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4133": {
+        "GeneID": "948653",
+        "class": "protein_coding",
+        "symbol": "cadC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4139": {
+        "GeneID": "948658",
+        "class": "protein_coding",
+        "symbol": "aspA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4151": {
+        "GeneID": "948668",
+        "class": "protein_coding",
+        "symbol": "frdD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4152": {
+        "GeneID": "948680",
+        "class": "protein_coding",
+        "symbol": "frdC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4153": {
+        "GeneID": "948666",
+        "class": "protein_coding",
+        "symbol": "frdB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4154": {
+        "GeneID": "948667",
+        "class": "protein_coding",
+        "symbol": "frdA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4177": {
+        "GeneID": "948695",
+        "class": "protein_coding",
+        "symbol": "purA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4238": {
+        "GeneID": "948755",
+        "class": "protein_coding",
+        "symbol": "nrdD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4239": {
+        "GeneID": "948762",
+        "class": "protein_coding",
+        "symbol": "treC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4240": {
+        "GeneID": "948761",
+        "class": "protein_coding",
+        "symbol": "treB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4241": {
+        "GeneID": "948760",
+        "class": "protein_coding",
+        "symbol": "treR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4244": {
+        "GeneID": "948763",
+        "class": "protein_coding",
+        "symbol": "pyrI",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4245": {
+        "GeneID": "948767",
+        "class": "protein_coding",
+        "symbol": "pyrB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4254": {
+        "GeneID": "948774",
+        "class": "protein_coding",
+        "symbol": "argI",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4264": {
+        "GeneID": "949058",
+        "class": "protein_coding",
+        "symbol": "idnR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4265": {
+        "GeneID": "948798",
+        "class": "protein_coding",
+        "symbol": "idnT",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4266": {
+        "GeneID": "947109",
+        "class": "protein_coding",
+        "symbol": "idnO",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4267": {
+        "GeneID": "944769",
+        "class": "protein_coding",
+        "symbol": "idnD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4321": {
+        "GeneID": "948848",
+        "class": "protein_coding",
+        "symbol": "gntP",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4322": {
+        "GeneID": "947082",
+        "class": "protein_coding",
+        "symbol": "uxuA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4323": {
+        "GeneID": "946795",
+        "class": "protein_coding",
+        "symbol": "uxuB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4324": {
+        "GeneID": "948849",
+        "class": "protein_coding",
+        "symbol": "uxuR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4381": {
+        "GeneID": "948902",
+        "class": "protein_coding",
+        "symbol": "deoC",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4382": {
+        "GeneID": "948901",
+        "class": "protein_coding",
+        "symbol": "deoA",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4383": {
+        "GeneID": "948910",
+        "class": "protein_coding",
+        "symbol": "deoB",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4384": {
+        "GeneID": "945654",
+        "class": "protein_coding",
+        "symbol": "deoD",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4390": {
+        "GeneID": "948911",
+        "class": "protein_coding",
+        "symbol": "nadR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4393": {
+        "GeneID": "948917",
+        "class": "protein_coding",
+        "symbol": "trpR",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4396": {
+        "GeneID": "948916",
+        "class": "protein_coding",
+        "symbol": "rob",
+        "genomic_accession": "NC_000913.3"
+      },
+      "b4401": {
+        "GeneID": "948874",
+        "class": "protein_coding",
+        "symbol": "arcA",
+        "genomic_accession": "NC_000913.3"
+      }
+    }
+  },
+  "verification": {
+    "exhaustive_assignments": 46895,
+    "maximum_local_inputs": 14,
+    "rules": 583
+  },
+  "environments": {
+    "glucose-aerobic": {
+      "growth": 0.9219480950503945,
+      "mass_balance_error": 9.211614804272017e-11,
+      "fluxes": {
+        "agdc": {
+          "reaction": "AGDC",
+          "value": -0.0,
+          "optimal_interval": [
+            0.0,
+            -0.0
+          ]
+        },
+        "altrh": {
+          "reaction": "ALTRH",
+          "value": -0.0,
+          "optimal_interval": [
+            0.0,
+            -0.0
+          ]
+        },
+        "fbp": {
+          "reaction": "FBP",
+          "value": 0.0,
+          "optimal_interval": [
+            0.0,
+            2.1625988356532844e-05
+          ]
+        },
+        "glcpts": {
+          "reaction": "GLCpts",
+          "value": 10.0,
+          "optimal_interval": [
+            9.9999134749706,
+            10.0
+          ]
+        },
+        "gui1": {
+          "reaction": "GUI1",
+          "value": -0.0,
+          "optimal_interval": [
+            -0.0,
+            -0.0
+          ]
+        },
+        "gui2": {
+          "reaction": "GUI2",
+          "value": -0.0,
+          "optimal_interval": [
+            -0.0,
+            -0.0
+          ]
+        },
+        "ldh_d": {
+          "reaction": "LDH_D",
+          "value": -0.0,
+          "optimal_interval": [
+            -2.4716248988936635e-05,
+            1.0813833025480335e-05
+          ]
+        },
+        "ldh_d2": {
+          "reaction": "LDH_D2",
+          "value": 0.0,
+          "optimal_interval": [
+            0.0,
+            2.4721245591433467e-05
+          ]
+        },
+        "manao": {
+          "reaction": "MANAO",
+          "value": -0.0,
+          "optimal_interval": [
+            -0.0,
+            -0.0
+          ]
+        },
+        "me1": {
+          "reaction": "ME1",
+          "value": 0.0,
+          "optimal_interval": [
+            0.0,
+            2.1626854513456806e-05
+          ]
+        },
+        "me2": {
+          "reaction": "ME2",
+          "value": 0.0,
+          "optimal_interval": [
+            0.0,
+            2.7904521950450345e-05
+          ]
+        },
+        "mnnh": {
+          "reaction": "MNNH",
+          "value": -0.0,
+          "optimal_interval": [
+            0.0,
+            -0.0
+          ]
+        },
+        "pfk": {
+          "reaction": "PFK",
+          "value": 7.003126624444968,
+          "optimal_interval": [
+            6.585746248375953,
+            7.003204259307074
+          ]
+        },
+        "pgi": {
+          "reaction": "PGI",
+          "value": 4.777306138062089,
+          "optimal_interval": [
+            4.77720918512282,
+            4.777355189901333
+          ]
+        },
+        "ppm2": {
+          "reaction": "PPM2",
+          "value": 0.47664716514105393,
+          "optimal_interval": [
+            0.47652356132818124,
+            0.4766592940862544
+          ]
+        },
+        "pyk": {
+          "reaction": "PYK",
+          "value": 0.41728352421006676,
+          "optimal_interval": [
+            0.0,
+            0.4173715233707975
+          ]
+        },
+        "succt2_2": {
+          "reaction": "SUCCt2_2",
+          "value": -0.0,
+          "optimal_interval": [
+            0.0,
+            8.641391738439808e-05
+          ]
+        },
+        "succt2_3": {
+          "reaction": "SUCCt2_3",
+          "value": 0.0,
+          "optimal_interval": [
+            0.0,
+            4.322557802383109e-05
+          ]
+        },
+        "tagurr": {
+          "reaction": "TAGURr",
+          "value": -0.0,
+          "optimal_interval": [
+            -0.0,
+            -0.0
+          ]
+        },
+        "tala": {
+          "reaction": "TALA",
+          "value": 1.3355607081461105,
+          "optimal_interval": [
+            1.335544401313231,
+            1.3356342632080977
+          ]
+        },
+        "tkt2": {
+          "reaction": "TKT2",
+          "value": 0.9566400410803984,
+          "optimal_interval": [
+            0.9566237787054284,
+            0.9567135712366008
+          ]
+        }
+      },
+      "sign_tolerance": 1e-07,
+      "admitted_uptake_bounds": {
+        "EX_fe2_e": [
+          -999999.0,
+          999999.0
+        ],
+        "EX_glc__D_e": [
+          -10.0,
+          0.0
+        ],
+        "EX_h2o_e": [
+          -999999.0,
+          999999.0
+        ],
+        "EX_h_e": [
+          -999999.0,
+          999999.0
+        ],
+        "EX_k_e": [
+          -999999.0,
+          999999.0
+        ],
+        "EX_na1_e": [
+          -999999.0,
+          999999.0
+        ],
+        "EX_nh4_e": [
+          -999999.0,
+          999999.0
+        ],
+        "EX_o2_e": [
+          -20.0,
+          0.0
+        ],
+        "EX_pi_e": [
+          -999999.0,
+          999999.0
+        ],
+        "EX_so4_e": [
+          -999999.0,
+          999999.0
+        ]
+      },
+      "presence": [
+        "fe2",
+        "glc-d",
+        "h",
+        "h2o",
+        "k",
+        "na1",
+        "nh4",
+        "o2",
+        "pi",
+        "so4"
+      ],
+      "pH": 6.5,
+      "categories": {
+        "2ddglcn(e)>0": "buffered_presence",
+        "3hpppn(e)>0": "buffered_presence",
+        "5dglcn(e)>0": "buffered_presence",
+        "ac(e)>0": "buffered_presence",
+        "acac(e)>0": "buffered_presence",
+        "acgam(e)>0": "buffered_presence",
+        "ade(e)>0": "buffered_presence",
+        "agdc>0": "fixed_signed_flux",
+        "ala-d(e)>0": "buffered_presence",
+        "ala-l(e)>0": "buffered_presence",
+        "altrh>0": "fixed_signed_flux",
+        "arab-l(e)>0": "buffered_presence",
+        "arg-l(e)>0": "buffered_presence",
+        "asn-l(e)>0": "buffered_presence",
+        "asp-l(e)>0": "buffered_presence",
+        "btn(e)>0": "buffered_presence",
+        "cbi(e)>0": "buffered_presence",
+        "chol(e)>0": "buffered_presence",
+        "cit(e)>0": "buffered_presence",
+        "csn(e)>0": "buffered_presence",
+        "cynt(e)>0": "buffered_presence",
+        "cys-l(e)>0": "buffered_presence",
+        "cytd(e)>0": "buffered_presence",
+        "dipyridyl": "absent_stimulus",
+        "dmso(e)>0": "buffered_presence",
+        "fbp>0": "fixed_signed_flux",
+        "fe2(e)>0": "buffered_presence",
+        "for(e)>0": "buffered_presence",
+        "fru(e)>0": "buffered_presence",
+        "fuc-l(e)>0": "buffered_presence",
+        "fum(e)>0": "buffered_presence",
+        "g6p(e)>0": "buffered_presence",
+        "gal(e)>0": "buffered_presence",
+        "galct-d(e)>0": "buffered_presence",
+        "galctn-d(e)>0": "buffered_presence",
+        "galt(e)>0": "buffered_presence",
+        "gam(e)>0": "buffered_presence",
+        "glc-d(e)>0": "buffered_presence",
+        "glcn(e)>0": "buffered_presence",
+        "glcpts>0": "fixed_signed_flux",
+        "glcr(e)>0": "buffered_presence",
+        "gln-l(e)>0": "buffered_presence",
+        "glu-l(e)>0": "buffered_presence",
+        "gly(e)>0": "buffered_presence",
+        "glyc(e)>0": "buffered_presence",
+        "glyclt(e)>0": "buffered_presence",
+        "growth>0": "fixed_growth_status",
+        "gua(e)>0": "buffered_presence",
+        "gui1<0": "fixed_signed_flux",
+        "gui1>0": "fixed_signed_flux",
+        "gui2<0": "fixed_signed_flux",
+        "gui2>0": "fixed_signed_flux",
+        "h2o2(e)>0": "buffered_presence",
+        "hdca(e)>0": "buffered_presence",
+        "heat shock": "absent_stimulus",
+        "high nad": "absent_stimulus",
+        "high osmolarity": "absent_stimulus",
+        "his-l(e)>0": "buffered_presence",
+        "hxan(e)>0": "buffered_presence",
+        "idon-l(e)>0": "buffered_presence",
+        "ile-l(e)>0": "buffered_presence",
+        "ins(e)>0": "buffered_presence",
+        "k(e)>1": "declared_concentration_threshold",
+        "lac-d(e)>0": "buffered_presence",
+        "lac-l(e)>0": "buffered_presence",
+        "lbmedia": "absent_stimulus",
+        "lcts(e)>0": "buffered_presence",
+        "ldh_d2>0": "fixed_signed_flux",
+        "ldh_d<0": "fixed_signed_flux",
+        "leu-l(e)>0": "buffered_presence",
+        "lys-l(e)>0": "buffered_presence",
+        "mal-l(e)>0": "buffered_presence",
+        "malt(e)>0": "buffered_presence",
+        "malthx(e)>0": "buffered_presence",
+        "maltpt(e)>0": "buffered_presence",
+        "malttr(e)>0": "buffered_presence",
+        "maltttr(e)>0": "buffered_presence",
+        "man(e)>0": "buffered_presence",
+        "manao<0": "fixed_signed_flux",
+        "manao>0": "fixed_signed_flux",
+        "me1>0": "fixed_signed_flux",
+        "me2>0": "fixed_signed_flux",
+        "melib(e)>0": "buffered_presence",
+        "met-l(e)>0": "buffered_presence",
+        "mnl(e)>0": "buffered_presence",
+        "mnnh>0": "fixed_signed_flux",
+        "na1(e)>0": "buffered_presence",
+        "nh4(e)>0": "buffered_presence",
+        "nh4(e)>2": "declared_concentration_threshold",
+        "no2(e)>0": "buffered_presence",
+        "no3(e)>0": "buffered_presence",
+        "o2(e)>0": "buffered_presence",
+        "ocdca(e)>0": "buffered_presence",
+        "oxidative stress": "absent_stimulus",
+        "pfk>0": "fixed_signed_flux",
+        "pgi>0": "fixed_signed_flux",
+        "ph<4": "declared_pH",
+        "ph<7": "declared_pH",
+        "phe-l(e)>0": "buffered_presence",
+        "phe-l(e)>10": "declared_concentration_threshold",
+        "pi(e)<0.000000004m": "declared_concentration_threshold",
+        "ppa(e)>0": "buffered_presence",
+        "ppm2<0": "fixed_signed_flux",
+        "ppm2>0": "fixed_signed_flux",
+        "pppn(e)>0": "buffered_presence",
+        "pro-l(e)>0": "buffered_presence",
+        "pyk>0": "fixed_signed_flux",
+        "pyr(e)>0": "buffered_presence",
+        "rib-d(e)>0": "buffered_presence",
+        "rich medium": "absent_stimulus",
+        "rmn(e)>0": "buffered_presence",
+        "salicylate": "absent_stimulus",
+        "sbt-d(e)>0": "buffered_presence",
+        "ser-d(e)>0": "buffered_presence",
+        "ser-l(e)>0": "buffered_presence",
+        "so4(e)>0": "buffered_presence",
+        "stress": "absent_stimulus",
+        "stringent": "absent_stimulus",
+        "succ(e)>0": "buffered_presence",
+        "succt2_2>0": "fixed_signed_flux",
+        "succt2_3>0": "fixed_signed_flux",
+        "tagurr<0": "fixed_signed_flux",
+        "tagurr>0": "fixed_signed_flux",
+        "tala>0": "fixed_signed_flux",
+        "tartr-l(e)>0": "buffered_presence",
+        "thr-l(e)>0": "buffered_presence",
+        "thym(e)>0": "buffered_presence",
+        "tkt2>0": "fixed_signed_flux",
+        "tmao(e)>0": "buffered_presence",
+        "tre(e)>0": "buffered_presence",
+        "trp-l(e)>0": "buffered_presence",
+        "ttdca(e)>0": "buffered_presence",
+        "tyr-l(e)>0": "buffered_presence",
+        "ura(e)>0": "buffered_presence",
+        "val-l(e)>0": "buffered_presence",
+        "xtsn(e)>0": "buffered_presence",
+        "xyl-d(e)>0": "buffered_presence"
+      },
+      "external_numeric_thresholds": {
+        "k(e)>1": 1,
+        "nh4(e)>2": 1,
+        "phe-l(e)>10": 0,
+        "pi(e)<0.000000004m": 0
+      },
+      "conditions": {
+        "2ddglcn(e)>0": 0,
+        "3hpppn(e)>0": 0,
+        "5dglcn(e)>0": 0,
+        "ac(e)>0": 0,
+        "acac(e)>0": 0,
+        "acgam(e)>0": 0,
+        "ade(e)>0": 0,
+        "agdc>0": 0,
+        "ala-d(e)>0": 0,
+        "ala-l(e)>0": 0,
+        "altrh>0": 0,
+        "arab-l(e)>0": 0,
+        "arg-l(e)>0": 0,
+        "asn-l(e)>0": 0,
+        "asp-l(e)>0": 0,
+        "btn(e)>0": 0,
+        "cbi(e)>0": 0,
+        "chol(e)>0": 0,
+        "cit(e)>0": 0,
+        "csn(e)>0": 0,
+        "cynt(e)>0": 0,
+        "cys-l(e)>0": 0,
+        "cytd(e)>0": 0,
+        "dipyridyl": 0,
+        "dmso(e)>0": 0,
+        "fbp>0": 0,
+        "fe2(e)>0": 1,
+        "for(e)>0": 0,
+        "fru(e)>0": 0,
+        "fuc-l(e)>0": 0,
+        "fum(e)>0": 0,
+        "g6p(e)>0": 0,
+        "gal(e)>0": 0,
+        "galct-d(e)>0": 0,
+        "galctn-d(e)>0": 0,
+        "galt(e)>0": 0,
+        "gam(e)>0": 0,
+        "glc-d(e)>0": 1,
+        "glcn(e)>0": 0,
+        "glcpts>0": 1,
+        "glcr(e)>0": 0,
+        "gln-l(e)>0": 0,
+        "glu-l(e)>0": 0,
+        "gly(e)>0": 0,
+        "glyc(e)>0": 0,
+        "glyclt(e)>0": 0,
+        "growth>0": 1,
+        "gua(e)>0": 0,
+        "gui1<0": 0,
+        "gui1>0": 0,
+        "gui2<0": 0,
+        "gui2>0": 0,
+        "h2o2(e)>0": 0,
+        "hdca(e)>0": 0,
+        "heat shock": 0,
+        "high nad": 0,
+        "high osmolarity": 0,
+        "his-l(e)>0": 0,
+        "hxan(e)>0": 0,
+        "idon-l(e)>0": 0,
+        "ile-l(e)>0": 0,
+        "ins(e)>0": 0,
+        "k(e)>1": 1,
+        "lac-d(e)>0": 0,
+        "lac-l(e)>0": 0,
+        "lbmedia": 0,
+        "lcts(e)>0": 0,
+        "ldh_d2>0": 0,
+        "ldh_d<0": 0,
+        "leu-l(e)>0": 0,
+        "lys-l(e)>0": 0,
+        "mal-l(e)>0": 0,
+        "malt(e)>0": 0,
+        "malthx(e)>0": 0,
+        "maltpt(e)>0": 0,
+        "malttr(e)>0": 0,
+        "maltttr(e)>0": 0,
+        "man(e)>0": 0,
+        "manao<0": 0,
+        "manao>0": 0,
+        "me1>0": 0,
+        "me2>0": 0,
+        "melib(e)>0": 0,
+        "met-l(e)>0": 0,
+        "mnl(e)>0": 0,
+        "mnnh>0": 0,
+        "na1(e)>0": 1,
+        "nh4(e)>0": 1,
+        "nh4(e)>2": 1,
+        "no2(e)>0": 0,
+        "no3(e)>0": 0,
+        "o2(e)>0": 1,
+        "ocdca(e)>0": 0,
+        "oxidative stress": 0,
+        "pfk>0": 1,
+        "pgi>0": 1,
+        "ph<4": 0,
+        "ph<7": 1,
+        "phe-l(e)>0": 0,
+        "phe-l(e)>10": 0,
+        "pi(e)<0.000000004m": 0,
+        "ppa(e)>0": 0,
+        "ppm2<0": 0,
+        "ppm2>0": 1,
+        "pppn(e)>0": 0,
+        "pro-l(e)>0": 0,
+        "pyk>0": 1,
+        "pyr(e)>0": 0,
+        "rib-d(e)>0": 0,
+        "rich medium": 0,
+        "rmn(e)>0": 0,
+        "salicylate": 0,
+        "sbt-d(e)>0": 0,
+        "ser-d(e)>0": 0,
+        "ser-l(e)>0": 0,
+        "so4(e)>0": 1,
+        "stress": 0,
+        "stringent": 0,
+        "succ(e)>0": 0,
+        "succt2_2>0": 0,
+        "succt2_3>0": 0,
+        "tagurr<0": 0,
+        "tagurr>0": 0,
+        "tala>0": 1,
+        "tartr-l(e)>0": 0,
+        "thr-l(e)>0": 0,
+        "thym(e)>0": 0,
+        "tkt2>0": 1,
+        "tmao(e)>0": 0,
+        "tre(e)>0": 0,
+        "trp-l(e)>0": 0,
+        "ttdca(e)>0": 0,
+        "tyr-l(e)>0": 0,
+        "ura(e)>0": 0,
+        "val-l(e)>0": 0,
+        "xtsn(e)>0": 0,
+        "xyl-d(e)>0": 0
+      },
+      "fixed_inputs": 137,
+      "dynamics": {
+        "acyclic": true,
+        "longest_dependency_path_edges": 3,
+        "fixed_point_convergence_bound": 4,
+        "dependency_edges": 613,
+        "nonconstant_gene_rules": 375,
+        "conditioned_constant_rules": 208,
+        "nonconstant_verified_protein_coding_genes": 368,
+        "largest_scc": 1
+      },
+      "wall_seconds": 0.5863700370000515
+    },
+    "glucose-anaerobic": {
+      "growth": 0.21617284257618333,
+      "mass_balance_error": 1.2169047991505977e-09,
+      "fluxes": {
+        "agdc": {
+          "reaction": "AGDC",
+          "value": -0.0,
+          "optimal_interval": [
+            0.0,
+            -0.0
+          ]
+        },
+        "altrh": {
+          "reaction": "ALTRH",
+          "value": -0.0,
+          "optimal_interval": [
+            0.0,
+            -0.0
+          ]
+        },
+        "fbp": {
+          "reaction": "FBP",
+          "value": 0.0,
+          "optimal_interval": [
+            0.0,
+            9.218694442411635e-06
+          ]
+        },
+        "glcpts": {
+          "reaction": "GLCpts",
+          "value": 10.0,
+          "optimal_interval": [
+            9.99996318278969,
+            10.0
+          ]
+        },
+        "gui1": {
+          "reaction": "GUI1",
+          "value": -0.0,
+          "optimal_interval": [
+            -0.0,
+            -0.0
+          ]
+        },
+        "gui2": {
+          "reaction": "GUI2",
+          "value": -0.0,
+          "optimal_interval": [
+            -0.0,
+            -0.0
+          ]
+        },
+        "ldh_d": {
+          "reaction": "LDH_D",
+          "value": -0.0,
+          "optimal_interval": [
+            -2.457339183337126e-05,
+            4.602388674612712e-06
+          ]
+        },
+        "ldh_d2": {
+          "reaction": "LDH_D2",
+          "value": 0.0,
+          "optimal_interval": [
+            0.0,
+            -0.0
+          ]
+        },
+        "manao": {
+          "reaction": "MANAO",
+          "value": -0.0,
+          "optimal_interval": [
+            -0.0,
+            -0.0
+          ]
+        },
+        "me1": {
+          "reaction": "ME1",
+          "value": 0.0,
+          "optimal_interval": [
+            0.0,
+            9.216900536568318e-06
+          ]
+        },
+        "me2": {
+          "reaction": "ME2",
+          "value": 0.0,
+          "optimal_interval": [
+            0.0,
+            1.8433801073136635e-05
+          ]
+        },
+        "mnnh": {
+          "reaction": "MNNH",
+          "value": -0.0,
+          "optimal_interval": [
+            0.0,
+            -0.0
+          ]
+        },
+        "pfk": {
+          "reaction": "PFK",
+          "value": 9.737706393233463,
+          "optimal_interval": [
+            1.6236855070825031,
+            9.73772493964232
+          ]
+        },
+        "pgi": {
+          "reaction": "PGI",
+          "value": 9.96242915996026,
+          "optimal_interval": [
+            9.962318574775177,
+            9.96242917734026
+          ]
+        },
+        "ppm2": {
+          "reaction": "PPM2",
+          "value": 0.04467600902953506,
+          "optimal_interval": [
+            0.044664942601734925,
+            0.04473129066320612
+          ]
+        },
+        "pyk": {
+          "reaction": "PYK",
+          "value": 8.113983317573448,
+          "optimal_interval": [
+            0.0,
+            8.114021060246465
+          ]
+        },
+        "succt2_2": {
+          "reaction": "SUCCt2_2",
+          "value": 0.0,
+          "optimal_interval": [
+            0.0,
+            3.68548288145476e-05
+          ]
+        },
+        "succt2_3": {
+          "reaction": "SUCCt2_3",
+          "value": 0.0,
+          "optimal_interval": [
+            0.0,
+            1.84274144072738e-05
+          ]
+        },
+        "tagurr": {
+          "reaction": "TAGURr",
+          "value": -0.0,
+          "optimal_interval": [
+            -0.0,
+            -0.0
+          ]
+        },
+        "tala": {
+          "reaction": "TALA",
+          "value": -0.06015564188125062,
+          "optimal_interval": [
+            -0.06017404796834036,
+            -0.0601187995818793
+          ]
+        },
+        "tkt2": {
+          "reaction": "TKT2",
+          "value": -0.1490026801800619,
+          "optimal_interval": [
+            -0.149021045118518,
+            -0.14896579671213742
+          ]
+        }
+      },
+      "sign_tolerance": 1e-07,
+      "admitted_uptake_bounds": {
+        "EX_fe2_e": [
+          -999999.0,
+          999999.0
+        ],
+        "EX_glc__D_e": [
+          -10.0,
+          0.0
+        ],
+        "EX_h2o_e": [
+          -999999.0,
+          999999.0
+        ],
+        "EX_h_e": [
+          -999999.0,
+          999999.0
+        ],
+        "EX_k_e": [
+          -999999.0,
+          999999.0
+        ],
+        "EX_na1_e": [
+          -999999.0,
+          999999.0
+        ],
+        "EX_nh4_e": [
+          -999999.0,
+          999999.0
+        ],
+        "EX_pi_e": [
+          -999999.0,
+          999999.0
+        ],
+        "EX_so4_e": [
+          -999999.0,
+          999999.0
+        ]
+      },
+      "presence": [
+        "fe2",
+        "glc-d",
+        "h",
+        "h2o",
+        "k",
+        "na1",
+        "nh4",
+        "pi",
+        "so4"
+      ],
+      "pH": 6.5,
+      "categories": {
+        "2ddglcn(e)>0": "buffered_presence",
+        "3hpppn(e)>0": "buffered_presence",
+        "5dglcn(e)>0": "buffered_presence",
+        "ac(e)>0": "buffered_presence",
+        "acac(e)>0": "buffered_presence",
+        "acgam(e)>0": "buffered_presence",
+        "ade(e)>0": "buffered_presence",
+        "agdc>0": "fixed_signed_flux",
+        "ala-d(e)>0": "buffered_presence",
+        "ala-l(e)>0": "buffered_presence",
+        "altrh>0": "fixed_signed_flux",
+        "arab-l(e)>0": "buffered_presence",
+        "arg-l(e)>0": "buffered_presence",
+        "asn-l(e)>0": "buffered_presence",
+        "asp-l(e)>0": "buffered_presence",
+        "btn(e)>0": "buffered_presence",
+        "cbi(e)>0": "buffered_presence",
+        "chol(e)>0": "buffered_presence",
+        "cit(e)>0": "buffered_presence",
+        "csn(e)>0": "buffered_presence",
+        "cynt(e)>0": "buffered_presence",
+        "cys-l(e)>0": "buffered_presence",
+        "cytd(e)>0": "buffered_presence",
+        "dipyridyl": "absent_stimulus",
+        "dmso(e)>0": "buffered_presence",
+        "fbp>0": "fixed_signed_flux",
+        "fe2(e)>0": "buffered_presence",
+        "for(e)>0": "buffered_presence",
+        "fru(e)>0": "buffered_presence",
+        "fuc-l(e)>0": "buffered_presence",
+        "fum(e)>0": "buffered_presence",
+        "g6p(e)>0": "buffered_presence",
+        "gal(e)>0": "buffered_presence",
+        "galct-d(e)>0": "buffered_presence",
+        "galctn-d(e)>0": "buffered_presence",
+        "galt(e)>0": "buffered_presence",
+        "gam(e)>0": "buffered_presence",
+        "glc-d(e)>0": "buffered_presence",
+        "glcn(e)>0": "buffered_presence",
+        "glcpts>0": "fixed_signed_flux",
+        "glcr(e)>0": "buffered_presence",
+        "gln-l(e)>0": "buffered_presence",
+        "glu-l(e)>0": "buffered_presence",
+        "gly(e)>0": "buffered_presence",
+        "glyc(e)>0": "buffered_presence",
+        "glyclt(e)>0": "buffered_presence",
+        "growth>0": "fixed_growth_status",
+        "gua(e)>0": "buffered_presence",
+        "gui1<0": "fixed_signed_flux",
+        "gui1>0": "fixed_signed_flux",
+        "gui2<0": "fixed_signed_flux",
+        "gui2>0": "fixed_signed_flux",
+        "h2o2(e)>0": "buffered_presence",
+        "hdca(e)>0": "buffered_presence",
+        "heat shock": "absent_stimulus",
+        "high nad": "absent_stimulus",
+        "high osmolarity": "absent_stimulus",
+        "his-l(e)>0": "buffered_presence",
+        "hxan(e)>0": "buffered_presence",
+        "idon-l(e)>0": "buffered_presence",
+        "ile-l(e)>0": "buffered_presence",
+        "ins(e)>0": "buffered_presence",
+        "k(e)>1": "declared_concentration_threshold",
+        "lac-d(e)>0": "buffered_presence",
+        "lac-l(e)>0": "buffered_presence",
+        "lbmedia": "absent_stimulus",
+        "lcts(e)>0": "buffered_presence",
+        "ldh_d2>0": "fixed_signed_flux",
+        "ldh_d<0": "fixed_signed_flux",
+        "leu-l(e)>0": "buffered_presence",
+        "lys-l(e)>0": "buffered_presence",
+        "mal-l(e)>0": "buffered_presence",
+        "malt(e)>0": "buffered_presence",
+        "malthx(e)>0": "buffered_presence",
+        "maltpt(e)>0": "buffered_presence",
+        "malttr(e)>0": "buffered_presence",
+        "maltttr(e)>0": "buffered_presence",
+        "man(e)>0": "buffered_presence",
+        "manao<0": "fixed_signed_flux",
+        "manao>0": "fixed_signed_flux",
+        "me1>0": "fixed_signed_flux",
+        "me2>0": "fixed_signed_flux",
+        "melib(e)>0": "buffered_presence",
+        "met-l(e)>0": "buffered_presence",
+        "mnl(e)>0": "buffered_presence",
+        "mnnh>0": "fixed_signed_flux",
+        "na1(e)>0": "buffered_presence",
+        "nh4(e)>0": "buffered_presence",
+        "nh4(e)>2": "declared_concentration_threshold",
+        "no2(e)>0": "buffered_presence",
+        "no3(e)>0": "buffered_presence",
+        "o2(e)>0": "buffered_presence",
+        "ocdca(e)>0": "buffered_presence",
+        "oxidative stress": "absent_stimulus",
+        "pfk>0": "fixed_signed_flux",
+        "pgi>0": "fixed_signed_flux",
+        "ph<4": "declared_pH",
+        "ph<7": "declared_pH",
+        "phe-l(e)>0": "buffered_presence",
+        "phe-l(e)>10": "declared_concentration_threshold",
+        "pi(e)<0.000000004m": "declared_concentration_threshold",
+        "ppa(e)>0": "buffered_presence",
+        "ppm2<0": "fixed_signed_flux",
+        "ppm2>0": "fixed_signed_flux",
+        "pppn(e)>0": "buffered_presence",
+        "pro-l(e)>0": "buffered_presence",
+        "pyk>0": "fixed_signed_flux",
+        "pyr(e)>0": "buffered_presence",
+        "rib-d(e)>0": "buffered_presence",
+        "rich medium": "absent_stimulus",
+        "rmn(e)>0": "buffered_presence",
+        "salicylate": "absent_stimulus",
+        "sbt-d(e)>0": "buffered_presence",
+        "ser-d(e)>0": "buffered_presence",
+        "ser-l(e)>0": "buffered_presence",
+        "so4(e)>0": "buffered_presence",
+        "stress": "absent_stimulus",
+        "stringent": "absent_stimulus",
+        "succ(e)>0": "buffered_presence",
+        "succt2_2>0": "fixed_signed_flux",
+        "succt2_3>0": "fixed_signed_flux",
+        "tagurr<0": "fixed_signed_flux",
+        "tagurr>0": "fixed_signed_flux",
+        "tala>0": "fixed_signed_flux",
+        "tartr-l(e)>0": "buffered_presence",
+        "thr-l(e)>0": "buffered_presence",
+        "thym(e)>0": "buffered_presence",
+        "tkt2>0": "fixed_signed_flux",
+        "tmao(e)>0": "buffered_presence",
+        "tre(e)>0": "buffered_presence",
+        "trp-l(e)>0": "buffered_presence",
+        "ttdca(e)>0": "buffered_presence",
+        "tyr-l(e)>0": "buffered_presence",
+        "ura(e)>0": "buffered_presence",
+        "val-l(e)>0": "buffered_presence",
+        "xtsn(e)>0": "buffered_presence",
+        "xyl-d(e)>0": "buffered_presence"
+      },
+      "external_numeric_thresholds": {
+        "k(e)>1": 1,
+        "nh4(e)>2": 1,
+        "phe-l(e)>10": 0,
+        "pi(e)<0.000000004m": 0
+      },
+      "conditions": {
+        "2ddglcn(e)>0": 0,
+        "3hpppn(e)>0": 0,
+        "5dglcn(e)>0": 0,
+        "ac(e)>0": 0,
+        "acac(e)>0": 0,
+        "acgam(e)>0": 0,
+        "ade(e)>0": 0,
+        "agdc>0": 0,
+        "ala-d(e)>0": 0,
+        "ala-l(e)>0": 0,
+        "altrh>0": 0,
+        "arab-l(e)>0": 0,
+        "arg-l(e)>0": 0,
+        "asn-l(e)>0": 0,
+        "asp-l(e)>0": 0,
+        "btn(e)>0": 0,
+        "cbi(e)>0": 0,
+        "chol(e)>0": 0,
+        "cit(e)>0": 0,
+        "csn(e)>0": 0,
+        "cynt(e)>0": 0,
+        "cys-l(e)>0": 0,
+        "cytd(e)>0": 0,
+        "dipyridyl": 0,
+        "dmso(e)>0": 0,
+        "fbp>0": 0,
+        "fe2(e)>0": 1,
+        "for(e)>0": 0,
+        "fru(e)>0": 0,
+        "fuc-l(e)>0": 0,
+        "fum(e)>0": 0,
+        "g6p(e)>0": 0,
+        "gal(e)>0": 0,
+        "galct-d(e)>0": 0,
+        "galctn-d(e)>0": 0,
+        "galt(e)>0": 0,
+        "gam(e)>0": 0,
+        "glc-d(e)>0": 1,
+        "glcn(e)>0": 0,
+        "glcpts>0": 1,
+        "glcr(e)>0": 0,
+        "gln-l(e)>0": 0,
+        "glu-l(e)>0": 0,
+        "gly(e)>0": 0,
+        "glyc(e)>0": 0,
+        "glyclt(e)>0": 0,
+        "growth>0": 1,
+        "gua(e)>0": 0,
+        "gui1<0": 0,
+        "gui1>0": 0,
+        "gui2<0": 0,
+        "gui2>0": 0,
+        "h2o2(e)>0": 0,
+        "hdca(e)>0": 0,
+        "heat shock": 0,
+        "high nad": 0,
+        "high osmolarity": 0,
+        "his-l(e)>0": 0,
+        "hxan(e)>0": 0,
+        "idon-l(e)>0": 0,
+        "ile-l(e)>0": 0,
+        "ins(e)>0": 0,
+        "k(e)>1": 1,
+        "lac-d(e)>0": 0,
+        "lac-l(e)>0": 0,
+        "lbmedia": 0,
+        "lcts(e)>0": 0,
+        "ldh_d2>0": 0,
+        "ldh_d<0": 0,
+        "leu-l(e)>0": 0,
+        "lys-l(e)>0": 0,
+        "mal-l(e)>0": 0,
+        "malt(e)>0": 0,
+        "malthx(e)>0": 0,
+        "maltpt(e)>0": 0,
+        "malttr(e)>0": 0,
+        "maltttr(e)>0": 0,
+        "man(e)>0": 0,
+        "manao<0": 0,
+        "manao>0": 0,
+        "me1>0": 0,
+        "me2>0": 0,
+        "melib(e)>0": 0,
+        "met-l(e)>0": 0,
+        "mnl(e)>0": 0,
+        "mnnh>0": 0,
+        "na1(e)>0": 1,
+        "nh4(e)>0": 1,
+        "nh4(e)>2": 1,
+        "no2(e)>0": 0,
+        "no3(e)>0": 0,
+        "o2(e)>0": 0,
+        "ocdca(e)>0": 0,
+        "oxidative stress": 0,
+        "pfk>0": 1,
+        "pgi>0": 1,
+        "ph<4": 0,
+        "ph<7": 1,
+        "phe-l(e)>0": 0,
+        "phe-l(e)>10": 0,
+        "pi(e)<0.000000004m": 0,
+        "ppa(e)>0": 0,
+        "ppm2<0": 0,
+        "ppm2>0": 1,
+        "pppn(e)>0": 0,
+        "pro-l(e)>0": 0,
+        "pyk>0": 1,
+        "pyr(e)>0": 0,
+        "rib-d(e)>0": 0,
+        "rich medium": 0,
+        "rmn(e)>0": 0,
+        "salicylate": 0,
+        "sbt-d(e)>0": 0,
+        "ser-d(e)>0": 0,
+        "ser-l(e)>0": 0,
+        "so4(e)>0": 1,
+        "stress": 0,
+        "stringent": 0,
+        "succ(e)>0": 0,
+        "succt2_2>0": 0,
+        "succt2_3>0": 0,
+        "tagurr<0": 0,
+        "tagurr>0": 0,
+        "tala>0": 0,
+        "tartr-l(e)>0": 0,
+        "thr-l(e)>0": 0,
+        "thym(e)>0": 0,
+        "tkt2>0": 0,
+        "tmao(e)>0": 0,
+        "tre(e)>0": 0,
+        "trp-l(e)>0": 0,
+        "ttdca(e)>0": 0,
+        "tyr-l(e)>0": 0,
+        "ura(e)>0": 0,
+        "val-l(e)>0": 0,
+        "xtsn(e)>0": 0,
+        "xyl-d(e)>0": 0
+      },
+      "fixed_inputs": 137,
+      "dynamics": {
+        "acyclic": true,
+        "longest_dependency_path_edges": 3,
+        "fixed_point_convergence_bound": 4,
+        "dependency_edges": 627,
+        "nonconstant_gene_rules": 383,
+        "conditioned_constant_rules": 200,
+        "nonconstant_verified_protein_coding_genes": 378,
+        "largest_scc": 1
+      },
+      "wall_seconds": 0.5678621799999632
+    }
+  },
+  "wall_seconds": 1.6795716130000073
+}

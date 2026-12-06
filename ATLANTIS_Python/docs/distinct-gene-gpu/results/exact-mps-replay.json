@@ -1,0 +1,169 @@
+{
+  "model_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+  "target": "v_inflammation_signal_phenotype",
+  "target_value": 0,
+  "ticks": 1,
+  "candidates": [
+    "v_AREG_M1_macrophage___Secreted_components",
+    "v_CCL2_Fibroblast___secreted_components",
+    "v_CCL2_M1_macrophage___Extracellular_Space",
+    "v_CCL2_M1_macrophage___Secreted_components",
+    "v_CCL3_M1_macrophage___Secreted_components",
+    "v_CCL3_TH1___secreted_components",
+    "v_CCL4_TH1___secreted_components",
+    "v_CCL5_Fibroblast___secreted_components",
+    "v_CCL5_M1_macrophage___Secreted_components",
+    "v_CCL5_TH1___secreted_components",
+    "v_CXCL10_Fibroblast___secreted_components",
+    "v_CXCL10_TH1___secreted_components"
+  ],
+  "initially_on_sites": [
+    "v_AREG_M1_macrophage___Secreted_components",
+    "v_CCL2_Fibroblast___secreted_components",
+    "v_CCL2_M1_macrophage___Extracellular_Space",
+    "v_CCL2_M1_macrophage___Secreted_components",
+    "v_CCL3_M1_macrophage___Secreted_components",
+    "v_CCL3_TH1___secreted_components",
+    "v_CCL4_TH1___secreted_components",
+    "v_CCL5_Fibroblast___secreted_components",
+    "v_CCL5_M1_macrophage___Secreted_components",
+    "v_CCL5_TH1___secreted_components",
+    "v_CXCL10_Fibroblast___secreted_components",
+    "v_CXCL10_TH1___secreted_components"
+  ],
+  "fixed_input_count": 223,
+  "nonzero_fixed_inputs": [],
+  "case": "inflammation",
+  "search_bits": 12,
+  "strategy": "product",
+  "backend": "mpo",
+  "rounds": 32,
+  "memory_budget_bytes": 4294967296,
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "ordering": "interleaved",
+  "optimization_level": 1,
+  "symbolic_s": 0.0016284240000175032,
+  "construction_s": 0.004371740999999929,
+  "mpo_extent": 64,
+  "compilation_s": 3.804999977319312e-06,
+  "assembled": {
+    "width": 12,
+    "gates": 1612,
+    "depth": 193,
+    "two_qubit": 0
+  },
+  "blocks": {
+    "state_preparation": {
+      "width": 12,
+      "gates": 12,
+      "depth": 1,
+      "two_qubit": 0
+    },
+    "phase_oracle": {
+      "width": 12,
+      "gates": 1,
+      "depth": 1,
+      "two_qubit": 0
+    },
+    "diffusion": {
+      "width": 12,
+      "gates": 49,
+      "depth": 5,
+      "two_qubit": 0
+    }
+  },
+  "phase_control": {
+    "device": "GPU",
+    "cuda_device": 0,
+    "version": "26.11.0",
+    "assembly_s": 0.011095376000014312,
+    "compute_s": [
+      0.029247647999994797
+    ],
+    "readback_s": 0.00020192099998439517,
+    "pool_precontract_bytes": 8704,
+    "pool_postcontract_bytes": 80629248,
+    "final_bonds": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "exact_mps_guard_bytes": null,
+    "amplitude_error": 6.245004513516506e-17,
+    "scratch_probability_residual": 1.1102230246251565e-15,
+    "norm": 0.9999999999999986
+  },
+  "status": "passed",
+  "gpu": {
+    "device": "GPU",
+    "cuda_device": 0,
+    "version": "26.11.0",
+    "assembly_s": 1.4797884049999936,
+    "compute_s": [
+      4.176965757000005
+    ],
+    "readback_s": 0.0009559879999869736,
+    "pool_precontract_bytes": 795136,
+    "pool_postcontract_bytes": 102777344,
+    "final_bonds": [
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      32,
+      16,
+      8,
+      4,
+      2
+    ],
+    "exact_mps_guard_bytes": null
+  },
+  "parity": {
+    "amplitude_error": 4.5197179332490123e-13,
+    "scratch_probability_residual": 1.1102230246251565e-16,
+    "norm": 0.999999999998892
+  },
+  "measured_marked_probability": 0.7222143132819768,
+  "ideal_marked_probability": 0.7222143132827451,
+  "marked_probability_error": 7.682743330406083e-13,
+  "checked_amplitudes": 4096,
+  "marked": 1,
+  "truth_sha256": "29b312a8b771421af4094f3bcaa90856ad6a15edb8a1cacf2ab1b2fedea4f56b",
+  "phase_oracle_calls": 32,
+  "final_verification_calls": 1,
+  "state_preparations": 1,
+  "comparable_predicate_calls": 33,
+  "legacy_reference_call_budget": 65,
+  "classical": {
+    "draws_with_replacement_to_match": 5246,
+    "draws_without_replacement_to_match": 2959,
+    "uniform_success_at_quantum_budget": 0.00802524862263666,
+    "without_replacement_success_at_quantum_budget": 0.008056640625000002
+  },
+  "conservative_classical": {
+    "draws_with_replacement_to_match": 5246,
+    "draws_without_replacement_to_match": 2959,
+    "uniform_success_at_quantum_budget": 0.01574579619334195,
+    "without_replacement_success_at_quantum_budget": 0.015869140625
+  },
+  "classical_exhaustive_s": 0.0017487339999888718,
+  "classical_exact_assignments": 4096,
+  "classical_structure": {
+    "witness": 4095,
+    "partial_evaluations": 25,
+    "search_s": 0.00011404599999309539,
+    "verification_s": 0.001792040999987421
+  },
+  "device_peak_sample_mib": 1494,
+  "device_utilization_peak": 63
+}

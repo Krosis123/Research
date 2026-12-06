@@ -1,0 +1,80 @@
+[
+  {
+    "medium": "glucose-anaerobic",
+    "target": "b2720",
+    "uncertain_prior_gene_states": [
+      "b2731",
+      "b3202"
+    ],
+    "compiled_gates": 1,
+    "predicate_prior": 0.25,
+    "rounds": 1,
+    "gpu": {
+      "device": "GPU",
+      "cuda_device": 0,
+      "cuquantum": "26.11.0",
+      "preparation_s": 0.18856763700000556,
+      "planning_s": 0.7883764709999923,
+      "contraction_flops": 8.0,
+      "contraction_slices": 1,
+      "pool_before_execution_bytes": 2560,
+      "pool_reserved_bytes": 10240
+    },
+    "sampled_flag_probability": 1.0,
+    "amplified_success": 0.9999999999999991,
+    "verified_candidate_hits": 256,
+    "verified_flag_hits": 256,
+    "shots": 256,
+    "readout_state_norm": 0.9999999999999991,
+    "wall_seconds": 2.605420887999969,
+    "oracle_phase": {
+      "amplitude_error": 1.1102230246251565e-16,
+      "scratch_probability_residual": 0.0,
+      "norm": 0.9999999999999996
+    },
+    "final_state": {
+      "amplitude_error": 4.440892098500626e-16,
+      "scratch_probability_residual": 0.0,
+      "norm": 0.9999999999999991
+    }
+  },
+  {
+    "medium": "glucose-aerobic",
+    "target": "b2720",
+    "uncertain_prior_gene_states": [
+      "b2731",
+      "b3202"
+    ],
+    "compiled_gates": 0,
+    "predicate_prior": 0.0,
+    "rounds": 1,
+    "gpu": {
+      "device": "GPU",
+      "cuda_device": 0,
+      "cuquantum": "26.11.0",
+      "preparation_s": 0.0005360560000440273,
+      "planning_s": 0.006130215999974098,
+      "contraction_flops": 8.0,
+      "contraction_slices": 1,
+      "pool_before_execution_bytes": 2560,
+      "pool_reserved_bytes": 9728
+    },
+    "sampled_flag_probability": 0.0,
+    "amplified_success": 0.0,
+    "verified_candidate_hits": 0,
+    "verified_flag_hits": 0,
+    "shots": 256,
+    "readout_state_norm": 0.9999999999999978,
+    "wall_seconds": 0.008700589999989461,
+    "oracle_phase": {
+      "amplitude_error": 1.1102230246251565e-16,
+      "scratch_probability_residual": 0.0,
+      "norm": 0.9999999999999996
+    },
+    "final_state": {
+      "amplitude_error": 5.551115123125783e-16,
+      "scratch_probability_residual": 0.0,
+      "norm": 0.9999999999999978
+    }
+  }
+]
