@@ -36,6 +36,7 @@ class BnetSettings:
     confidence: float = .95
     direct_batch_size: int = 16
     direct_alternative_width: int = 21
+    retain_fixed_controls: bool = False
 
 
 class ExecutionUnavailable(RuntimeError):
@@ -86,20 +87,21 @@ def _validate(network, settings):
         raise ValueError("Provide explicit fixed input values for: " + ", ".join(missing))
 
 
-def _local_plan(network, max_width=16, *, compiler="anf", alternative_width=21):
+def _local_plan(network, max_width=16, *, compiler="anf", alternative_width=21, retain_fixed_controls=False):
     from .ross.grouped import grouped_plan
     from .ross.model import Rule
     from .ross.modular import Module, graph_from_supports, supports
     from .reversible_bnet import anf_lowering, select
 
     fixed = {network.names.index(name): bit for name, bit in network.clamped.items()}
+    folded_inputs = {} if retain_fixed_controls else fixed
     rules, fallback, alternatives, decisions = [], {}, {}, {}
     for target, rule in enumerate(network.rules):
         if target in fixed:
             rules.append(Rule("", (), (), (0,) if fixed[target] else ()))
             continue
         try:
-            terms = rule.anf(fixed=fixed, max_products=150000)
+            terms = rule.anf(fixed=folded_inputs, max_products=150000)
             mask = 0
             for term in terms:
                 mask |= term
@@ -110,7 +112,7 @@ def _local_plan(network, max_width=16, *, compiler="anf", alternative_width=21):
             terms = ()
         if compiler == "adaptive" and (target in fallback or len(terms) >= 64):
             baseline = None if target in fallback else anf_lowering(rule.sources, terms)
-            choice, profile = select(rule, fixed, alternative_width, baseline)
+            choice, profile = select(rule, folded_inputs, alternative_width, baseline)
             decisions[network.names[target]] = dict(
                 profile, anf_rejection=fallback.get(target),
                 selected=choice.strategy if choice else "classical")
@@ -141,6 +143,8 @@ def _local_plan(network, max_width=16, *, compiler="anf", alternative_width=21):
             min(max_width, max((m.width+1 for m in modules if m.outputs[0] not in alternatives), default=0))),
         module_width_limit=max_width,
         compiler_policy=compiler, compiler_decisions=decisions,
+        retain_fixed_controls=retain_fixed_controls,
+        fixed_input_controls=sum(len(set(module.inputs) & fixed.keys()) for module in modules),
         local_anf_terms=sum(len(r.anf_terms) for r in rules),
     )
     return net, modules, fallback, stats
@@ -210,7 +214,8 @@ def _plan(network, s, device, memory):
         max_width = min(16, budget_width)
         alternative_width = min(s.direct_alternative_width if mode == "direct" else 21, budget_width)
         local = _local_plan(network, max_width, compiler=s.compiler,
-                            alternative_width=alternative_width)
+                            alternative_width=alternative_width,
+                            retain_fixed_controls=s.retain_fixed_controls)
         _, modules, fallback, stats = local
         details.update(stats, alternative_width_limit=alternative_width,
                        classical_rules={network.names[i]: reason for i, reason in fallback.items()})
@@ -406,6 +411,13 @@ def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_
                 stats["local_group_instances"] = stats.get("local_group_instances", 0) + len(queue)
                 stats["max_submitted_wires"] = max(stats.get("max_submitted_wires", 0),
                                                    max(circuit.num_qubits for circuit in packed))
+                if plan.get("retain_fixed_controls"):
+                    for circuit in packed:
+                        counts = stats.setdefault("submitted_gate_types", Counter())
+                        counts.update({name: count for name, count in circuit.count_ops().items()
+                                       if not name.startswith("save_")})
+                        depth = circuit.depth(lambda instruction: not instruction.operation.name.startswith("save_"))
+                        stats["submitted_max_depth"] = max(depth, stats.get("submitted_max_depth", 0))
                 payload = 0
                 for (slot, label), (_, module, indices) in zip(locations, queue, strict=True):
                     probabilities = values.data(slot)[label]
