@@ -51,6 +51,14 @@ def test_threshold_sampling_is_explicit_and_respects_fixed_inputs(tmp_path):
     np.testing.assert_array_equal(draw(np.random.default_rng(12), 3), np.ones((3, 3)))
 
 
+def test_multiple_start_auto_plan_requires_direct_execution(tmp_path, monkeypatch):
+    net = load_bnet(model(tmp_path, "A,!A\n"))
+    monkeypatch.setattr(engine, "_device", lambda: {"free_mib": 4096})
+    for mode, expected in (("auto", "direct"), ("tables", "tables"), ("grouped", "tables")):
+        plan = engine.plan_bnet(net, engine.BnetSettings(mode=mode, starts=4))
+        assert plan["selected_mode"] == expected
+
+
 def test_grouped_compilation_invariant_under_renaming_and_reordering(tmp_path):
     from qiskit.quantum_info import Statevector
     from atlantis.quantum.ross.grouped import grouped_circuit

@@ -12,6 +12,7 @@ import numpy as np
 from qiskit import QuantumCircuit, transpile
 from qiskit.quantum_info import Operator
 
+from atlantis.quantum.backend_policy import worst_case_mps_bytes
 from atlantis.quantum.bnet_engine import _device, _local_gpu_backend, _timed_statevectors
 from atlantis.quantum.intervention import (
     compile_intervention, compile_two_tick_checkpoint, disjunction_phase,
@@ -57,11 +58,6 @@ def dense(circuit, rails, budget, repeats, fusion="default"):
     indices = ((labels[:, None] >> np.arange(len(rails))) & 1) @ (1 << np.asarray(rails))
     return vector[indices], float(np.vdot(vector, vector).real), dict(
         backend_setup_s=setup, run_readback_s=times, fusion_policy=fusion, metadata=stats["metadata"])
-
-
-def worst_case_mps_bytes(width):
-    dims = [1 << min(i, width-i) for i in range(width+1)]
-    return 96*sum(a*b for a, b in zip(dims, dims[1:]))
 
 
 def apply_product_circuit(state, circuit, cp):

@@ -193,14 +193,13 @@ def plan_bnet(network, settings=BnetSettings()):
 
 
 def _plan(network, s, device, memory):
-    mode = ("direct" if s.starts == 1 else "tables") if s.mode == "auto" else (
-        "tables" if s.mode == "grouped" else s.mode)
+    mode = {"auto": "direct", "grouped": "tables"}.get(s.mode, s.mode)
     coherent = None
     local = None
     reasons = []
     details = {"requested_mode": s.mode, "selected_mode": mode, "device": device,
                "effective_memory_mib": memory, "rejection_reasons": reasons,
-               "selection_policy": "Auto uses direct grouped execution for one start and grouped tables otherwise.",
+               "selection_policy": "Auto executes grouped GPU circuits directly. Table execution requires an explicit mode.",
                "tensor_complexity": "Contraction workspace and MPS rank depend on the compiled circuit."}
     if device is None:
         reasons.append("NVIDIA device telemetry is unavailable")
