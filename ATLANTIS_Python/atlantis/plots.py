@@ -8,8 +8,14 @@ from matplotlib.colors import ListedColormap,LinearSegmentedColormap
 from matplotlib import colormaps
 from matplotlib.patches import Rectangle,FancyArrowPatch,Ellipse,PathPatch,RegularPolygon,Polygon
 from matplotlib.path import Path as MplPath
+from matplotlib.ticker import PercentFormatter
 from .projection import sammon_mapping,natural_neighbor,naive_grid
 from .geometry import treemap,group_cyclic
+
+
+def bnet_attractor_name(attractor, index):
+    name = attractor.get("name")
+    return name.strip() if isinstance(name, str) and name.strip() else f"Attractor {index+1}"
 
 
 def bnet_attractor_figure(result, index=0):
@@ -59,6 +65,109 @@ def bnet_attractor_figure(result, index=0):
 
     ax.format_coord = cell_label
     figure.atlantis_data = {"states": states, "node_names": np.asarray(names, dtype=str)}
+    return figure
+
+
+def bnet_network_figure(result, edges, state=None):
+    """Render every variable and directed regulatory dependency in model order."""
+    names = result["state_order"]
+    graph = nx.DiGraph()
+    graph.add_nodes_from(range(len(names)))
+    graph.add_edges_from(edges)
+    positions = nx.spring_layout(graph, seed=42, iterations=25, weight=None)
+    xy = np.asarray([positions[index] for index in graph])
+    figure = Figure(figsize=(9, 7), layout="constrained")
+    ax = figure.add_subplot()
+    size = 12 if len(names) > 100 else 42
+    nx.draw_networkx_edges(graph, positions, ax=ax, node_size=size, edge_color="#738596",
+                           width=.55, alpha=.40, arrows=len(names) <= 60)
+    if state is None:
+        ax.scatter(*xy.T, s=size, color="#316894", zorder=3)
+    else:
+        bits = np.asarray(state)
+        for bit, color, label in ((0, "#c4cdd5", "Off"), (1, "#316894", "On")):
+            ax.scatter(*xy[bits == bit].T, s=size, color=color, label=label, zorder=3)
+        ax.legend(loc="lower right")
+    ax.set_title(f"Regulatory network · {len(names):,} variables · {len(edges):,} connections", loc="left")
+    ax.set_aspect("equal")
+    ax.margins(.06)
+    ax.axis("off")
+
+    def node_at(x, y):
+        index = np.argmin(np.sum((xy - [x, y])**2, axis=1))
+        distance = ax.transData.transform(xy[index]) - ax.transData.transform((x, y))
+        if np.linalg.norm(distance) > 12:
+            return ""
+        label = names[index]
+        if state is not None:
+            label += " · On" if state[index] else " · Off"
+        if names[index] in result.get("fixed_inputs", {}):
+            label += " · Fixed input"
+        return label
+
+    ax.format_coord = node_at
+    figure.atlantis_data = {"node_names": np.asarray(names), "positions": xy,
+                            "regulatory_edges": np.asarray(edges, dtype=int).reshape(-1, 2)}
+    return figure
+
+
+def bnet_basin_figure(result):
+    """Show measured discovery basin shares, with a state projection when available."""
+    attractors = result["attractors"]
+    names = [bnet_attractor_name(attractor, index) for index, attractor in enumerate(attractors)]
+    counts = [attractor["sampled_starts"] for attractor in attractors]
+    unresolved = result["unresolved_trajectories"]
+    total = sum(counts) + unresolved
+    shares = np.asarray(counts, dtype=float)/total
+    sample_label = f"{total:,} start" + ("s" if total != 1 else "")
+    figure = Figure(figsize=(9, 6), layout="constrained")
+    ax = figure.add_subplot(projection="3d")
+    samples = result.get("discovery_samples")
+    if samples:
+        width = len(result["state_order"])
+        initial = [np.unpackbits(np.frombuffer(bytes.fromhex(row["state_hex"]), dtype=np.uint8),
+                                 count=width) for row in samples]
+        rows = np.asarray(initial + [cycle["states"][0] for cycle in attractors], dtype=float)
+        centered = rows - rows.mean(axis=0)
+        # The first two principal components of the actual binary states.
+        left, singular, _ = np.linalg.svd(centered, full_matrices=False)
+        xy = np.zeros((len(rows), 2))
+        dimensions = min(2, len(singular))
+        xy[:, :dimensions] = left[:, :dimensions]*singular[:dimensions]
+        colors = colormaps["tab10"].colors + colormaps["tab20"].colors[1::2]
+        groups = np.asarray([row["attractor_index"] if row["attractor_index"] is not None else -1
+                             for row in samples])
+        for index, share in enumerate(shares):
+            color = colors[index % len(colors)]
+            points = xy[:len(samples)][groups == index]
+            endpoint = xy[len(samples)+index]
+            ax.scatter(*points.T, np.full(len(points), share), color=color, s=20, alpha=.55)
+            ax.scatter(*endpoint, share, c=[color], marker="*", s=130, edgecolors="#263746")
+            if len(attractors) <= 12:
+                ax.text(*endpoint, float(share), "  "+names[index], fontsize=8, parse_math=False)
+        failed = xy[:len(samples)][groups == -1]
+        if len(failed):
+            ax.scatter(*failed.T, np.zeros(len(failed)), color="#7a828b", marker="x", label="Unresolved starts")
+            ax.legend(loc="upper right")
+        ax.set(xlabel="State projection 1", ylabel="State projection 2",
+               title=f"Sampled basin landscape · {sample_label}\nStars mark attractors")
+    else:
+        bars = np.r_[shares, unresolved/total] if unresolved else shares
+        labels = names + (["Unresolved"] if unresolved else [])
+        x = np.arange(len(bars))
+        ax.bar3d(x, np.zeros(len(bars)), np.zeros(len(bars)), .62, .50, bars,
+                 color=["#316894"]*len(names) + (["#7a828b"] if unresolved else []), shade=True)
+        ticks = x[::max(1, (len(x)+11)//12)]
+        ax.set_xticks(ticks+.31, [labels[i] for i in ticks], rotation=28, ha="right", parse_math=False)
+        ax.set_yticks([])
+        ax.set_xlim(-.45, max(len(bars)-.05, 1.10))
+        ax.set_ylim(-.4, .9)
+        ax.set_title(f"Sampled basin summary · {sample_label}\nSaved basin counts")
+    ax.set(zlabel="Share of discovery starts", zlim=(0, 1.07))
+    ax.zaxis.set_major_formatter(PercentFormatter(xmax=1))
+    ax.view_init(elev=28, azim=-63)
+    figure.atlantis_data = {"attractor_names": np.asarray(names), "sampled_shares": shares,
+                            "unresolved_share": np.asarray(unresolved/total)}
     return figure
 
 

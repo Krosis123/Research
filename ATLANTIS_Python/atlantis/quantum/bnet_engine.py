@@ -12,7 +12,7 @@ import networkx as nx
 import numpy as np
 
 from ..basin_trajectories import batch_cycle_details, canonical
-from ..bnet import BnetRule
+from ..bnet import BnetRule, regulatory_edges
 from ..coverage import Stratum, audit, verify_proposals
 from ..feedback import Reconstruction, conditioned_graphs, feedback_vertices
 
@@ -488,6 +488,11 @@ def _hybrid(network, local, mode, s, memory, initial, validate, wait, stats, ver
     result, rejected = verify_proposals(network, rows)
     if rejected or set(result) != set(found):
         raise RuntimeError("Independent attractor verification failed")
+    indices = {cycle: index for index, cycle in enumerate(found)}
+    stats["discovery_samples"] = [
+        dict(state_hex=state.tobytes().hex(), attractor_index=indices.get(cycle))
+        for state, cycle in zip(np.packbits(initial, axis=1), cycles, strict=True)
+    ]
     return rows, list(found.values()), len(cycles)-sum(found.values())
 
 
@@ -635,6 +640,7 @@ def run_bnet(network, settings=BnetSettings(), *, initial_states=None, verify_tr
                 backend={"dense": "Aer cuStateVec", "tensor": "cuTensorNet", "mps": "cuTensorNet MPS"}
                         .get(mode, "Aer cuStateVec"),
                 provenance=network.metadata.get("source"), state_order=network.names,
+                regulatory_edges=regulatory_edges(network),
                 sampling_law=law, encoding_provenance=network.metadata.get("encoding_provenance"),
                 fixed_inputs=network.clamped, gpu_device=device["name"],
                 cpu_rules=plan["classical_rules"], sampled_gpu_baseline_mib=device["used_mib"],

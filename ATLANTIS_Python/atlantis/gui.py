@@ -39,6 +39,7 @@ class Application(W.QMainWindow):
         self.last_directory = str(self.examples)
         self.saved_mapping = None
         self.bnet_result = None
+        self.bnet_result_directory = None
         self.controls = {}
         self.build_home()
         self.build_menus()
@@ -146,15 +147,16 @@ class Application(W.QMainWindow):
         self.dialogs.append(dialog)
         dialog.show()
 
-    def set_bnet_result(self, result):
+    def set_bnet_result(self, result, directory=None):
         self.bnet_result = result
+        self.bnet_result_directory = directory
         self.update_enabled()
 
     def open_bnet_results(self):
         from .bnet_ui import load_bnet_result
         source = self.file('Open BNET Results JSON', 'BNET results (*.json)')
         if source:
-            self.set_bnet_result(load_bnet_result(source))
+            self.set_bnet_result(load_bnet_result(source), Path(source).parent)
 
     def bnet_result_label(self):
         name = (self.bnet_result.get('provenance') or {}).get('basename') or 'BNET model'
@@ -532,27 +534,11 @@ class Application(W.QMainWindow):
         d.bind('Reset',lambda:self.plot_cache.clear()); d.bind('Plot',lambda:self.plot_from_dialog(d))
 
     def visualize_bnet(self):
-        from .plots import bnet_attractor_figure
+        from .bnet_results import BnetResultsDialog
 
-        result = self.bnet_result
-        attractors = result['attractors']
-        if not attractors:
-            message = 'The run found no verified attractors.'
-            if result.get('unresolved_trajectories') is not None:
-                message += f" {result['unresolved_trajectories']} trajectories were unresolved."
-            W.QMessageBox.information(self, self.bnet_result_label(), message)
-            return
-        index = 0
-        if len(attractors) > 1:
-            labels = [f"Attractor {i} · period {cycle['period']}" for i, cycle in enumerate(attractors, 1)]
-            selected, accepted = W.QInputDialog.getItem(
-                self, 'BNET attractors', 'Choose an attractor', labels, editable=False)
-            if not accepted:
-                return
-            index = labels.index(selected)
-        figure = bnet_attractor_figure(result, index)
-        window = self.show_figure(figure, f'{self.bnet_result_label()} · Attractor {index + 1}')
-        window.statusBar().showMessage('Hover over a cell to see the variable and its state. Use the toolbar to zoom or save.')
+        dialog = BnetResultsDialog(self, self.bnet_result, self.bnet_result_label(), self.bnet_result_directory)
+        self.dialogs.append(dialog)
+        dialog.show()
 
     def select_sammon_states(self,parent):
         if not parent.checked('SammonProjection'): return

@@ -15,4 +15,10 @@ Open **Quantum Analysis** after loading a model. **Setup** holds the backend, ev
 
 ## BNET GPU discovery
 
-Open **BNET GPU Discovery** directly from the main window. Choose a BNET file and specify any external inputs before checking the plan. **Advanced** holds the WSL distribution, compiler, sampling, and GPU memory controls. After running, the main window identifies the BNET result by its model name. **Visualize Results** shows the on and off states of the attractor, and **Export Results** saves the run as JSON. You can also save it from the discovery dialog with **Export JSON**. Use **Results → Open BNET Results JSON** to view a saved run. [GPU installation and sample commands](BNET_EXECUTION.md)
+Open **BNET GPU Discovery**, choose a model, and specify any required external inputs. **Advanced** holds the WSL distribution, compiler, sampling, and GPU memory controls. After a run, open **Visualize Results** for the attractor names, periods, and basin counts. Double-click a name to edit it. **Export Results** saves the edited names and the run data as JSON.
+
+- **State Grid** shows all on and off variables for the selected attractor.
+- **Regulatory Network** shows variables as circles and draws their connections. For a cycle, choose a phase to color the nodes by their state. Hover over a node to see its name. For an older JSON export, place the original BNET beside it or select the matching file when prompted.
+- **Basin Landscape** plots the discovery starts and marks the attractors. Its height shows the share of sampled starts reaching each attractor, with unresolved starts included in the denominator. Older exports show bars from their recorded counts. Independent audits report a combined coverage bound separately.
+
+Use **Results → Open BNET Results JSON** to view a saved run. [GPU installation and sample commands](BNET_EXECUTION.md)

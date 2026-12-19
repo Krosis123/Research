@@ -91,6 +91,8 @@ def test_bnet_setup_run_and_export(qtapp, monkeypatch, tmp_path):
     assert json.loads(exported.read_text(encoding='utf-8')) == payload
     dialog.close()
     window.controls['VisualizeResults'].click()
+    results = window.dialogs[-1]
+    results.state_grid.click()
     figure = window.windows[-1].figure
     assert figure.atlantis_data['states'].tolist() == [[1]]
     assert figure.axes[0].format_coord(0, 0) == 'x · On'
@@ -115,10 +117,56 @@ def test_desktop_opens_saved_bnet_cycle(qtapp, monkeypatch, tmp_path):
     assert window.bnet_result == result
     assert not window.networks
     window.controls['VisualizeResults'].click()
+    dialog = window.dialogs[-1]
+    assert dialog.table.item(0, 1).text() == 'Cycle'
+    assert dialog.table.item(0, 3).text() == '—'
+    dialog.state_grid.click()
     figure = window.windows[-1].figure
     assert figure.atlantis_data['node_names'].tolist() == ['x']
     assert figure.atlantis_data['states'].tolist() == [[0], [1]]
     assert figure.axes[0].format_coord(0, 1) == 'Cycle step 1 · x · On'
+    window.close()
+
+
+def test_bnet_results_show_named_basins_and_graph(qtapp, monkeypatch):
+    from atlantis.plots import bnet_basin_figure, bnet_network_figure
+
+    run = dict(state_order=['A', 'B', 'Input'], fixed_inputs={'Input': 1},
+               regulatory_edges=[[0, 0], [2, 1]], unresolved_trajectories=1,
+               attractors=[
+                   {'name': 'Resting', 'period': 1, 'states': [[0, 1, 1]], 'sampled_starts': 2},
+                   {'period': 1, 'states': [[1, 1, 1]], 'sampled_starts': 1},
+               ], discovery_samples=[
+                   {'state_hex': '20', 'attractor_index': 0},
+                   {'state_hex': '60', 'attractor_index': 0},
+                   {'state_hex': 'e0', 'attractor_index': 1},
+                   {'state_hex': 'a0', 'attractor_index': None},
+               ])
+    window = Application()
+    window.set_bnet_result(run)
+    window.visualize()
+    dialog = window.dialogs[-1]
+    assert dialog.table.item(0, 0).text() == 'Resting'
+    assert dialog.table.item(0, 3).text() == '2 / 4'
+    assert dialog.table.item(1, 4).text() == '25.0%'
+    dialog.table.item(1, 0).setText('Active')
+    assert run['attractors'][1]['name'] == 'Active'
+    dialog.table.selectRow(1)
+    monkeypatch.setattr(window, 'start_job', lambda work, complete, _: complete(work(None, None)))
+    dialog.show_network()
+    figure = window.windows[-1].figure
+    assert figure.atlantis_data['regulatory_edges'].tolist() == [[0, 0], [2, 1]]
+    x, y = figure.atlantis_data['positions'][2]
+    assert figure.axes[0].format_coord(x, y) == 'Input · On · Fixed input'
+    assert 'Active' in window.windows[-1].windowTitle()
+    dialog.show_basins()
+    figure = window.windows[-1].figure
+    assert figure.atlantis_data['attractor_names'].tolist() == ['Resting', 'Active']
+    assert figure.atlantis_data['sampled_shares'].tolist() == [0.5, 0.25]
+    assert figure.atlantis_data['unresolved_share'].item() == 0.25
+    summary = bnet_basin_figure({key: value for key, value in run.items() if key != 'discovery_samples'})
+    assert 'Saved basin counts' in summary.axes[0].get_title()
+    assert bnet_network_figure(run, []).atlantis_data['positions'].shape == (3, 2)
     window.close()
 
 

@@ -125,6 +125,12 @@ class BnetRule(ExpressionRule):
         return tuple(sorted(values[self.result]))
 
 
+def regulatory_edges(network):
+    """Regulator and target indices in BNET model order."""
+    return [[source, target] for target, rule in enumerate(network.rules) if rule is not None
+            for source in rule.sources]
+
+
 def load_bnet(path, *, inputs=None, threshold_groups=(), encoding=None):
     """Load rules and record missing inputs. A fixed configuration is explicit."""
     path = Path(path)

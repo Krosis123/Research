@@ -207,6 +207,8 @@ def test_direct_reexecutes_circuits_for_each_tick(tmp_path, monkeypatch, starts,
     assert result["updates"] == result["verified_transition_rows"] == 2 * starts
     assert result["gpu_rules"] == ["A"] and not result["cpu_rules"]
     assert result["attractors"][0]["period"] == 2
+    assert result["regulatory_edges"] == [[0, 0], [1, 0]]
+    assert result["discovery_samples"] == [{"state_hex": "40", "attractor_index": 0}] * starts
 
 
 def test_direct_rejects_incomplete_module_plan(tmp_path):

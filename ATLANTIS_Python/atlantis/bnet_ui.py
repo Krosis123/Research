@@ -46,7 +46,40 @@ def load_bnet_result(source):
                 or any(not isinstance(state, list) or len(state) != len(names)
                        or any(bit not in (0, 1) for bit in state) for state in states)):
             raise ValueError("Every BNET attractor must contain one binary state per period step.")
+    edges = result.get("regulatory_edges", [])
+    if not isinstance(edges, list) or any(
+            not isinstance(edge, list) or len(edge) != 2
+            or any(type(node) is not int or not 0 <= node < len(names) for node in edge)
+            for edge in edges):
+        raise ValueError("Regulatory edges must connect variables in the state order.")
+    counts = [cycle.get("sampled_starts") for cycle in attractors]
+    unresolved = result.get("unresolved_trajectories")
+    if any(type(n) is not int or n < 0 for n in counts + [unresolved] if n is not None):
+        raise ValueError("Basin counts must be nonnegative integers.")
+    samples = result.get("discovery_samples")
+    if samples is not None:
+        _check_discovery_samples(samples, len(names), counts, unresolved)
     return result
+
+
+def _check_discovery_samples(samples, width, counts, unresolved):
+    from collections import Counter
+
+    if not isinstance(samples, list) or len(samples) > 256 or unresolved is None or None in counts:
+        raise ValueError("Discovery states need the matching sampled basin counts.")
+    assignments = Counter()
+    for sample in samples:
+        try:
+            indexed = sample["attractor_index"]
+            packed = bytes.fromhex(sample["state_hex"])
+        except (KeyError, TypeError, ValueError) as error:
+            raise ValueError("Invalid packed discovery state.") from error
+        if (len(packed) != (width+7)//8 or
+                indexed is not None and (type(indexed) is not int or not 0 <= indexed < len(counts))):
+            raise ValueError("Discovery states must match a known attractor or be unresolved.")
+        assignments[indexed] += 1
+    if assignments[None] != unresolved or [assignments[i] for i in range(len(counts))] != counts:
+        raise ValueError("The discovery states do not match the recorded basin counts.")
 
 
 def export_bnet_result(parent, result):
