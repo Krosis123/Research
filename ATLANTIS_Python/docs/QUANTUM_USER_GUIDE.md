@@ -24,7 +24,7 @@ compatibility tests. Tests requiring that external executable fail if it is abse
    `examples/quantum/rossini4.json`.
 2. Run the existing deterministic analysis with all 16 initial states. Expected
    fixed points: 0000,0011,1011,1101,1111; basin sizes 11,2,1,1,1.
-3. Click **Quantum / Experiments**. Use T=3, reduced, exact, classical_audit.
+3. Open **Quantum Analysis**. Use three evolution steps and the **Classical reference** backend. Keep **Exact classical count** and **Classical coverage audit** in **Advanced**.
    Preflight, then Run. This is an ideal mathematical reference using classical M.
 4. Change execution to aer and repeat. This executes full circuits. Use Compare
    classical, Plot measurements and Export JSON. Compare uses the saved network
@@ -61,7 +61,7 @@ historical perturbation, not a universal hard clamp for arbitrary large weights.
 
 ## IBM account and recovery
 
-In Quantum / Experiments choose IBM account, enter your API key and instance CRN,
+In **Quantum Analysis**, open **Advanced → IBM Account** and enter your API key and instance CRN,
 then discover/select a real QPU. Keys are cleared from the input and retained only
 inside the in-memory service; never exported or written to disk. Disconnect clears
 the account reference. Select ibm execution and qpe_aer (actual QPE circuit counting).

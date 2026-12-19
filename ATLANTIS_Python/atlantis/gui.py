@@ -1,10 +1,10 @@
-"""Desktop orchestration for the original ATLANTIS GUIDE workflow."""
+"""Desktop entry point for network analysis and the existing GUIDE dialogs."""
 from pathlib import Path
 from threading import Event
 import traceback
 import numpy as np
 from PySide6 import QtCore,QtGui,QtWidgets as W
-from .guide import GuideWindow,ASSETS,show_warning
+from .guide import GuideWindow,load_system_fonts,show_warning
 from .figure_window import FigureWindow
 from . import io
 from .model import Network,TruthRule
@@ -28,20 +28,108 @@ class Job(QtCore.QThread):
             self.failure.emit(traceback.format_exc(), 'Error')
 
 
-class Application(GuideWindow):
+class Application(W.QMainWindow):
     def __init__(self):
-        super().__init__('ATLANTIS'); self.setWindowTitle('ATLANTIS - Attractor Landscape Analysis Toolbox (Python)')
+        super().__init__()
+        load_system_fonts()
+        self.setWindowTitle('ATLANTIS')
+        self.resize(620, 380)
         self.networks=[]; self.original_network=None; self.states=None; self.fate_logic=None; self.results={}; self.windows=[]; self.dialogs=[]; self.job=None; self.prune=False; self.plot_cache={}; self.modified_states=None
-        self.last_directory=str(Path(__file__).resolve().parent.parent/'examples'); self.saved_mapping=None
-        self.decorate_main()
-        for tag,method in [('GenerateNetwork',self.generate_network),('ModifyNetwork',self.modify_network),('SketchNetwork',self.sketch_network),('DeterministicAnalysis',lambda:self.analysis_menu(False)),('ProbabilisticAnalysis',lambda:self.analysis_menu(True)),('VisualizeResults',self.visualize)]: self.bind(tag,method)
-        self.controls['LogoButton'].setText(''); self.controls['LogoButton'].setFlat(True)
-        self.setContextMenuPolicy(QtCore.Qt.CustomContextMenu); self.customContextMenuRequested.connect(self.context)
+        self.examples = Path(__file__).resolve().parent.parent / 'examples'
+        self.last_directory = str(self.examples)
+        self.saved_mapping = None
+        self.controls = {}
+        self.build_home()
+        self.build_menus()
         self.update_enabled()
-        self.quantum_button=W.QPushButton('Quantum / Experiments',self)
-        self.controls['versionHistory'].hide()
-        self.quantum_button.setGeometry(self.width()-190,38,180,24)
-        self.quantum_button.clicked.connect(lambda:self.safe(self.quantum_analysis))
+
+    def build_home(self):
+        home = W.QWidget()
+        self.setCentralWidget(home)
+        layout = W.QVBoxLayout(home)
+        layout.setContentsMargins(20, 18, 20, 18)
+        layout.setSpacing(14)
+
+        network = W.QGroupBox('Network')
+        network_layout = W.QVBoxLayout(network)
+        self.network_status = W.QLabel()
+        self.network_status.setTextFormat(QtCore.Qt.TextFormat.PlainText)
+        self.network_status.setWordWrap(True)
+        network_layout.addWidget(self.network_status)
+        open_actions = W.QHBoxLayout()
+        open_actions.addWidget(self.home_button('Open Network…', self.open_network))
+        open_actions.addWidget(self.home_button('Load Yeast Example', self.load_example))
+        network_layout.addLayout(open_actions)
+        layout.addWidget(network)
+
+        analysis = W.QGroupBox('Analysis')
+        analysis_layout = W.QGridLayout(analysis)
+        analysis_layout.setColumnStretch(0, 1)
+        analysis_layout.setColumnStretch(1, 1)
+        for row, column, label, callback, tag in (
+            (0, 0, 'Deterministic…', lambda: self.analysis_menu(False), 'DeterministicAnalysis'),
+            (0, 1, 'Probabilistic…', lambda: self.analysis_menu(True), 'ProbabilisticAnalysis'),
+            (1, 0, 'Quantum Analysis…', self.quantum_analysis, 'QuantumAnalysis'),
+            (1, 1, 'BNET GPU Discovery…', self.bnet_quantum, 'BnetDiscovery'),
+        ):
+            analysis_layout.addWidget(self.home_button(label, callback, tag), row, column)
+        self.quantum_button = self.controls['QuantumAnalysis']
+        layout.addWidget(analysis)
+
+        results = W.QGroupBox('Results')
+        results_layout = W.QHBoxLayout(results)
+        results_layout.addWidget(self.home_button('Visualize Results…', self.visualize, 'VisualizeResults'))
+        results_layout.addWidget(self.home_button('Export Results…', self.export_results, 'ExportResults'))
+        layout.addWidget(results)
+        layout.addStretch()
+
+    def home_button(self, text, callback, tag=None):
+        button = W.QPushButton(text)
+        button.setMinimumHeight(30)
+        button.clicked.connect(lambda: self.safe(callback))
+        if tag:
+            button.setObjectName(tag)
+            self.controls[tag] = button
+        return button
+
+    def build_menus(self):
+        for title, commands in (
+            ('&File', (
+                ('&Open Network…', self.open_network, None),
+                ('&Generate Network…', self.generate_network, 'GenerateNetwork'),
+                ('&Save Network…', self.save_network, 'SaveNetwork'),
+            )),
+            ('&Network', (
+                ('Modify Network…', self.modify_network, 'ModifyNetwork'),
+                ('Sketch Network…', self.sketch_network, 'SketchNetwork'),
+                ('Edit or Create Network…', self.edit_network, None),
+                ('Configure External and Fixed Nodes…', self.configure_inputs, 'ConfigureInputs'),
+                ('Save Regulatory DOT…', self.save_dot, 'SaveDot'),
+            )),
+            ('&Results', (
+                ('Open Saved Results…', self.open_results, None),
+                ('Recover Classical Job…', self.recover_classical_job, None),
+                ('Load Saved Mapping…', self.load_mapping, None),
+            )),
+            ('&Help', (('User Manual', self.help, None),)),
+        ):
+            menu = self.menuBar().addMenu(title)
+            for label, callback, tag in commands:
+                action = menu.addAction(label)
+                action.triggered.connect(lambda checked=False, method=callback: self.safe(method))
+                if tag:
+                    self.controls[tag] = action
+
+    def safe(self, callback):
+        try:
+            callback()
+        except Exception as error:
+            show_warning(self, 'ATLANTIS', str(error) or f'The operation failed ({type(error).__name__}).')
+
+    def load_example(self):
+        network = io.load_network(self.examples / 'Case Study 1' / 'Input Files' / 'NetworkFile.csv')
+        network.name = 'Yeast cell cycle'
+        self.set_network(network)
 
     def bnet_quantum(self):
         from .bnet_ui import BnetDialog
@@ -51,38 +139,26 @@ class Application(GuideWindow):
 
     def quantum_analysis(self):
         if not self.networks:
-            raise ValueError('No network is loaded. Use Generate Network to import or create a network, then reopen Quantum / Experiments.')
+            raise ValueError('No network is loaded. Use Generate Network from the File menu, open a network, or load the yeast example.')
         from .quantum_ui import QuantumDialog
         d=QuantumDialog(self); self.dialogs.append(d); d.show()
 
-    def decorate_main(self):
-        images={'GenerateNetwork':'Create Network','ModifyNetwork':'Edit Network','SketchNetwork':'Sketch Network','DeterministicAnalysis':'Deterministic Analysis','ProbabilisticAnalysis':'Probabilistic Analysis','VisualizeResults':'View Results','LogoButton':'Logo'}
-        for tag,name in images.items():
-            p=ASSETS/'images'/'Active'/(name+'.jpg')
-            if p.exists():
-                icon=QtGui.QIcon(str(p)); inactive=ASSETS/'images'/'Inactive'/(name+'.jpg')
-                if inactive.exists(): icon.addFile(str(inactive),QtCore.QSize(),QtGui.QIcon.Disabled)
-                b=self.controls[tag]; b.setText(''); b.setIcon(icon); b.setIconSize(b.size()); b.setStyleSheet('QPushButton {border:0px;background:white;}')
-        self.set_text('versionHistory','Python 0.2.4')
-
-    def resizeEvent(self,event):
-        super().resizeEvent(event)
-        if hasattr(self,'controls'):
-            for tag in ['GenerateNetwork','ModifyNetwork','SketchNetwork','DeterministicAnalysis','ProbabilisticAnalysis','VisualizeResults','LogoButton']:
-                if tag in self.controls: self.controls[tag].setIconSize(self.controls[tag].size())
-
     def update_enabled(self):
-        loaded=bool(self.networks)
-        for tag in ['ModifyNetwork','SketchNetwork','DeterministicAnalysis']: self.controls[tag].setEnabled(loaded)
+        loaded = bool(self.networks)
+        for tag in ('ModifyNetwork', 'SketchNetwork', 'DeterministicAnalysis', 'SaveNetwork', 'SaveDot', 'ConfigureInputs'):
+            self.controls[tag].setEnabled(loaded)
         self.controls['ProbabilisticAnalysis'].setEnabled(loaded and self.networks[0].weights is not None)
-        self.controls['VisualizeResults'].setEnabled(bool(self.results))
-
-    def context(self,position):
-        menu=W.QMenu(self)
-        menu.addAction('BNET GPU Attractor Discovery…', lambda: self.safe(self.bnet_quantum))
-        for title,callback in [('Open Python Network...',self.open_network),('Save Network...',self.save_network),('Configure External and Fixed Nodes...',self.configure_inputs),('Edit / Create Network...',self.edit_network),('Export Analysis Results...',self.export_results),('Open Saved Results...',self.open_results),('Recover Classical Job...',self.recover_classical_job),('Load Saved Mapping...',self.load_mapping),('Save Regulatory DOT...',self.save_dot),('User Manual',self.help)]:
-            a=menu.addAction(title); a.triggered.connect(lambda _,f=callback:self.safe(f))
-        menu.exec(self.mapToGlobal(position))
+        for tag in ('VisualizeResults', 'ExportResults'):
+            self.controls[tag].setEnabled(any(self.results.values()))
+        if loaded:
+            network = self.networks[0]
+            kind = 'weighted' if network.weights is not None else 'rule-based'
+            text = f'{network.name}  ·  {network.n} nodes  ·  {kind}'
+            if len(self.networks) > 1:
+                text += f'  ·  {len(self.networks)} variants'
+        else:
+            text = 'No network loaded.'
+        self.network_status.setText(text)
 
     def dialog(self,name):
         d=GuideWindow(name,self); d.setAttribute(QtCore.Qt.WA_DeleteOnClose); self.dialogs.append(d)
@@ -145,7 +221,7 @@ class Application(GuideWindow):
         w.bind('Ok',load)
 
     def open_network(self):
-        p=self.file('Open Network','Python network (*.json);;Weighted network (*.csv *.txt)')
+        p=self.file('Open Network','Network files (*.json *.bnet *.bnet.txt *.csv *.txt);;All files (*)')
         if p: self.set_network(io.load_network(p))
     def save_network(self):
         if not self.networks: raise ValueError('Load or create a network first')
@@ -503,6 +579,10 @@ class Application(GuideWindow):
     def closeEvent(self,event):
         if self.job and self.job.isRunning():
             self.job.cancel.set(); event.ignore(); return
+        if any(job.isRunning() for job in self.findChildren(Job)):
+            self.statusBar().showMessage('A GPU discovery job is still running.')
+            event.ignore()
+            return
         for window in self.windows:
             try: window.close()
             except RuntimeError:pass
@@ -512,5 +592,4 @@ class Application(GuideWindow):
 def main():
     import sys
     app=W.QApplication.instance() or W.QApplication(sys.argv)
-    app.setStyle('Fusion'); app.setFont(QtGui.QFont('Arial',9))
     w=Application(); w.show(); return app.exec()

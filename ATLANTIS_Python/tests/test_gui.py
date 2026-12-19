@@ -30,6 +30,57 @@ def test_gui_network_import_workflow(qtapp,monkeypatch):
     w.close()
 
 
+def test_desktop_home_loads_example_and_opens_gpu_discovery(qtapp):
+    window = Application()
+    assert not window.controls['DeterministicAnalysis'].isEnabled()
+    example = next(button for button in window.findChildren(W.QPushButton)
+                   if button.text() == 'Load Yeast Example')
+    example.click()
+    assert window.networks[0].n == 11
+    assert '11 nodes' in window.network_status.text()
+    assert window.controls['DeterministicAnalysis'].isEnabled()
+    window.controls['BnetDiscovery'].click()
+    dialog = window.dialogs[-1]
+    assert dialog.tabs.tabText(dialog.tabs.currentIndex()) == 'Setup'
+    assert dialog.mode.currentData() == 'auto'
+    dialog.close()
+    window.close()
+
+
+def test_bnet_setup_run_and_export(qtapp, monkeypatch, tmp_path):
+    import json
+    import atlantis.bnet_ui as bnet_ui
+
+    network = tmp_path / 'test.bnet'
+    network.write_text('targets, factors\nx, x\n', encoding='utf-8')
+    payload = dict(attractors=[{'period': 1}], actual_mode='direct', unresolved_trajectories=0, cpu_rules={})
+    seen = []
+
+    def run(model, settings):
+        seen.append((model.names, settings.mode, settings.allow_classical_rules))
+        return payload
+
+    monkeypatch.setattr(bnet_ui, 'run_bnet', run)
+    window = Application()
+    window.bnet_quantum()
+    dialog = window.dialogs[-1]
+    dialog.source.setText(str(network))
+    if dialog.wsl_distribution is not None:
+        dialog.wsl_distribution.clear()
+    dialog.run.click()
+    assert dialog.job.wait(5000)
+    qtapp.processEvents()
+    assert seen == [(['x'], 'auto', False)]
+    assert dialog.status.text() == '1 verified attractor · Direct GPU · 0 unresolved'
+    assert dialog.export.isEnabled()
+    exported = tmp_path / 'result.json'
+    monkeypatch.setattr(W.QFileDialog, 'getSaveFileName', lambda *args: (str(exported), ''))
+    dialog.export.click()
+    assert json.loads(exported.read_text(encoding='utf-8')) == payload
+    dialog.close()
+    window.close()
+
+
 def test_quantum_warning_explains_missing_network(qtapp, monkeypatch):
     shown = []
 
@@ -152,7 +203,7 @@ def test_gui_three_analyses_export_and_reopen(qtapp, monkeypatch, tmp_path):
     assert any('Probabilistic flux estimate' in label for label in labels)
     window.quantum_analysis()
     quantum = window.dialogs[-1]
-    quantum.engine.setCurrentText('aer')
+    quantum.engine.setCurrentIndex(quantum.engine.findData('aer'))
     quantum.launch()
     wait(window)
     assert len(quantum.result['cycles']) == 2

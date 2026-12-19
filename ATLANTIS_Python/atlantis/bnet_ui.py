@@ -14,6 +14,17 @@ from .gui import Job
 from .quantum.bnet_engine import BnetSettings, MODES, plan_bnet, run_bnet
 
 
+MODE_LABELS = {
+    "auto": "Automatic (direct GPU)",
+    "direct": "Direct GPU",
+    "tables": "GPU-generated tables",
+    "grouped": "Grouped tables",
+    "dense": "Coherent statevector",
+    "tensor": "Coherent tensor contraction",
+    "mps": "Coherent matrix product state",
+}
+
+
 def run_in_wsl(source, config, settings, planning, distribution):
     """Invoke the same public CLI from Windows using the existing WSL GPU environments."""
     command = ["wsl.exe", "-d", distribution, "--exec"]
@@ -54,14 +65,26 @@ def run_in_wsl(source, config, settings, planning, distribution):
 class BnetDialog(W.QDialog):
     def __init__(self, parent):
         super().__init__(parent)
-        self.setWindowTitle("BNET GPU Attractor Discovery")
-        self.resize(800, 580)
+        self.setWindowTitle("BNET GPU Discovery")
+        self.resize(660, 490)
         self.job = None
+        self.result = None
         layout = W.QVBoxLayout(self)
-        form = W.QFormLayout()
-        layout.addLayout(form)
+        self.tabs = W.QTabWidget()
+        setup = W.QWidget()
+        form = W.QFormLayout(setup)
+        advanced_page = W.QWidget()
+        advanced = W.QFormLayout(advanced_page)
+        self.tabs.addTab(setup, "Setup")
+        self.tabs.addTab(advanced_page, "Advanced")
+        self.output = W.QPlainTextEdit()
+        self.output.setReadOnly(True)
+        self.tabs.addTab(self.output, "Details")
+        layout.addWidget(self.tabs)
+
         self.source = self._file(form, "BNET model", "BNET (*.bnet *.bnet.txt);;All files (*)")
-        self.config = self._file(form, "Input / encoding JSON", "JSON (*.json)")
+        self.config = self._file(form, "Model configuration", "JSON (*.json)")
+        self.config.setPlaceholderText("Optional JSON")
         self.input_overrides = None
         self.source.textChanged.connect(self._clear_inputs)
         self.config.textChanged.connect(self._clear_inputs)
@@ -72,25 +95,26 @@ class BnetDialog(W.QDialog):
         if os.name == "nt":
             self.wsl_distribution = W.QLineEdit("Ubuntu")
             self.wsl_distribution.setPlaceholderText("Leave blank to use the local Python process")
-            form.addRow("WSL distribution", self.wsl_distribution)
+            advanced.addRow("WSL distribution", self.wsl_distribution)
         self.mode = W.QComboBox()
-        self.mode.addItems(MODES)
+        for mode in MODES:
+            self.mode.addItem(MODE_LABELS[mode], mode)
         form.addRow("Execution mode", self.mode)
         self.distribution = W.QComboBox()
         self.distribution.addItems(("uniform", "boolean", "threshold", "zero"))
         self.distribution.setToolTip("Boolean samples individual bits. Threshold samples declared levels.")
-        form.addRow("Initial distribution", self.distribution)
+        advanced.addRow("Initial distribution", self.distribution)
         self.compiler = W.QComboBox()
         self.compiler.addItems(("anf", "adaptive"))
-        form.addRow("Reversible compiler", self.compiler)
+        advanced.addRow("Reversible compiler", self.compiler)
         self.confidence = W.QDoubleSpinBox()
         self.confidence.setDecimals(4)
         self.confidence.setRange(.5, .9999)
         self.confidence.setSingleStep(.01)
         self.confidence.setValue(.95)
-        form.addRow("Audit confidence", self.confidence)
+        advanced.addRow("Audit confidence", self.confidence)
         self.fallback = W.QCheckBox("Permit reported CPU rules in a GPU hybrid run")
-        form.addRow(self.fallback)
+        advanced.addRow(self.fallback)
         self.options = {}
         controls = (("starts", "Starts / proposals", 1, 256), ("horizon", "Horizon", 1, 4096),
                     ("seed", "Seed", 0, 2**31-1), ("memory_mib", "GPU memory (MiB)", 1, 4096),
@@ -101,21 +125,23 @@ class BnetDialog(W.QDialog):
             control.setRange(minimum, maximum)
             control.setValue(getattr(defaults, name))
             self.options[name] = control
-            form.addRow(label, control)
+            (form if name in ("starts", "horizon") else advanced).addRow(label, control)
+        self.status = W.QLabel("Choose a BNET model to begin.")
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
         buttons = W.QHBoxLayout()
         layout.addLayout(buttons)
-        self.plan = W.QPushButton("Review resource plan")
-        self.run = W.QPushButton("Run GPU discovery")
-        self.export = W.QPushButton("Export JSON")
+        self.plan = W.QPushButton("Check Plan")
+        self.run = W.QPushButton("Run Discovery")
+        self.export = W.QPushButton("Export JSON…")
         self.plan.clicked.connect(lambda: self._launch(True))
         self.run.clicked.connect(lambda: self._launch(False))
         self.export.clicked.connect(self._export)
         self.export.setEnabled(False)
-        for button in (self.plan, self.run, self.export):
+        buttons.addWidget(self.export)
+        buttons.addStretch()
+        for button in (self.plan, self.run):
             buttons.addWidget(button)
-        self.output = W.QPlainTextEdit()
-        self.output.setReadOnly(True)
-        layout.addWidget(self.output)
 
     def _file(self, form, label, filters):
         row = W.QHBoxLayout()
@@ -138,9 +164,9 @@ class BnetDialog(W.QDialog):
             return
         source, config = self.source.text().strip(), self.config.text().strip()
         if not source:
-            self.output.setPlainText("Choose a BNET model.")
+            self.status.setText("Choose a BNET model.")
             return
-        settings = BnetSettings(mode=self.mode.currentText(), distribution=self.distribution.currentText(),
+        settings = BnetSettings(mode=self.mode.currentData(), distribution=self.distribution.currentText(),
                                 compiler=self.compiler.currentText(), confidence=self.confidence.value(),
                                 allow_classical_rules=self.fallback.isChecked(),
                                 **{name: widget.value() for name, widget in self.options.items()})
@@ -161,17 +187,25 @@ class BnetDialog(W.QDialog):
                 return run_in_wsl(source, config, settings, planning, wsl)
             return task(load_bnet(source, **payload), settings)
 
-        self.output.setPlainText("Planning…" if planning else "Running GPU discovery…")
+        self.result = None
+        self.status.setText("Checking the resource plan…" if planning else "Running GPU discovery…")
+        self.output.clear()
+        for tab in (0, 1):
+            self.tabs.setTabEnabled(tab, False)
         for button in (self.plan, self.run, self.export):
             button.setEnabled(False)
         self.job = Job(work, self)
         self.job.success.connect(self._result)
-        self.job.failure.connect(lambda details, _: self.output.setPlainText(details))
+        self.job.failure.connect(self._failure)
         self.job.finished.connect(self._finished)
         self.job.start()
 
     def _clear_inputs(self):
         self.input_overrides = None
+        self.result = None
+        self.export.setEnabled(False)
+        self.status.setText("Ready to check the plan." if self.source.text().strip() else "Choose a BNET model to begin.")
+        self.output.clear()
 
     def _configure_inputs(self):
         source = self.source.text().strip()
@@ -179,13 +213,13 @@ class BnetDialog(W.QDialog):
             payload = configuration(self.config.text().strip() or None)
             network = load_bnet(source, **payload)
         except (OSError, ValueError) as error:
-            self.output.setPlainText(str(error))
+            self._failure(str(error), "Could not read the model")
             return
         missing = network.metadata["external_inputs"]
         encoding = network.metadata["threshold_groups"]
         status = f"Declared threshold groups: {len(encoding)}."
         if not missing:
-            self.output.setPlainText(f"All variables have update rules. {status}")
+            self.status.setText(f"All variables have update rules. {status}")
             return
         dialog = W.QDialog(self)
         dialog.setWindowTitle("External inputs")
@@ -216,15 +250,38 @@ class BnetDialog(W.QDialog):
             unset = [name for name in missing if name not in self.input_overrides]
             inputs = ("Unset inputs: "+", ".join(unset) if unset else
                       f"Explicit values selected for {len(missing)} external inputs.")
-            self.output.setPlainText(f"{inputs}\n{status}")
+            self.status.setText(f"{inputs}\n{status}")
 
     def _result(self, value):
+        self.result = value
         self.output.setPlainText(json.dumps(value, indent=2, default=str))
+        if "attractors" in value:
+            count = len(value["attractors"])
+            mode = MODE_LABELS[value["actual_mode"]]
+            summary = f"{count} verified attractor{'s' if count != 1 else ''} · {mode}"
+            if value["unresolved_trajectories"] is not None:
+                summary += f" · {value['unresolved_trajectories']} unresolved"
+            if value["cpu_rules"]:
+                summary += f" · {len(value['cpu_rules'])} rules evaluated on CPU"
+            self.status.setText(summary)
+        elif value["rejection_reasons"]:
+            self.status.setText("Plan rejected. Open Details for the reasons.")
+        else:
+            self.status.setText(f"Plan ready · {MODE_LABELS[value['selected_mode']]}")
         self.export.setEnabled(True)
+
+    def _failure(self, details, heading):
+        self.status.setText(f"{heading}. See Details.")
+        self.output.setPlainText(details)
+        self.tabs.setCurrentWidget(self.output)
 
     def _finished(self):
         self.job.deleteLater()
         self.job = None
+        for tab in (0, 1):
+            self.tabs.setTabEnabled(tab, True)
+        if self.result is not None:
+            self.tabs.setCurrentIndex(0)
         self.plan.setEnabled(True)
         self.run.setEnabled(True)
 
@@ -235,9 +292,11 @@ class BnetDialog(W.QDialog):
         super().closeEvent(event)
 
     def _export(self):
+        if self.result is None:
+            return
         filename, _ = W.QFileDialog.getSaveFileName(self, "Export JSON", "bnet-result.json", "JSON (*.json)")
         if filename:
             try:
-                Path(filename).write_text(self.output.toPlainText()+"\n", encoding="utf-8")
+                Path(filename).write_text(json.dumps(self.result, indent=2, default=str)+"\n", encoding="utf-8")
             except OSError as error:
                 W.QMessageBox.warning(self, "Export failed", str(error))

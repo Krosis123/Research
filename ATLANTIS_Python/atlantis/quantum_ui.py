@@ -12,40 +12,92 @@ class QuantumDialog(W.QDialog):
         from .quantum.ibm import IBMAccount
         self.account=IBMAccount();self.backend_name=''
         self.finished.connect(lambda _:self.account.disconnect())
-        self.setWindowTitle('ATLANTIS | Quantum analysis & experiments'); self.resize(900,700)
-        self.setStyleSheet('QDialog { background-color: white; } QLabel { color: #202020; background-color: white; }')
+        self.setWindowTitle('Quantum Analysis')
+        self.resize(640, 480)
         layout=W.QVBoxLayout(self)
-        label=W.QLabel('Use the loaded ATLANTIS network. Reference = classical amplitude model; Aer = actual circuits.\nT is user supplied. Finite QPE completion is heuristic. Exact M uses classical enumeration.')
-        label.setWordWrap(True); layout.addWidget(label)
-        form=W.QFormLayout(); layout.addLayout(form)
+        self.tabs = W.QTabWidget()
+        setup = W.QWidget()
+        form = W.QFormLayout(setup)
+        advanced_page = W.QWidget()
+        advanced = W.QFormLayout(advanced_page)
+        self.tabs.addTab(setup, 'Setup')
+        self.tabs.addTab(advanced_page, 'Advanced')
+        self.output = W.QPlainTextEdit()
+        self.output.setReadOnly(True)
+        self.tabs.addTab(self.output, 'Details')
+        layout.addWidget(self.tabs)
+
         self.network=W.QComboBox(); self.network.addItems([n.name for n in app.networks]); form.addRow('Network variant',self.network)
-        self.engine=W.QComboBox(); self.engine.addItems(['reduced','aer','aer_gpu','aer_mps','cuquantum_tn','cuquantum_mps','ibm']); form.addRow('Execution mode',self.engine)
-        self.precision=W.QComboBox(); self.precision.addItems(['double','single']); form.addRow('Simulation precision',self.precision)
-        self.precision.setEnabled(False)
-        self.engine.currentTextChanged.connect(lambda mode:self.precision.setEnabled(mode in ('aer','aer_gpu','cuquantum_tn','cuquantum_mps')))
+        self.engine = W.QComboBox()
+        for engine, label in (
+            ('reduced', 'Classical reference'),
+            ('aer', 'Aer statevector (CPU)'),
+            ('aer_gpu', 'Aer statevector (GPU)'),
+            ('aer_mps', 'Aer matrix product state (CPU)'),
+            ('cuquantum_tn', 'cuTensorNet contraction (GPU)'),
+            ('cuquantum_mps', 'cuTensorNet matrix product state (GPU)'),
+            ('ibm', 'IBM Quantum hardware'),
+        ):
+            self.engine.addItem(label, engine)
+        form.addRow('Backend', self.engine)
+        self.precision=W.QComboBox(); self.precision.addItems(['double','single']); advanced.addRow('Simulation precision',self.precision)
         self.bond_cap=W.QSpinBox(); self.bond_cap.setRange(0,1048576); self.bond_cap.setSpecialValueText('Uncapped')
-        self.bond_cap.setEnabled(False); form.addRow('MPS maximum bond',self.bond_cap)
-        self.engine.currentTextChanged.connect(lambda mode:self.bond_cap.setEnabled(mode in ('aer_mps','cuquantum_mps')))
-        self.counting=W.QComboBox(); self.counting.addItems(['exact','qpe_ideal','qpe_aer']); form.addRow('Counting',self.counting)
-        self.stop=W.QComboBox(); self.stop.addItems(['classical_audit','qpe','bounded']); form.addRow('Stopping policy',self.stop)
+        advanced.addRow('MPS maximum bond',self.bond_cap)
+        self.counting = W.QComboBox()
+        self.counting.addItem('Exact classical count', 'exact')
+        self.counting.addItem('Ideal phase-estimation reference', 'qpe_ideal')
+        self.counting.addItem('Phase-estimation circuit', 'qpe_aer')
+        advanced.addRow('Counting', self.counting)
+        self.stop = W.QComboBox()
+        self.stop.addItem('Classical coverage audit', 'classical_audit')
+        self.stop.addItem('Phase-estimation heuristic', 'qpe')
+        self.stop.addItem('Stop at configured limits', 'bounded')
+        advanced.addRow('Stopping policy', self.stop)
         self.fields={}
         field_labels = ['Evolution steps (T)', 'Search shots', 'Counting precision (bits)', 'Counting shots',
                         'Random seed', 'Maximum rounds', 'Maximum qubits', 'Memory limit (MiB)', 'Timeout (seconds)']
         for label_text, (name,value,lo,hi) in zip(field_labels, [('T',3,1,10000),('shots',256,1,100000),('counting_precision',3,1,10),
             ('counting_shots',128,1,100000),('seed',42,0,2147483647),('max_rounds',12,1,1000),
             ('max_qubits',22,1,1000),('max_memory_mib',1024,1,1048576),('timeout_seconds',120,1,3600)]):
-            box=W.QSpinBox();box.setRange(lo,hi);box.setValue(value);self.fields[name]=box;form.addRow(label_text,box)
+            box=W.QSpinBox();box.setRange(lo,hi);box.setValue(value);self.fields[name]=box
+            (form if name in ('T', 'shots') else advanced).addRow(label_text,box)
         self.noise=W.QDoubleSpinBox();self.noise.setRange(0,.2);self.noise.setDecimals(4);self.noise.setSingleStep(.001)
-        form.addRow('Depolarizing gate noise probability',self.noise)
-        row=W.QHBoxLayout();layout.addLayout(row)
-        for title,callback in [('Preflight',self.check),('Run',self.launch),('Compare classical',self.compare),
-                               ('Export JSON',self.export),('Plot measurements',self.plot),('Job history',self.history),('IBM account',self.ibm)]:
-            b=W.QPushButton(title);row.addWidget(b);b.clicked.connect(lambda _,f=callback:self.safe(f))
-        self.scientific_status=W.QLabel('Status: Ready.')
+        advanced.addRow('Depolarizing gate noise probability',self.noise)
+        account = W.QPushButton('IBM Account…')
+        account.clicked.connect(lambda: self.safe(self.ibm))
+        advanced.addRow(account)
+        self.engine.currentIndexChanged.connect(self.update_backend_controls)
+        self.update_backend_controls()
+
+        self.scientific_status=W.QLabel('Ready.')
         self.scientific_status.setWordWrap(True)
         layout.addWidget(self.scientific_status)
-        layout.addWidget(W.QLabel('Analysis output and error details'))
-        self.output=W.QPlainTextEdit();self.output.setReadOnly(True);layout.addWidget(self.output)
+        row = W.QHBoxLayout()
+        layout.addLayout(row)
+        history = W.QPushButton('Job History…')
+        history.clicked.connect(lambda: self.safe(self.history))
+        row.addWidget(history)
+        self.result_menu = W.QPushButton('Results')
+        menu = W.QMenu(self.result_menu)
+        for title, callback in (
+            ('Compare with Classical…', self.compare),
+            ('Export JSON…', self.export),
+            ('Plot Measurements…', self.plot),
+        ):
+            menu.addAction(title).triggered.connect(lambda checked=False, method=callback: self.safe(method))
+        self.result_menu.setMenu(menu)
+        self.result_menu.setEnabled(False)
+        row.addWidget(self.result_menu)
+        row.addStretch()
+        for title, callback in (('Check Plan', self.check), ('Run Analysis', self.launch)):
+            button = W.QPushButton(title)
+            button.clicked.connect(lambda checked=False, method=callback: self.safe(method))
+            row.addWidget(button)
+
+    def update_backend_controls(self):
+        mode = self.engine.currentData()
+        self.precision.setEnabled(mode in ('aer', 'aer_gpu', 'cuquantum_tn', 'cuquantum_mps'))
+        self.bond_cap.setEnabled(mode in ('aer_mps', 'cuquantum_mps'))
 
     def safe(self, callback):
         try:
@@ -54,13 +106,14 @@ class QuantumDialog(W.QDialog):
             self.show_error(str(error), callback.__name__.capitalize() + ' failed', 'ATL-Q-' + callback.__name__.upper())
 
     def show_error(self, message, heading='Analysis failed', code='ATL-Q-RUN'):
-        self.scientific_status.setText(f"[{code}] {heading.rstrip('.')}. See the details below.")
+        self.scientific_status.setText(f"[{code}] {heading.rstrip('.')}. See Details.")
         self.output.appendPlainText(f"\n[{code}] {heading.rstrip('.')}\n{message}")
+        self.tabs.setCurrentWidget(self.output)
 
     def settings(self):
-        return Settings(engine=self.engine.currentText(),counting_mode=self.counting.currentText(),precision=self.precision.currentText(),
+        return Settings(engine=self.engine.currentData(),counting_mode=self.counting.currentData(),precision=self.precision.currentText(),
             mps_max_bond_dimension=self.bond_cap.value() or None,
-            stop_policy=self.stop.currentText(),noise_probability=self.noise.value(),**{k:v.value() for k,v in self.fields.items()})
+            stop_policy=self.stop.currentData(),noise_probability=self.noise.value(),**{k:v.value() for k,v in self.fields.items()})
 
     def selected(self):
         if self.network.currentIndex() < 0:
@@ -82,7 +135,7 @@ class QuantumDialog(W.QDialog):
             from .quantum.adapter import QuantumNetwork
             from .quantum.ross.circuits import search_circuit
             if not self.backend_name:raise ValueError('Connect your IBM account and select a QPU first')
-            if settings.counting_mode!='qpe_aer':raise ValueError('Select qpe_aer for actual QPE circuits on IBM')
+            if settings.counting_mode!='qpe_aer':raise ValueError('Select Phase-estimation circuit under Advanced for IBM Quantum hardware')
             circuit,_=search_circuit(QuantumNetwork(net),settings.T,[],0)
             prepared=self.account.prepare(circuit,self.backend_name,settings.shots)
             summary=json.dumps(prepared[2],indent=2)
@@ -98,6 +151,7 @@ class QuantumDialog(W.QDialog):
 
     def complete(self,result):
         self.result=result
+        self.result_menu.setEnabled(True)
         status=result.get('status','')
         completeness={
             'complete_classically_certified':'Classical coverage audit certified completeness at the configured horizon.',
@@ -122,6 +176,7 @@ class QuantumDialog(W.QDialog):
         self.output.setPlainText(json.dumps({'network_hash':self.result['network_hash'],
             'classical':rows,'classical_unresolved':result.unresolved,'quantum':self.result['cycles'],
             'quantum_status':self.result['status'],'quantum_basin_sizes':None},indent=2))
+        self.tabs.setCurrentWidget(self.output)
 
     def export(self):
         if not self.result: raise ValueError('No quantum result to export')

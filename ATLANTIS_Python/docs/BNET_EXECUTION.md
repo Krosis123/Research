@@ -23,7 +23,7 @@ timeout 295s "$aer" -m atlantis.bnet_cli model.bnet --config run-inputs.json \
   --mode auto --starts 8 --horizon 256 --seed 42 --memory-mib 4096 --output result.json
 ```
 
-The installed `atlantis-bnet` entry point and `python -m atlantis.cli bnet` accept the same arguments. In the desktop app, open **BNET GPU Attractor Discovery** from the main window context menu. Select the model and configuration files, review the resource plan, run, and export the result as JSON. On Windows the dialog defaults to the Ubuntu WSL distribution. The Windows desktop sends the job to the same public CLI in the existing WSL Aer or cuTensorNet environment. Clear the WSL field to use the local Python process. The command line is available without the desktop dependencies.
+The installed `atlantis-bnet` entry point and `python -m atlantis.cli bnet` accept the same arguments. In the desktop app, open **BNET GPU Discovery** from the main window. Select the model and any configuration file, then check the plan or run discovery. **Details** contains the full record, which you can save with **Export JSON**. On Windows the dialog defaults to the Ubuntu WSL distribution and sends the job to the same CLI in the existing WSL Aer or cuTensorNet environment. To use the local Python process, clear the WSL field in **Advanced**. The command line is available without the desktop dependencies.
 
 | Mode | Work performed |
 |---|---|
