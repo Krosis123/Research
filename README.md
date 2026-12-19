@@ -1,0 +1,11 @@
+# ATLANTIS
+
+ATLANTIS is a desktop tool for exploring regulatory networks. It can load a model, find attractors from initial states, and visualize the results. The research branch also contains experiments with reversible circuits and GPU-based quantum simulation.
+
+| Where to start | What you’ll find |
+| --- | --- |
+| [Install and run](docs/RUN_ATLANTIS.md) | Windows setup and a yeast example you can run from the desktop |
+| [Project updates](docs/PROJECT_UPDATES.md) | Dated milestones and links to their evidence |
+| [Research summary](https://github.com/Krosis123/Research/blob/d63a001/ATLANTIS_Python/docs/final-quantum-audit/README.md) | Conclusions, limitations, and links to the study guide and reproduction records |
+
+The [audited research branch](https://github.com/Krosis123/Research/tree/local-gpu-scaling) contains the current implementation and benchmark records. The original toolbox was developed by the Biomedical Informatics Research Laboratory at LUMS, Pakistan. [License](ATLANTIS_Python/LICENSE)
