@@ -25,10 +25,12 @@ def main(argv=None):
     parser.add_argument("--distribution", choices=("uniform", "zero", "boolean", "threshold"), default="uniform")
     parser.add_argument("--compiler", choices=("anf", "adaptive"), default="anf")
     parser.add_argument("--confidence", type=float, default=.95)
-    parser.add_argument("--allow-classical-rules", action="store_true")
     for field in fields(BnetSettings):
-        if type(field.default) is int:
-            parser.add_argument("--"+field.name.replace("_", "-"), type=int, default=field.default)
+        flag = "--" + field.name.replace("_", "-")
+        if type(field.default) is bool:
+            parser.add_argument(flag, action="store_true", default=field.default)
+        elif type(field.default) is int:
+            parser.add_argument(flag, type=int, default=field.default)
     parser.add_argument("--plan", action="store_true", help="Show estimates without launching GPU circuits")
     parser.add_argument("--output", type=Path, help="Write the complete JSON result to this file")
     args = parser.parse_args(argv)

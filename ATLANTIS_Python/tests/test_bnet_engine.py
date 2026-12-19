@@ -59,6 +59,23 @@ def test_multiple_start_auto_plan_requires_direct_execution(tmp_path, monkeypatc
         assert plan["selected_mode"] == expected
 
 
+def test_cli_parses_all_boolean_settings(tmp_path, monkeypatch, capsys):
+    from atlantis import bnet_cli
+
+    path = model(tmp_path, "A,!A\n")
+    received = []
+
+    def plan(network, settings):
+        received.append((settings.allow_classical_rules, settings.retain_fixed_controls))
+        return {"selected_mode": settings.mode}
+
+    monkeypatch.setattr(bnet_cli, "plan_bnet", plan)
+    assert bnet_cli.main([str(path), "--plan"]) == 0
+    assert bnet_cli.main([str(path), "--plan", "--allow-classical-rules", "--retain-fixed-controls"]) == 0
+    assert received == [(False, False), (True, True)]
+    assert '"selected_mode": "auto"' in capsys.readouterr().out
+
+
 def test_grouped_compilation_invariant_under_renaming_and_reordering(tmp_path):
     from qiskit.quantum_info import Statevector
     from atlantis.quantum.ross.grouped import grouped_circuit
