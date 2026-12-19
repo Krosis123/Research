@@ -69,18 +69,24 @@ def bnet_attractor_figure(result, index=0):
 
 
 def bnet_network_figure(result, edges, state=None):
+    return compact_network_figure(result["state_order"], edges, state=state,
+                                  fixed_inputs=result.get("fixed_inputs", {}))
+
+
+def compact_network_figure(names, edges, *, state=None, fixed_inputs=None, weights=None, positions=None):
     """Render every variable and directed regulatory dependency in model order."""
-    names = result["state_order"]
     graph = nx.DiGraph()
     graph.add_nodes_from(range(len(names)))
     graph.add_edges_from(edges)
-    positions = nx.spring_layout(graph, seed=42, iterations=25, weight=None)
+    positions = positions if positions is not None else nx.spring_layout(graph, seed=42, iterations=25, weight=None)
     xy = np.asarray([positions[index] for index in graph])
     figure = Figure(figsize=(9, 7), layout="constrained")
     ax = figure.add_subplot()
     size = 12 if len(names) > 100 else 42
-    nx.draw_networkx_edges(graph, positions, ax=ax, node_size=size, edge_color="#738596",
-                           width=.55, alpha=.40, arrows=len(names) <= 60)
+    edge_colors = "#738596" if weights is None else [
+        "#468265" if weight > 0 else "#a45555" for weight in weights]
+    nx.draw_networkx_edges(graph, positions, edgelist=edges, ax=ax, node_size=size,
+                           edge_color=edge_colors, width=.55, alpha=.40, arrows=len(names) <= 60)
     if state is None:
         ax.scatter(*xy.T, s=size, color="#316894", zorder=3)
     else:
@@ -101,7 +107,7 @@ def bnet_network_figure(result, edges, state=None):
         label = names[index]
         if state is not None:
             label += " · On" if state[index] else " · Off"
-        if names[index] in result.get("fixed_inputs", {}):
+        if fixed_inputs and names[index] in fixed_inputs:
             label += " · Fixed input"
         return label
 
@@ -267,7 +273,18 @@ def graphviz_figure(dot,engine='dot',title='Regulatory Network'):
 def network_figure(network,layout='spring',labels=True):
     if layout in ('dot','neato','fdp','sfdp','circo','twopi','osage'):
         return graphviz_figure(network_dot(network,labels),layout,network.name)
-    g=nx.from_numpy_array(network.adjacency,create_using=nx.DiGraph)
+    adjacency = network.adjacency
+    if layout == 'spring' and network.n >= 100:
+        sources, targets = np.nonzero(adjacency)
+        edges = list(zip(sources, targets, strict=True))
+        weight = adjacency[sources, targets] if network.weights is not None else None
+        positions = {i: network.positions[name] for i, name in enumerate(network.names)} if network.positions else None
+        figure = compact_network_figure(network.names, edges, fixed_inputs=network.clamped,
+                                        weights=weight, positions=positions)
+        figure.atlantis_data['positions'] = dict(zip(
+            network.names, figure.atlantis_data['positions'].tolist(), strict=True))
+        return figure
+    g=nx.from_numpy_array(adjacency,create_using=nx.DiGraph)
     if network.positions:
         pos={i:np.asarray(network.positions[n]) for i,n in enumerate(network.names)}
     elif layout=='circular': pos=nx.circular_layout(g)

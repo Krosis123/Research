@@ -239,6 +239,7 @@ def export_results(folder,network,deterministic=None,probabilistic=None):
             'iterations':r.iterations,'converged':r.converged,'noise':r.noise,
             'degradation':r.degradation,'error':r.error,'pruned':r.pruned,
             'convergence_criterion':'historical 98% componentwise change',
+            'trajectory': r.trajectory.tolist() if r.trajectory is not None else None,
             'flux_residual_inf':r.flux_residual_inf},indent=2))
         if r.trajectory is not None:
             write_rows(p/'Trajectory.csv',[['State Index','Probability']+network.names]+[[int(i)+1,float(r.probabilities[i])]+r.states[i].tolist() for i in r.trajectory])

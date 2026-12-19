@@ -355,10 +355,22 @@ class Application(W.QMainWindow):
     def generate_states(self,parent):
         d=self.dialog('GenerateStates')
         d.controls['PruneStateSpace'].setVisible(parent.guide_name=='ProbabilisticAnalysisMenu')
+        sample_size = d.controls['EditSampleSize']
+        def update_sample_size():
+            sample_size.setEnabled(d.checked('RandomSample'))
+        d.bind('AllCombinations', update_sample_size)
+        d.bind('RandomSample', update_sample_size)
+        update_sample_size()
         def done():
             n=self.networks[0].n
-            if d.checked('RandomSample'): states=random_states(n,int(d.text('EditSampleSize')))
-            else: states=all_states(n)
+            if d.checked('RandomSample'):
+                try:
+                    count = int(d.text('EditSampleSize'))
+                except ValueError:
+                    raise ValueError('Enter a whole number for the sample size.') from None
+                states = random_states(n, count)
+            else:
+                states = all_states(n)
             self.states=states; self.prune=d.checked('PruneStateSpace')
             parent.console(f'{len(states):,} initial states ready.'); d.accept()
         d.bind('Ok',done)
@@ -383,7 +395,12 @@ class Application(W.QMainWindow):
             p=self.file('Select Trajectory Bounds','Trajectory bounds (*.csv *.txt *.mat)')
             if p: d.bounds=io.load_states(p,self.networks[0].n); d.set_text('BrowseFile3',Path(p).name)
         d.bind('CustomStates',custom); d.bind('BrowseFixNodeStates',fixed); d.bind('BrowseCellFateLogic',fate)
-        if probabilistic: d.bind('BrowseTrajectoryBounds',bounds)
+        if probabilistic:
+            def update_trajectory_picker():
+                d.controls['BrowseTrajectoryBounds'].setEnabled(d.checked('MapTrajectory'))
+            d.bind('MapTrajectory', update_trajectory_picker)
+            d.bind('BrowseTrajectoryBounds', bounds)
+            update_trajectory_picker()
         d.bind('Ok',lambda:self.run_analysis(d,probabilistic))
 
     def run_analysis(self,d,probabilistic):
@@ -490,11 +507,22 @@ class Application(W.QMainWindow):
         d=self.dialog('NetworkSketchingOptions')
         def done():
             graphviz=d.checked('GraphViz'); d.accept()
-            if graphviz: self.graphviz_menu()
+            if graphviz:
+                self.graphviz_menu()
+                return
+            networks = list(self.networks)
+            def draw():
+                return [(net, network_figure(net)) for net in networks]
+            def show(figures):
+                for net, figure in figures:
+                    net.positions = figure.atlantis_data['positions']
+                    window = self.show_figure(figure, 'ATLANTIS - '+net.name)
+                    if 'regulatory_edges' in figure.atlantis_data:
+                        window.statusBar().showMessage('Hover over a circle for its node name. Use the toolbar to zoom or save.')
+            if any(net.n >= 100 for net in networks):
+                self.start_job(lambda *_: draw(), show)
             else:
-                for net in self.networks:
-                    fig=network_figure(net); net.positions=fig.atlantis_data['positions']
-                    self.show_figure(fig,'ATLANTIS - '+net.name)
+                show(draw())
         d.bind('Ok',done)
 
     def graphviz_menu(self):
@@ -530,6 +558,27 @@ class Application(W.QMainWindow):
         has_fates=any(bool(r.get('deterministic') and r['deterministic'].fate_propensities) for r in self.results.values())
         for tag,available in [('CheckBasinValues',has_det),('CheckTreeMap',has_fates),('CheckPELandscape',has_prob),('CheckProbabilityLandscape',has_prob)]:
             d.controls[tag].setEnabled(available); d.controls[tag].setChecked(available and tag in ('CheckBasinValues','CheckTreeMap'))
+        choices = ('CheckBasinValues', 'CheckPELandscape', 'CheckProbabilityLandscape')
+        def update_plot_options():
+            landscape = any(d.checked(tag) for tag in choices)
+            treemap = d.checked('CheckTreeMap')
+            groups = (
+                (landscape, ('SammonProjection', 'NaiveProjection', 'EditAttractorLandscapeTitle',
+                             'AnnotateAttractors', 'SelectedColorSchemeAttractorLandscape', 'ShowToolTip',
+                             'ExportAttractorLandscape', 'GroupCyclicAttractors')),
+                (d.checked('CheckPELandscape'), ('SelectedNoiseReductionFactor',)),
+                (landscape and d.checked('ExportAttractorLandscape'),
+                 ('EditResolutionAttractorLandscape', 'EditFormatAttractorLandscape')),
+                (treemap, ('EditTreemapTitle', 'SelectedColorSchemeTreeMap', 'AnnotateBoxes', 'ExportTreeMap')),
+                (treemap and d.checked('ExportTreeMap'), ('EditResolutionTreemap', 'EditFormatTreeMap')),
+                (landscape or treemap, ('Plot',)),
+            )
+            for enabled, tags in groups:
+                for tag in tags:
+                    d.controls[tag].setEnabled(enabled)
+        for tag in (*choices, 'CheckTreeMap', 'ExportAttractorLandscape', 'ExportTreeMap'):
+            d.bind(tag, update_plot_options)
+        update_plot_options()
         d.bind('SammonProjection',lambda:self.select_sammon_states(d))
         d.bind('Reset',lambda:self.plot_cache.clear()); d.bind('Plot',lambda:self.plot_from_dialog(d))
 
@@ -569,7 +618,9 @@ class Application(W.QMainWindow):
             if method=='sammon' and len(states)>4096:
                 raise MemoryError('Sammon uses dense pairwise distances. Use the state-space selection dialog or explicitly load a smaller state space.')
             requests.append((net,states,det,prob))
-        options={'mapping':method,'factor':int(d.text('SelectedNoiseReductionFactor')),'cmap':d.text('SelectedColorSchemeAttractorLandscape'),'annotate':d.checked('AnnotateAttractors'),'group':d.checked('GroupCyclicAttractors'),'title':d.text('EditAttractorLandscapeTitle'),'tooltips':d.checked('ShowToolTip')}
+        # The original menu's levels 1–10 select odd exponents 3–21.
+        factor = 2*int(d.text('SelectedNoiseReductionFactor')) + 1
+        options={'mapping':method,'factor':factor,'cmap':d.text('SelectedColorSchemeAttractorLandscape'),'annotate':d.checked('AnnotateAttractors'),'group':d.checked('GroupCyclicAttractors'),'title':d.text('EditAttractorLandscapeTitle'),'tooltips':d.checked('ShowToolTip')}
         tree_options=(d.text('SelectedColorSchemeTreeMap'),d.checked('AnnotateBoxes'),d.text('EditTreemapTitle'))
         def work(progress,cancel):
             output=[]
@@ -590,7 +641,7 @@ class Application(W.QMainWindow):
             for name,kind,fig in output:
                 if kind!='fate': self.plot_cache[(name,method)]=fig.atlantis_data
                 self.show_figure(fig,'ATLANTIS - '+name+' - '+kind.title()+' Landscape')
-            wants_export=d.checked('ExportTreeMap') or d.checked('ExportAttractorLandscape')
+            wants_export=(tree and d.checked('ExportTreeMap')) or (selected and d.checked('ExportAttractorLandscape'))
             if wants_export:
                 folder=W.QFileDialog.getExistingDirectory(d,'Export Figures')
                 if folder:
@@ -625,20 +676,60 @@ class Application(W.QMainWindow):
     def open_results(self):
         import json
         from .analysis import Attractor,DeterministicResult,ProbabilisticResult
-        folder=W.QFileDialog.getExistingDirectory(self,'Select Exported Result Folder (containing network.json)')
+        folder=W.QFileDialog.getExistingDirectory(self,'Select Exported Results Folder')
         if not folder:return
-        p=Path(folder); net=io.load_network(p/'network.json'); self.set_network(net); results={}
+        p = Path(folder)
+        if not (p/'network.json').is_file():
+            folders = [child.name for child in sorted(p.iterdir())
+                       if child.is_dir() and (child/'network.json').is_file()
+                       and ((child/'deterministic.json').is_file() or (child/'Probabilistic Results.mat').is_file())]
+            if not folders:
+                raise ValueError('Choose an ATLANTIS export folder or its parent folder.')
+            if len(folders) == 1:
+                p /= folders[0]
+            else:
+                name, accepted = W.QInputDialog.getItem(
+                    self, 'Open Saved Results', 'Choose a network export', folders, editable=False)
+                if not accepted:
+                    return
+                p /= name
+        net = io.load_network(p/'network.json')
+        results = {}
+        initial = None
         if (p/'deterministic.json').exists():
             meta=json.loads((p/'deterministic.json').read_text()); states=io.load_states(p/'Network State List DA.mat',net.n)
             attrs=[Attractor(np.array(a['states'],dtype=np.uint8),a['basin'],a['fate']) for a in meta['attractors']]
-            fates={}
-            for a in attrs:fates[a.fate]=fates.get(a.fate,0)+a.basin
+            fate_file = p/'Cell Fate Propensites.csv'
+            if fate_file.is_file():
+                fates = {name: float(probability) for name, probability in io.read_rows(fate_file)[1:]}
+            else:
+                fates = {}
+                for a in attrs:
+                    if a.fate:
+                        fates[a.fate] = fates.get(a.fate, 0) + a.basin
             results['deterministic']=DeterministicResult(states,attrs,np.full(len(states),-1),meta['unresolved'],meta['search_duration'],fates)
-            self.states=states
+            initial = states
         if (p/'Probabilistic Results.mat').exists():
             data=io.load_mat(p/'Probabilistic Results.mat'); m=json.loads((p/'probabilistic.json').read_text())
             states = np.asarray(data['states'], dtype=np.uint8).reshape(-1, net.n)
-            results['probabilistic']=ProbabilisticResult(states,np.atleast_2d(data['StateTransitionProbabilities']),np.atleast_1d(data['SteadyStateProbabilities']),m['iterations'],m['converged'],m['noise'],m['degradation'],m['error'],m['pruned'])
+            fate_file = p/'Steady State Probabilities.csv'
+            fates = [row[1] for row in io.read_rows(fate_file)[1:]] if fate_file.is_file() else []
+            if fates and len(fates) != len(states):
+                raise ValueError('Saved cell fates do not match the analyzed states.')
+            if not any(fates):
+                fates = []
+            trace_file = p/'Trajectory.csv'
+            trace = m.get('trajectory')
+            if 'trajectory' not in m and trace_file.is_file():
+                trace = [int(row[0])-1 for row in io.read_rows(trace_file)[1:]]
+            trajectory = np.asarray(trace, dtype=int) if trace is not None else None
+            if trajectory is not None and (not len(trajectory) or np.any((trajectory < 0) | (trajectory >= len(states)))):
+                raise ValueError('Saved trajectory indices do not match the analyzed states.')
+            results['probabilistic']=ProbabilisticResult(states,np.atleast_2d(data['StateTransitionProbabilities']),np.atleast_1d(data['SteadyStateProbabilities']),m['iterations'],m['converged'],m['noise'],m['degradation'],m['error'],m['pruned'],fates,trajectory)
+        if not results:
+            raise ValueError('The selected folder contains no saved analysis results.')
+        self.set_network(net)
+        self.states = initial
         self.results={net.name:results}; self.update_enabled()
 
     def closeEvent(self,event):

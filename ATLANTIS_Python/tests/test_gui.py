@@ -217,6 +217,65 @@ def test_gui_plot_worker(qtapp,yeast,yeast_states,monkeypatch):
     w.close()
 
 
+def test_landscape_controls_use_upstream_energy_levels(qtapp, yeast, yeast_states, monkeypatch):
+    from atlantis.plots import landscape_values
+
+    probability = probabilistic_analysis(yeast, yeast_states, max_steps=40, prune=True)
+    window = Application()
+    window.set_network(yeast)
+    window.results = {yeast.name: {'probabilistic': probability}}
+    window.visualize()
+    dialog = window.dialogs[-1]
+    assert not dialog.controls['Plot'].isEnabled()
+    assert not dialog.controls['SelectedNoiseReductionFactor'].isEnabled()
+    dialog.controls['CheckPELandscape'].click()
+    assert dialog.controls['Plot'].isEnabled()
+    assert dialog.controls['SelectedNoiseReductionFactor'].isEnabled()
+    assert dialog.controls['SelectedColorSchemeAttractorLandscape'].isEnabled()
+    assert dialog.text('SelectedNoiseReductionFactor') == '8'
+    dialog.controls['ExportAttractorLandscape'].click()
+    assert dialog.controls['EditFormatAttractorLandscape'].isEnabled()
+    dialog.controls['ExportAttractorLandscape'].click()
+    monkeypatch.setattr(window, 'start_job', lambda work, complete, _: complete(work(None, None)))
+    window.plot_from_dialog(dialog)
+    figure = window.windows[-1].figure
+    values, _, _ = landscape_values(probability.states, 'energy', probabilistic=probability, factor=17)
+    np.testing.assert_allclose(figure.atlantis_data['values'], values)
+    dialog.controls['CheckPELandscape'].click()
+    assert not dialog.controls['SelectedNoiseReductionFactor'].isEnabled()
+    assert not dialog.controls['Plot'].isEnabled()
+    window.close()
+
+
+def test_analysis_enables_random_sample_size_and_trajectory_picker(qtapp, yeast, yeast_states, tmp_path, monkeypatch):
+    from atlantis.io import save_states
+
+    window = Application()
+    window.set_network(yeast)
+    window.analysis_menu(True)
+    dialog = window.dialogs[-1]
+    picker = dialog.controls['BrowseTrajectoryBounds']
+    assert not picker.isEnabled()
+    dialog.controls['MapTrajectory'].click()
+    assert picker.isEnabled()
+    bounds = tmp_path / 'trajectory.mat'
+    save_states(bounds, yeast_states[:2])
+    monkeypatch.setattr(window, 'file', lambda *args: str(bounds))
+    picker.click()
+    np.testing.assert_array_equal(dialog.bounds, yeast_states[:2])
+    dialog.controls['MapTrajectory'].click()
+    assert not picker.isEnabled()
+    dialog.controls['GenerateStates'].click()
+    states_dialog = window.dialogs[-1]
+    assert not states_dialog.controls['EditSampleSize'].isEnabled()
+    states_dialog.controls['RandomSample'].click()
+    assert states_dialog.controls['EditSampleSize'].isEnabled()
+    states_dialog.set_text('EditSampleSize', '16')
+    states_dialog.controls['Ok'].click()
+    assert window.states.shape == (16, yeast.n)
+    window.close()
+
+
 def test_figure_controls(qtapp,yeast,yeast_states):
     d=deterministic_analysis(yeast,yeast_states,200);f=landscape_figure(yeast_states,'basin',d,seed=83)
     w=FigureWindow(f);w.show();qtapp.processEvents()
@@ -230,9 +289,37 @@ def test_figure_controls(qtapp,yeast,yeast_states):
 def test_result_reopening(qtapp,yeast,yeast_states,tmp_path,monkeypatch):
     from atlantis.io import export_results
     d=deterministic_analysis(yeast,yeast_states,200)
-    export_results(tmp_path,yeast,d)
-    w=Application();monkeypatch.setattr(W.QFileDialog,'getExistingDirectory',lambda *a,**k:str(tmp_path))
-    w.open_results();assert len(w.results[yeast.name]['deterministic'].attractors)==7;w.close()
+    probability = probabilistic_analysis(yeast, yeast_states, max_steps=15, prune=True)
+    probability.fates = ['Example fate'] + ['']*(len(probability.states)-1)
+    probability.trajectory = np.array([0, 3, 1])
+    export_results(tmp_path / 'Yeast', yeast, d, probability)
+    window = Application()
+    monkeypatch.setattr(W.QFileDialog, 'getExistingDirectory', lambda *args: str(tmp_path))
+    window.open_results()
+    assert len(window.results[yeast.name]['deterministic'].attractors) == 7
+    assert not window.results[yeast.name]['deterministic'].fate_propensities
+    reopened = window.results[yeast.name]['probabilistic']
+    assert reopened.fates == probability.fates
+    np.testing.assert_array_equal(reopened.trajectory, probability.trajectory)
+    window.close()
+
+
+def test_large_network_sketch_before_analysis(qtapp, monkeypatch):
+    from atlantis.expressions import from_expressions
+
+    network = from_expressions({f'N{i}': f'N{i+1}' if i < 103 else '0' for i in range(105)})
+    window = Application()
+    window.set_network(network)
+    window.sketch_network()
+    dialog = window.dialogs[-1]
+    dialog.controls['BioGraph'].setChecked(True)
+    monkeypatch.setattr(window, 'start_job', lambda work, complete: complete(work(None, None)))
+    dialog.controls['Ok'].click()
+    figure = window.windows[-1].figure
+    assert figure.atlantis_data['regulatory_edges'].shape == (103, 2)
+    assert len(figure.atlantis_data['positions']) == 105
+    assert figure.axes[0].format_coord(*figure.atlantis_data['positions']['N104']) == 'N104'
+    window.close()
 
 
 def test_native_graphviz_svg_viewer(qtapp,yeast,tmp_path):

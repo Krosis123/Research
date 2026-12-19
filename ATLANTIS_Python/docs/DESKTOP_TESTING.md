@@ -9,6 +9,8 @@ Use the `desktop-ui` branch and run the Windows setup in the [installation guide
 3. Use **Visualize Results** to inspect a basin-size figure. Use **Export Results** to save the analysis, then reopen the exported folder with **Results → Open Saved Results**.
 4. Use **Network → Sketch Network** to open a diagram. This uses the existing sketch workflow.
 
+The landscape dialog enables projection, annotation, colors and figure export when you select a compatible plot. Select **Random Sampling** in **Generate States** to enter a sample size. In probabilistic analysis, **Find Transient States** enables the trajectory-bounds picker. You can reopen a classical run from its export folder or the parent folder and recover its saved cell fates and trajectory.
+
 ## Quantum analysis
 
 Open **Quantum Analysis** after loading a model. **Setup** holds the backend, evolution steps, and shots. **Advanced** holds counting, resource limits, and provider options. Use **Check Plan** before launching. **Details** shows raw output, and the **Results** button offers comparison, plotting, and export once a run is available.
