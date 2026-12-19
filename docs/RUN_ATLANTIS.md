@@ -39,4 +39,4 @@ Run the same environment and launch commands from `ATLANTIS-desktop\ATLANTIS_Pyt
 
 ## Optional GPU research
 
-The audited GPU setup uses WSL2, an NVIDIA GPU, and separate simulator environments. The audit used an RTX 4060 Laptop GPU. [BNET setup and commands](https://github.com/Krosis123/Research/blob/d63a001/ATLANTIS_Python/docs/BNET_EXECUTION.md) · [Benchmark reproduction](https://github.com/Krosis123/Research/blob/d63a001/ATLANTIS_Python/docs/final-quantum-audit/REPRODUCTION.md)
+The GPU setup uses WSL2, an NVIDIA GPU, and separate simulator environments. For interactive BNET runs, use the desktop preview checkout. The original benchmarks ran on an RTX 4060 Laptop GPU. [BNET setup and commands](https://github.com/Krosis123/Research/blob/desktop-ui/ATLANTIS_Python/docs/BNET_EXECUTION.md) · [Benchmark reproduction](https://github.com/Krosis123/Research/blob/d63a001/ATLANTIS_Python/docs/final-quantum-audit/REPRODUCTION.md)
