@@ -239,7 +239,7 @@ def test_gui_quantum_end_to_end(qtapp,monkeypatch,tmp_path):
     monkeypatch.setattr(ui,'execute',lambda net,s,progress,cancel:execute(net,s,progress,cancel,store))
     failures=[];monkeypatch.setattr(W.QMessageBox,'warning',lambda *a:failures.append(a[-1]))
     w=Application();w.set_network(rossini());w.quantum_analysis();d=w.dialogs[-1]
-    d.engine.setCurrentText('aer');d.launch()
+    d.engine.setCurrentIndex(d.engine.findData('aer'));d.launch()
     deadline=time.monotonic()+40
     while w.job.isRunning() and time.monotonic()<deadline:qtapp.processEvents();time.sleep(.01)
     qtapp.processEvents()
