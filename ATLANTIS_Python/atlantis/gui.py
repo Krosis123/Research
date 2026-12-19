@@ -38,6 +38,7 @@ class Application(W.QMainWindow):
         self.examples = Path(__file__).resolve().parent.parent / 'examples'
         self.last_directory = str(self.examples)
         self.saved_mapping = None
+        self.bnet_result = None
         self.controls = {}
         self.build_home()
         self.build_menus()
@@ -77,9 +78,15 @@ class Application(W.QMainWindow):
         layout.addWidget(analysis)
 
         results = W.QGroupBox('Results')
-        results_layout = W.QHBoxLayout(results)
-        results_layout.addWidget(self.home_button('Visualize Results…', self.visualize, 'VisualizeResults'))
-        results_layout.addWidget(self.home_button('Export Results…', self.export_results, 'ExportResults'))
+        results_layout = W.QVBoxLayout(results)
+        self.results_status = W.QLabel()
+        self.results_status.setTextFormat(QtCore.Qt.TextFormat.PlainText)
+        self.results_status.setWordWrap(True)
+        results_layout.addWidget(self.results_status)
+        result_actions = W.QHBoxLayout()
+        result_actions.addWidget(self.home_button('Visualize Results…', self.visualize, 'VisualizeResults'))
+        result_actions.addWidget(self.home_button('Export Results…', self.export_results, 'ExportResults'))
+        results_layout.addLayout(result_actions)
         layout.addWidget(results)
         layout.addStretch()
 
@@ -108,6 +115,7 @@ class Application(W.QMainWindow):
             )),
             ('&Results', (
                 ('Open Saved Results…', self.open_results, None),
+                ('Open BNET Results JSON…', self.open_bnet_results, None),
                 ('Recover Classical Job…', self.recover_classical_job, None),
                 ('Load Saved Mapping…', self.load_mapping, None),
             )),
@@ -134,8 +142,33 @@ class Application(W.QMainWindow):
     def bnet_quantum(self):
         from .bnet_ui import BnetDialog
         dialog = BnetDialog(self)
+        dialog.completed.connect(self.set_bnet_result)
         self.dialogs.append(dialog)
         dialog.show()
+
+    def set_bnet_result(self, result):
+        self.bnet_result = result
+        self.update_enabled()
+
+    def open_bnet_results(self):
+        from .bnet_ui import load_bnet_result
+        source = self.file('Open BNET Results JSON', 'BNET results (*.json)')
+        if source:
+            self.set_bnet_result(load_bnet_result(source))
+
+    def bnet_result_label(self):
+        name = (self.bnet_result.get('provenance') or {}).get('basename') or 'BNET model'
+        return f'BNET GPU · {name}'
+
+    def choose_bnet_results(self):
+        if self.bnet_result is None:
+            return False
+        if not any(self.results.values()):
+            return True
+        choices = [self.bnet_result_label(), 'Classical analysis']
+        selected, accepted = W.QInputDialog.getItem(
+            self, 'Results', 'Choose the analysis results', choices, editable=False)
+        return selected == choices[0] if accepted else None
 
     def quantum_analysis(self):
         if not self.networks:
@@ -148,8 +181,15 @@ class Application(W.QMainWindow):
         for tag in ('ModifyNetwork', 'SketchNetwork', 'DeterministicAnalysis', 'SaveNetwork', 'SaveDot', 'ConfigureInputs'):
             self.controls[tag].setEnabled(loaded)
         self.controls['ProbabilisticAnalysis'].setEnabled(loaded and self.networks[0].weights is not None)
+        classical_results = any(self.results.values())
         for tag in ('VisualizeResults', 'ExportResults'):
-            self.controls[tag].setEnabled(any(self.results.values()))
+            self.controls[tag].setEnabled(classical_results or self.bnet_result is not None)
+        self.results_status.setVisible(self.bnet_result is not None)
+        if self.bnet_result is not None:
+            label = self.bnet_result_label()
+            if classical_results:
+                label += ' · Classical results also available'
+            self.results_status.setText(label)
         if loaded:
             network = self.networks[0]
             kind = 'weighted' if network.weights is not None else 'rule-based'
@@ -439,7 +479,7 @@ class Application(W.QMainWindow):
             for i,row in enumerate(rows):
                 for j,value in enumerate(row): table.setItem(i,j,W.QTableWidgetItem(f'{value:.12g}' if isinstance(value,float) else str(value)))
             table.setEditTriggers(W.QAbstractItemView.NoEditTriggers); table.resizeColumnsToContents()
-            export=W.QPushButton('Export Results...'); export.clicked.connect(lambda:self.safe(self.export_results)); layout.addWidget(export); d.resize(950,450); d.show(); self.windows.append(d)
+            export=W.QPushButton('Export Results...'); export.clicked.connect(lambda:self.safe(self.export_classical_results)); layout.addWidget(export); d.resize(950,450); d.show(); self.windows.append(d)
 
     def show_figure(self,fig,title):
         w=FigureWindow(fig,title,self); w.show(); self.windows.append(w); return w
@@ -476,6 +516,12 @@ class Application(W.QMainWindow):
         d.bind('Draw',draw)
 
     def visualize(self):
+        bnet = self.choose_bnet_results()
+        if bnet is None:
+            return
+        if bnet:
+            self.visualize_bnet()
+            return
         if not self.results: raise ValueError('Perform an analysis first')
         d=self.dialog('VisualizeResultsMenu'); d.set_text('Reset','Reset')
         has_det=any('deterministic' in r for r in self.results.values()); has_prob=any('probabilistic' in r for r in self.results.values())
@@ -484,6 +530,29 @@ class Application(W.QMainWindow):
             d.controls[tag].setEnabled(available); d.controls[tag].setChecked(available and tag in ('CheckBasinValues','CheckTreeMap'))
         d.bind('SammonProjection',lambda:self.select_sammon_states(d))
         d.bind('Reset',lambda:self.plot_cache.clear()); d.bind('Plot',lambda:self.plot_from_dialog(d))
+
+    def visualize_bnet(self):
+        from .plots import bnet_attractor_figure
+
+        result = self.bnet_result
+        attractors = result['attractors']
+        if not attractors:
+            message = 'The run found no verified attractors.'
+            if result.get('unresolved_trajectories') is not None:
+                message += f" {result['unresolved_trajectories']} trajectories were unresolved."
+            W.QMessageBox.information(self, self.bnet_result_label(), message)
+            return
+        index = 0
+        if len(attractors) > 1:
+            labels = [f"Attractor {i} · period {cycle['period']}" for i, cycle in enumerate(attractors, 1)]
+            selected, accepted = W.QInputDialog.getItem(
+                self, 'BNET attractors', 'Choose an attractor', labels, editable=False)
+            if not accepted:
+                return
+            index = labels.index(selected)
+        figure = bnet_attractor_figure(result, index)
+        window = self.show_figure(figure, f'{self.bnet_result_label()} · Attractor {index + 1}')
+        window.statusBar().showMessage('Hover over a cell to see the variable and its state. Use the toolbar to zoom or save.')
 
     def select_sammon_states(self,parent):
         if not parent.checked('SammonProjection'): return
@@ -548,6 +617,16 @@ class Application(W.QMainWindow):
         self.start_job(work,complete,d)
 
     def export_results(self):
+        bnet = self.choose_bnet_results()
+        if bnet is None:
+            return
+        if bnet:
+            from .bnet_ui import export_bnet_result
+            export_bnet_result(self, self.bnet_result)
+            return
+        self.export_classical_results()
+
+    def export_classical_results(self):
         if not self.results: raise ValueError('No analysis results available')
         folder=W.QFileDialog.getExistingDirectory(self,'Export Analysis Results')
         if folder:

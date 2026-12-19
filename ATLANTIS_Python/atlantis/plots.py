@@ -12,6 +12,56 @@ from .projection import sammon_mapping,natural_neighbor,naive_grid
 from .geometry import treemap,group_cyclic
 
 
+def bnet_attractor_figure(result, index=0):
+    """Plot the observed binary states of one verified BNET attractor."""
+    attractor = result["attractors"][index]
+    fixed = result.get("fixed_inputs", {})
+    state_order = result["state_order"]
+    columns = [i for i, name in enumerate(state_order) if name not in fixed]
+    if not columns:
+        columns = list(range(len(state_order)))
+    names = [state_order[i] for i in columns]
+    states = np.asarray(attractor["states"], dtype=np.uint8)[:, columns]
+    period, width = states.shape
+
+    figure = Figure(figsize=(9, 5), layout="constrained")
+    ax = figure.add_subplot()
+    if period == 1:
+        columns_per_row = min(width, 40)
+        tile_rows = (width + columns_per_row - 1) // columns_per_row
+        grid = np.ma.masked_all((tile_rows, columns_per_row), dtype=np.uint8)
+        grid.flat[:width] = states[0]
+        on = int(states.sum())
+        ax.set_title(f"Fixed point · {on:,} on · {width-on:,} off", loc="left")
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.set_xlabel("One cell per variable, in model order")
+    else:
+        grid = states
+        ax.set_title(f"Attractor {index + 1} · period {period:,}", loc="left")
+        ax.set_ylabel("Cycle step (0-based)")
+        ax.set_xlabel("Variable index (0-based, in model order)")
+    image = ax.imshow(grid, cmap=ListedColormap(["#e1e5e9", "#316894"]), vmin=-.5, vmax=1.5,
+                      interpolation="nearest", aspect="auto")
+    legend = figure.colorbar(image, ax=ax, ticks=(0, 1), fraction=.045, pad=.03)
+    legend.ax.set_yticklabels(["Off", "On"])
+
+    def cell_label(x, y):
+        column, row = round(x), round(y)
+        if not (0 <= row < grid.shape[0] and 0 <= column < grid.shape[1]):
+            return ""
+        step, variable = (0, row*grid.shape[1] + column) if period == 1 else (row, column)
+        if variable >= width:
+            return ""
+        status = "On" if states[step, variable] else "Off"
+        label = f"{names[variable]} · {status}"
+        return label if period == 1 else f"Cycle step {step} · {label}"
+
+    ax.format_coord = cell_label
+    figure.atlantis_data = {"states": states, "node_names": np.asarray(names, dtype=str)}
+    return figure
+
+
 def matlab_colors(name,n):
     """MATLAB's discrete map sampling (not Matplotlib's different jet endpoints)."""
     import colorsys

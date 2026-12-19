@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
-from PySide6 import QtWidgets as W
+from PySide6 import QtCore, QtWidgets as W
 
 from .bnet import load_bnet
 from .bnet_cli import configuration
@@ -23,6 +23,39 @@ MODE_LABELS = {
     "tensor": "Coherent tensor contraction",
     "mps": "Coherent matrix product state",
 }
+
+
+def load_bnet_result(source):
+    result = json.loads(Path(source).read_text(encoding="utf-8-sig"))
+    if not isinstance(result, dict) or result.get("actual_mode") not in MODES:
+        raise ValueError("Choose a completed BNET GPU result JSON file.")
+    names = result.get("state_order")
+    attractors = result.get("attractors")
+    if (not isinstance(names, list) or not names or not all(isinstance(name, str) for name in names)
+            or len(set(names)) != len(names) or not isinstance(attractors, list)):
+        raise ValueError("BNET results need a state order and an attractor list.")
+    fixed = result.get("fixed_inputs", {})
+    if not isinstance(fixed, dict) or fixed.keys() - set(names):
+        raise ValueError("The fixed inputs must refer to variables in the state order.")
+    provenance = result.get("provenance")
+    if provenance is not None and not isinstance(provenance, dict):
+        raise ValueError("The BNET model provenance must be a JSON object.")
+    for attractor in attractors:
+        states = attractor.get("states") if isinstance(attractor, dict) else None
+        if (not isinstance(states, list) or not states or attractor.get("period") != len(states)
+                or any(not isinstance(state, list) or len(state) != len(names)
+                       or any(bit not in (0, 1) for bit in state) for state in states)):
+            raise ValueError("Every BNET attractor must contain one binary state per period step.")
+    return result
+
+
+def export_bnet_result(parent, result):
+    filename, _ = W.QFileDialog.getSaveFileName(parent, "Export JSON", "bnet-result.json", "JSON (*.json)")
+    if filename:
+        try:
+            Path(filename).write_text(json.dumps(result, indent=2, default=str)+"\n", encoding="utf-8")
+        except OSError as error:
+            W.QMessageBox.warning(parent, "Export failed", str(error))
 
 
 def run_in_wsl(source, config, settings, planning, distribution):
@@ -63,6 +96,8 @@ def run_in_wsl(source, config, settings, planning, distribution):
 
 
 class BnetDialog(W.QDialog):
+    completed = QtCore.Signal(object)
+
     def __init__(self, parent):
         super().__init__(parent)
         self.setWindowTitle("BNET GPU Discovery")
@@ -264,6 +299,7 @@ class BnetDialog(W.QDialog):
             if value["cpu_rules"]:
                 summary += f" · {len(value['cpu_rules'])} rules evaluated on CPU"
             self.status.setText(summary)
+            self.completed.emit(value)
         elif value["rejection_reasons"]:
             self.status.setText("Plan rejected. Open Details for the reasons.")
         else:
@@ -292,11 +328,5 @@ class BnetDialog(W.QDialog):
         super().closeEvent(event)
 
     def _export(self):
-        if self.result is None:
-            return
-        filename, _ = W.QFileDialog.getSaveFileName(self, "Export JSON", "bnet-result.json", "JSON (*.json)")
-        if filename:
-            try:
-                Path(filename).write_text(json.dumps(self.result, indent=2, default=str)+"\n", encoding="utf-8")
-            except OSError as error:
-                W.QMessageBox.warning(self, "Export failed", str(error))
+        if self.result is not None:
+            export_bnet_result(self, self.result)

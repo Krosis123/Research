@@ -15,4 +15,4 @@ Open **Quantum Analysis** after loading a model. **Setup** holds the backend, ev
 
 ## BNET GPU discovery
 
-Open **BNET GPU Discovery** directly from the main window. Choose a BNET file and specify any external inputs before checking the plan. **Advanced** holds the WSL distribution, compiler, sampling, and GPU memory controls. After running, review the summary and open **Details** for the full record. **Export JSON** saves the structured result. [GPU installation and sample commands](BNET_EXECUTION.md)
+Open **BNET GPU Discovery** directly from the main window. Choose a BNET file and specify any external inputs before checking the plan. **Advanced** holds the WSL distribution, compiler, sampling, and GPU memory controls. After running, the main window identifies the BNET result by its model name. **Visualize Results** shows the on and off states of the attractor, and **Export Results** saves the run as JSON. You can also save it from the discovery dialog with **Export JSON**. Use **Results → Open BNET Results JSON** to view a saved run. [GPU installation and sample commands](BNET_EXECUTION.md)

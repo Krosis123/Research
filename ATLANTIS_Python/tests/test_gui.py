@@ -53,7 +53,9 @@ def test_bnet_setup_run_and_export(qtapp, monkeypatch, tmp_path):
 
     network = tmp_path / 'test.bnet'
     network.write_text('targets, factors\nx, x\n', encoding='utf-8')
-    payload = dict(attractors=[{'period': 1}], actual_mode='direct', unresolved_trajectories=0, cpu_rules={})
+    payload = dict(attractors=[{'period': 1, 'states': [[1]]}], actual_mode='direct',
+                   unresolved_trajectories=0, cpu_rules={}, state_order=['x'],
+                   provenance={'basename': network.name})
     seen = []
 
     def run(model, settings):
@@ -61,23 +63,62 @@ def test_bnet_setup_run_and_export(qtapp, monkeypatch, tmp_path):
         return payload
 
     monkeypatch.setattr(bnet_ui, 'run_bnet', run)
+    monkeypatch.setattr(bnet_ui, 'plan_bnet', lambda *args: dict(selected_mode='direct', rejection_reasons=[]))
     window = Application()
+    window.load_example()
     window.bnet_quantum()
     dialog = window.dialogs[-1]
     dialog.source.setText(str(network))
     if dialog.wsl_distribution is not None:
         dialog.wsl_distribution.clear()
+    dialog.plan.click()
+    assert dialog.job.wait(5000)
+    qtapp.processEvents()
+    assert dialog.export.isEnabled()
+    assert not window.controls['VisualizeResults'].isEnabled()
+    assert not window.controls['ExportResults'].isEnabled()
     dialog.run.click()
     assert dialog.job.wait(5000)
     qtapp.processEvents()
     assert seen == [(['x'], 'auto', False)]
     assert dialog.status.text() == '1 verified attractor · Direct GPU · 0 unresolved'
     assert dialog.export.isEnabled()
+    assert window.networks[0].name == 'Yeast cell cycle'
+    assert network.name in window.results_status.text()
     exported = tmp_path / 'result.json'
     monkeypatch.setattr(W.QFileDialog, 'getSaveFileName', lambda *args: (str(exported), ''))
     dialog.export.click()
     assert json.loads(exported.read_text(encoding='utf-8')) == payload
     dialog.close()
+    window.controls['VisualizeResults'].click()
+    figure = window.windows[-1].figure
+    assert figure.atlantis_data['states'].tolist() == [[1]]
+    assert figure.axes[0].format_coord(0, 0) == 'x · On'
+    exported_home = tmp_path / 'main-window-result.json'
+    monkeypatch.setattr(W.QFileDialog, 'getSaveFileName', lambda *args: (str(exported_home), ''))
+    window.controls['ExportResults'].click()
+    assert json.loads(exported_home.read_text(encoding='utf-8')) == payload
+    window.close()
+
+
+def test_desktop_opens_saved_bnet_cycle(qtapp, monkeypatch, tmp_path):
+    import json
+
+    saved = tmp_path / 'saved-cycle.json'
+    result = dict(actual_mode='direct', state_order=['x', 'external'],
+                  fixed_inputs={'external': 1}, provenance={'basename': 'cycle.bnet'},
+                  attractors=[{'period': 2, 'states': [[0, 1], [1, 1]]}])
+    saved.write_text(json.dumps(result), encoding='utf-8')
+    window = Application()
+    monkeypatch.setattr(window, 'file', lambda *args: str(saved))
+    window.open_bnet_results()
+    assert window.bnet_result == result
+    assert not window.networks
+    window.controls['VisualizeResults'].click()
+    figure = window.windows[-1].figure
+    assert figure.atlantis_data['node_names'].tolist() == ['x']
+    assert figure.atlantis_data['states'].tolist() == [[0], [1]]
+    assert figure.axes[0].format_coord(0, 1) == 'Cycle step 1 · x · On'
     window.close()
 
 
