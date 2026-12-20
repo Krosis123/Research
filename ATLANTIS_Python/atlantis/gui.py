@@ -379,6 +379,8 @@ class Application(W.QMainWindow):
         if not self.networks: raise ValueError('Load a network first')
         if probabilistic and self.networks[0].weights is None: raise ValueError('Original ATLANTIS does not support probabilistic analysis for rules-based networks')
         d=self.dialog('ProbabilisticAnalysisMenu' if probabilistic else 'DeterministicAnalysisMenu'); d.bounds=None
+        d.set_text('CustomStates', 'Load States…')
+        d.set_text('Ok', 'Run')
         d.bind('GenerateStates',lambda:self.generate_states(d))
         def custom():
             p=self.file('Load Initial Network States','States (*.csv *.txt *.mat *.npz)')

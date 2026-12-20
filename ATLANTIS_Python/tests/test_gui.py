@@ -276,6 +276,48 @@ def test_analysis_enables_random_sample_size_and_trajectory_picker(qtapp, yeast,
     window.close()
 
 
+@pytest.mark.parametrize('probabilistic', [False, True])
+def test_analysis_buttons_are_readable_in_dark_mode(qtapp, yeast, probabilistic):
+    original = qtapp.palette()
+    dark = QtGui.QPalette(original)
+    role = QtGui.QPalette.ColorRole
+    for entry in (role.Window, role.Base, role.Button):
+        dark.setColor(entry, QtGui.QColor('#242424'))
+    for entry in (role.WindowText, role.Text, role.ButtonText):
+        dark.setColor(entry, QtGui.QColor('#f2f2f2'))
+    qtapp.setPalette(dark)
+    window = Application()
+    try:
+        window.set_network(yeast)
+        window.analysis_menu(probabilistic)
+        dialog = window.dialogs[-1]
+        for name, text in (('GenerateStates', 'Generate States'), ('CustomStates', 'Load States…'), ('Ok', 'Run')):
+            button = dialog.controls[name]
+            button.ensurePolished()
+            assert button.isVisible() and button.isEnabled()
+            assert button.text() == text
+            assert button.palette().color(role.ButtonText).name() == '#202020'
+            assert button.palette().color(role.Button).name() == '#f6f6f6'
+        if probabilistic:
+            trajectory = dialog.controls['MapTrajectory']
+            trajectory.ensurePolished()
+            assert trajectory.palette().color(role.WindowText).name() == '#202020'
+            assert trajectory.palette().color(role.Base).name() == '#ffffff'
+        dialog.controls['GenerateStates'].click()
+        states_dialog = window.dialogs[-1]
+        sample = states_dialog.controls['RandomSample']
+        sample.ensurePolished()
+        assert sample.palette().color(role.WindowText).name() == '#202020'
+        assert sample.palette().color(role.Base).name() == '#ffffff'
+        assert not sample.isChecked() and states_dialog.checked('AllCombinations')
+        states_dialog.controls['Ok'].click()
+        assert window.states.shape == (2048, yeast.n)
+        assert qtapp.palette().color(role.ButtonText).name() == '#f2f2f2'
+    finally:
+        window.close()
+        qtapp.setPalette(original)
+
+
 def test_figure_controls(qtapp,yeast,yeast_states):
     d=deterministic_analysis(yeast,yeast_states,200);f=landscape_figure(yeast_states,'basin',d,seed=83)
     w=FigureWindow(f);w.show();qtapp.processEvents()
@@ -372,7 +414,7 @@ def test_gui_three_analyses_export_and_reopen(qtapp, monkeypatch, tmp_path):
     window.states = np.array([[0], [1]], dtype=np.uint8)
     for probabilistic in (False, True):
         window.analysis_menu(probabilistic)
-        window.run_analysis(window.dialogs[-1], probabilistic)
+        window.dialogs[-1].controls['Ok'].click()
         wait(window)
     labels = [label.text() for dialog in window.windows for label in dialog.findChildren(W.QLabel)]
     assert any('Exact classical result' in label for label in labels)
