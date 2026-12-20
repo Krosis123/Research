@@ -80,6 +80,57 @@ def test_large_network_guard_and_classical():
     assert len(r.attractors)==1 and not r.unresolved
 
 
+def test_gpu_preflight_precision_and_budget():
+    settings = Settings(engine='aer_gpu', T=3, max_memory_mib=1)
+    assert not preflight(rossini(), settings)['eligible']
+    single = preflight(rossini(), replace(settings, precision='single', max_memory_mib=2))
+    assert single['eligible']
+    assert single['statevector_bytes_lower_bound'] == 8 * 2**16
+    assert not preflight(rossini(), replace(settings, max_memory_mib=4097))['eligible']
+
+
+def test_explicit_gpu_rejects_cpu_only(monkeypatch):
+    from qiskit_aer import AerSimulator
+
+    monkeypatch.setattr(AerSimulator, 'available_devices', lambda self: ('CPU',))
+    circuit, _ = search_circuit(QuantumNetwork(rossini()), 1, [], 0)
+    with pytest.raises(RuntimeError, match='Aer GPU is unavailable'):
+        qiskit_counts(circuit, 8, device='GPU')
+
+
+def test_cpu_mps_explicit_compression_preserves_execution_metadata():
+    circuit = QuantumCircuit(2, 2)
+    circuit.h(0)
+    circuit.cx(0, 1)
+    circuit.measure([0, 1], [0, 1])
+    exact, info = qiskit_counts(circuit, 256, method='matrix_product_state')
+    assert set(exact) == {'00', '11'}
+    assert info['aer_metadata']['device'] == 'CPU'
+    compressed, _ = qiskit_counts(circuit, 256, method='matrix_product_state',
+                                  mps_max_bond_dimension=1)
+    assert len(compressed) == 1
+
+
+def test_tensornet_terminal_modes_follow_classical_bit_order():
+    from atlantis.quantum.tensornet import terminal_measurements
+
+    circuit = QuantumCircuit(4, 2)
+    circuit.x(1)
+    circuit.measure([1, 3], [0, 1])
+    unitary, modes = terminal_measurements(circuit)
+    assert modes == (3, 1)
+    assert unitary.num_clbits == 0
+    circuit.x(1)
+    with pytest.raises(ValueError, match='terminal measurements'):
+        terminal_measurements(circuit)
+
+
+def test_large_gpu_mps_requires_explicit_cap():
+    settings = Settings(engine='cuquantum_mps', T=5, max_qubits=24)
+    assert any('explicit bond cap' in reason for reason in preflight(rossini(), settings)['reasons'])
+    assert preflight(rossini(), replace(settings, mps_max_bond_dimension=8))['eligible']
+
+
 @pytest.mark.parametrize('engine',['reduced','aer'])
 def test_integrated_discovery(engine):
     result=run(rossini(),Settings(engine=engine,shots=64,max_rounds=6))
@@ -188,7 +239,7 @@ def test_gui_quantum_end_to_end(qtapp,monkeypatch,tmp_path):
     monkeypatch.setattr(ui,'execute',lambda net,s,progress,cancel:execute(net,s,progress,cancel,store))
     failures=[];monkeypatch.setattr(W.QMessageBox,'warning',lambda *a:failures.append(a[-1]))
     w=Application();w.set_network(rossini());w.quantum_analysis();d=w.dialogs[-1]
-    d.engine.setCurrentText('aer');d.launch()
+    d.engine.setCurrentIndex(d.engine.findData('aer'));d.launch()
     deadline=time.monotonic()+40
     while w.job.isRunning() and time.monotonic()<deadline:qtapp.processEvents();time.sleep(.01)
     qtapp.processEvents()

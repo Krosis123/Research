@@ -1,0 +1,80 @@
+{
+  "case": "metabolism",
+  "biological_genes": null,
+  "boolean_variables": 355,
+  "threshold_groups": 0,
+  "fixed_input_bits": 42,
+  "encoded_components": 355,
+  "dynamic_rule_count": 313,
+  "input_sha256": "edfd81476c40ef3d946d44b426c1b8d9b34a4c95ae5e1ff5398adbfdadca01d6",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "aer": "0.18.2",
+  "qiskit": "2.6.2",
+  "driver": "616.56",
+  "status": "blocked",
+  "reason": "Partial classical regulatory evaluation is prohibited",
+  "total_seconds": 1.3980524959999983,
+  "rejection_reasons": [
+    "Partial classical regulatory evaluation is prohibited"
+  ],
+  "rejected_rules": {
+    "v_v432_PPP_b2": "Symbolic ANF term budget exceeded",
+    "v_v432_PPP_b3": "Symbolic ANF term budget exceeded",
+    "v_v482_TCA_b2": "Symbolic ANF term budget exceeded",
+    "v_v482_TCA_b3": "Symbolic ANF term budget exceeded"
+  },
+  "rejected_compiler_decisions": {
+    "v_v432_PPP_b2": {
+      "seconds": 0.07212811699999833,
+      "rejected": {
+        "dag": "Factored DAG live workspace exceeds wire budget",
+        "pebble": "Pebbling workspace or recomputation budget exceeded",
+        "decision": "Decision diagram node budget exceeded",
+        "decision_reverse": "Decision diagram node budget exceeded",
+        "decision_expression": "Decision diagram node budget exceeded"
+      },
+      "candidates": {},
+      "anf_rejection": "Symbolic ANF term budget exceeded",
+      "selected": "classical"
+    },
+    "v_v432_PPP_b3": {
+      "seconds": 0.05391430799999597,
+      "rejected": {
+        "dag": "Factored DAG live workspace exceeds wire budget",
+        "pebble": "Pebbling workspace or recomputation budget exceeded",
+        "decision": "Decision diagram node budget exceeded",
+        "decision_reverse": "Decision diagram node budget exceeded",
+        "decision_expression": "Decision diagram node budget exceeded"
+      },
+      "candidates": {},
+      "anf_rejection": "Symbolic ANF term budget exceeded",
+      "selected": "classical"
+    },
+    "v_v482_TCA_b2": {
+      "seconds": 0.07644332600000325,
+      "rejected": {
+        "dag": "Factored DAG live workspace exceeds wire budget",
+        "pebble": "Pebbling workspace or recomputation budget exceeded",
+        "decision": "Decision diagram node budget exceeded",
+        "decision_reverse": "Decision diagram node budget exceeded",
+        "decision_expression": "Decision diagram node budget exceeded"
+      },
+      "candidates": {},
+      "anf_rejection": "Symbolic ANF term budget exceeded",
+      "selected": "classical"
+    },
+    "v_v482_TCA_b3": {
+      "seconds": 0.05435037499999851,
+      "rejected": {
+        "dag": "Factored DAG live workspace exceeds wire budget",
+        "pebble": "Pebbling workspace or recomputation budget exceeded",
+        "decision": "Decision diagram node budget exceeded",
+        "decision_reverse": "Decision diagram node budget exceeded",
+        "decision_expression": "Decision diagram node budget exceeded"
+      },
+      "candidates": {},
+      "anf_rejection": "Symbolic ANF term budget exceeded",
+      "selected": "classical"
+    }
+  }
+}

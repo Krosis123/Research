@@ -1,0 +1,45 @@
+{
+  "case": "fibroblast12",
+  "mode": "source",
+  "search_bits": 12,
+  "model_load_seconds": 0.1689453889999868,
+  "predicate_nodes": 30,
+  "symbolic_gpu_gate_construction_s": 0.0018406180000027916,
+  "oracle_phase_gates": 21,
+  "maximum_gate_support": 12,
+  "source_sha256": "2e61c294daedbd8a6aba30e20ca55c2352b31bac67f598d4e10c586ebb0ea8ff",
+  "labels_checked": 256,
+  "equation_outputs": 655104,
+  "phenotype_ones": [
+    [
+      769,
+      3,
+      61
+    ],
+    [
+      839,
+      3,
+      137
+    ]
+  ],
+  "components": 1076,
+  "fixed_inputs": 223,
+  "source_ids": {
+    "v_NFKB_complex": "csa98",
+    "v_FADD_Fibroblast___Cytoplasm": "sa773",
+    "v_FOXO3": "sa852",
+    "v_MAPKAPK2_phosphorylated": "sa876",
+    "v_STAT1_Fibroblast___Cytoplasm": "sa901",
+    "v_BCL2L11_Fibroblast___Cytoplasm": "sa942",
+    "v_CFLAR_Fibroblast___Cytoplasm_active": "sa961",
+    "v_proliferation_survival_fibroblast_phenotype": "sa1002",
+    "v_FOXO1_Fibroblast___nucleus": "sa1005",
+    "v_AKT2_phosphorylated": "sa1132",
+    "v_MAPK8_phosphorylated": "sa1143",
+    "v_apoptosis_fibroblast_phenotype": "sa1160",
+    "v_MAPK14_phosphorylated": "sa1218",
+    "v_PRKACA": "sa1294"
+  },
+  "wall_s": 0.2912080139999915,
+  "status": "passed"
+}

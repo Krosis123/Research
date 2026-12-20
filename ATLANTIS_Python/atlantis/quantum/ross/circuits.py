@@ -112,17 +112,21 @@ def time_evolution(net: Network,T: int, *, relative=False):
     return qc
 
 
-def search_circuit(net: Network, T: int, excluded_states: list[str], M: int):
-    """Full (T+1)n-qubit search run; M must come from documented counting mode."""
+def search_circuit(net: Network, T: int, excluded_states: list[str], M: int, *, evolution=None):
+    """Build search with input first and terminal output last in the evolution register.
+
+    An optional evolution builder must implement F^T on zeroed workspace and
+    supply an invertible gate. M must come from the documented counting mode.
+    """
     QC,_,_=_require_qiskit()
     if len(set(excluded_states))!=len(excluded_states):
         raise ValueError('Excluded terminal states must be unique')
-    forward=time_evolution(net,T,relative=True)
+    forward=time_evolution(net,T,relative=True) if evolution is None else evolution(net,T)
     U=forward.to_gate(label='T')
     total=forward.num_qubits
     qc=QC(total,net.n)
     first=[gene_qubit(net,0,i) for i in range(net.n)]
-    last=[gene_qubit(net,T,i) for i in range(net.n)]
+    last=[total-net.n+gene_qubit(net,0,i) for i in range(net.n)]
     for q in first: qc.h(q)
     params=None
     if excluded_states:
@@ -136,12 +140,12 @@ def search_circuit(net: Network, T: int, excluded_states: list[str], M: int):
             for q in first: qc.h(q)
     qc.append(U,list(range(total)))
     for i in range(net.n):
-        qc.measure(gene_qubit(net,T,i),net.n-1-i)
+        qc.measure(last[i],net.n-1-i)
     return qc,params
 
 
-def counting_circuit(net: Network,T: int,excluded_states: list[str],precision: int):
-    """Actual QPE/Grover quantum basin count (very costly for large n,T,p)."""
+def counting_circuit(net: Network,T: int,excluded_states: list[str],precision: int, *, evolution=None):
+    """Build actual QPE with the same evolution layout contract as search."""
     QC,_,_=_require_qiskit()
     if type(precision) is not int or not 1<=precision<=10:
         raise ValueError('QPE precision must be an integer from 1 to 10')
@@ -152,12 +156,12 @@ def counting_circuit(net: Network,T: int,excluded_states: list[str],precision: i
     except ImportError:
         from qiskit.circuit.library import QFT
         QFTGate=None
-    evolve = time_evolution(net, T, relative=True)
+    evolve = time_evolution(net, T, relative=True) if evolution is None else evolution(net,T)
     U = evolve.to_gate(label='T')
     system = list(range(precision, precision + evolve.num_qubits))
     qc = QC(precision + evolve.num_qubits, precision)
     first = [precision + gene_qubit(net, 0, i) for i in range(net.n)]
-    last = [precision + gene_qubit(net, T, i) for i in range(net.n)]
+    last = [precision + evolve.num_qubits - net.n + gene_qubit(net, 0, i) for i in range(net.n)]
     controls = list(range(precision))
     qc.h(controls + first)
     for j, control in enumerate(controls):
@@ -180,7 +184,9 @@ def counting_circuit(net: Network,T: int,excluded_states: list[str],precision: i
 
 
 def qiskit_counts(qc, shots:int, method='statevector',optimization_level=0,seed=0,
-                  max_depth=200000,max_gates=500000,max_memory_mb=1024,noise_probability=0.0):
+                  max_depth=200000,max_gates=500000,max_memory_mb=1024,noise_probability=0.0,
+                  *, device='CPU', precision='double', mps_max_bond_dimension=None,
+                  mps_truncation_threshold=1e-16):
     QC,transpile,AerSimulator=_require_qiskit()
     noise=None
     if noise_probability:
@@ -188,16 +194,34 @@ def qiskit_counts(qc, shots:int, method='statevector',optimization_level=0,seed=
         noise=NoiseModel()
         noise.add_all_qubit_quantum_error(depolarizing_error(noise_probability,1),['u'])
         noise.add_all_qubit_quantum_error(depolarizing_error(noise_probability,2),['cx'])
-    backend=AerSimulator(method=method,max_memory_mb=max_memory_mb,noise_model=noise,max_parallel_threads=2)
+    if device=='GPU' and 'GPU' not in AerSimulator().available_devices():
+        raise RuntimeError('Aer GPU is unavailable. Use an Aer GPU installation with a visible NVIDIA device.')
+    if method=='matrix_product_state' and device!='CPU':
+        raise ValueError('Aer matrix product state simulation requires CPU execution')
+    mps_options={}
+    if method=='matrix_product_state':
+        mps_options=dict(matrix_product_state_max_bond_dimension=mps_max_bond_dimension,
+                         matrix_product_state_truncation_threshold=mps_truncation_threshold)
+    backend=AerSimulator(method=method,device=device,precision=precision,max_memory_mb=max_memory_mb,
+                         noise_model=noise,max_parallel_threads=2,cuStateVec_enable=device=='GPU',
+                         **mps_options)
     from time import perf_counter
     start=perf_counter()
     compiled=transpile(qc,basis_gates=['u','cx'],optimization_level=optimization_level,seed_transpiler=seed)
     transpilation_s=perf_counter()-start
     if compiled.depth()>max_depth or compiled.size()>max_gates:
         raise ValueError('Transpiled depth/gate budget exceeded')
+    if device=='GPU' and method=='statevector':
+        required=3*(8 if precision=='single' else 16)*(1<<compiled.num_qubits)
+        if not 1<=max_memory_mb<=4096 or required>max_memory_mb*1024**2:
+            raise ValueError(f'GPU statevector working estimate {required/1024**2:.2f} MiB exceeds the allowed budget ({max_memory_mb} MiB, maximum 4096 MiB)')
     start=perf_counter()
     result=backend.run(compiled,shots=shots,seed_simulator=seed).result()
-    if not result.success: raise RuntimeError('Aer execution failed')
+    if not result.success: raise RuntimeError(f'Aer {device} {method} execution failed: {result.status}')
+    metadata=result.results[0].metadata
+    if device=='GPU' and (metadata.get('device')!='GPU' or metadata.get('method')!=method
+                          or metadata.get('cuStateVec_enable') is not True):
+        raise RuntimeError('Aer did not confirm GPU statevector execution with cuStateVec')
     return result.get_counts(),{
         'compiled_depth':compiled.depth(),
         'compiled_size':compiled.size(),
@@ -212,6 +236,8 @@ def qiskit_counts(qc, shots:int, method='statevector',optimization_level=0,seed=
         'transpiled_ancillas':compiled.num_ancillas,
         'transpilation_s':transpilation_s,
         'execution_s':perf_counter()-start,
+        'simulation_precision':precision,
+        'aer_metadata':metadata,
     }
 
 

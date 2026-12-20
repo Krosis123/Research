@@ -1,0 +1,68 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+\usepackage{graphicx,amsmath}
+\definecolor{ink}{HTML}{193454}
+\definecolor{teal}{HTML}{166D64}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{structure}{fg=teal}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\insertframenumber\quad\vspace{5pt}}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\input{../tables/evidence.tex}
+\newcommand{\exhibit}[2]{\centering\includegraphics[width=.96\linewidth,height=.69\textheight,keepaspectratio]{../figures/#1.pdf}\par\smallskip{\footnotesize #2}}
+\begin{document}
+\begin{frame}[plain]
+\vspace{7mm}
+{\LARGE\color{ink}Feedback-Reduced Coherent Attractor Search}\\[3pt]
+{\LARGE\color{ink}in Synchronous Boolean Networks}\\[6mm]
+{\large ATLANTIS supervisor briefing}\\[5mm]
+\small Can structural reduction make exact periodic predicates feasible for GPU simulation?
+\end{frame}
+\begin{frame}{Three paths through the same regulatory model}
+\exhibit{01-architecture}{The CPU audit verifies discovered cycles and estimates basin coverage from fresh starts.}
+\end{frame}
+\begin{frame}{A feedback trace determines the other variables}
+\exhibit{02-feedback-oracle}{Acyclic reconstruction uses topological order and time indices modulo the target period.}
+\end{frame}
+\begin{frame}{Exact period and clean marking}
+A closed trajectory has least period dividing the target \(p\).\\[5pt]
+Test the maximal proper divisors \(p/q\), with \(q\) prime.\\[5pt]
+Compute the predicate, apply the phase, then reverse the computation. Replay each candidate using the original rules.
+\end{frame}
+\begin{frame}{Exact elimination reduces selected search spaces}
+\exhibit{05-structural-reduction}{The affine control has \AffineSearch{} independent bits and uses \AffineWires{} total simulated wires.}
+\end{frame}
+\begin{frame}{The smallest circuit may require more gates}
+\exhibit{03-compiler-resources}{Matched yeast terminal marginal. Report total wires and CX separately.}
+\end{frame}
+\begin{frame}{Biological results depend on the execution scope}
+\textbf{Conditioned fixed point}\\
+The \BBMWires{}-wire oracle returned a full \BBMVariables{}-variable witness after expansion. The experiment fixed \BBMHeld{} inputs at zero.\\[7pt]
+\textbf{Larger hybrid workflow}\\
+Local circuits generated tables for the threshold-encoded epidermis model. The CPU performed synchronous assembly and lookups.
+\end{frame}
+\begin{frame}{Period and representation affect execution feasibility}
+\exhibit{04-coherent-period-scaling}{Open questions remain for larger nonlinear and biological configurations. Rejected and compile-only rows are retained.}
+\end{frame}
+\begin{frame}{Proposal gains did not overcome cold runtime}
+\exhibit{06-cold-runtime}{Ten fresh processes per arm on one RTX 4060 host. Points are repeats; intervals show the interquartile range.}
+\end{frame}
+\begin{frame}{The mark can include late arrivals to known basins}
+\exhibit{07-rare-basin}{Wilson intervals describe single arms. Logical updates are an accounting proxy.}
+\end{frame}
+\begin{frame}{Truncation distorted a selected event}
+\exhibit{08-mps-event-error}{A fixed rank cap can distort an event even when the simulation completes.}
+\end{frame}
+\begin{frame}{Fresh audits bound covered basin mass}
+\exhibit{09-basin-coverage}{One-sided simultaneous bounds for the conditioned fibroblast case. Unresolved trajectories count as misses.}
+\end{frame}
+\begin{frame}{Decisions before submission}
+\begin{itemize}
+\item Review the trace bijection, exclusion conditions and candidate methods contribution.
+\item Choose the biological cases and claims that the measured evidence supports.
+\item Recruit an independent reproduction host and review source model rights.
+\item Confirm authorship, disclosure and venue eligibility.
+\end{itemize}
+\medskip Practical quantum advantage and mathematical priority remain unestablished.
+\end{frame}
+\end{document}

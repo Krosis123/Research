@@ -1,0 +1,71 @@
+{
+  "nodes_requested": 4,
+  "source_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+  "boundary_state_index": 0,
+  "backend": "tensor",
+  "status": "passed",
+  "block_one": [
+    "v_NFAT5_phosphorylated_M2_macrophage_nucleus",
+    "v_ERK1_phosphorylated_M2_macrophage__cytoplasm"
+  ],
+  "block_two": [
+    "v_p38_MAP_KINASE_phosphorylated_M2_macrophage__cytoplasm",
+    "v_IL18_M2_macrophage__cytoplasm"
+  ],
+  "marked_output": "v_IL18_M2_macrophage__cytoplasm",
+  "variable_boundary": {
+    "v_C5a_C5aR1_complex_M2_macrophage__cytoplasmic_membrane_up": 1,
+    "v_MEK1_phosphorylated_M2_macrophage__cytoplasm": 0,
+    "v_MEK2_phosphorylated_M2_macrophage__cytoplasm": 0,
+    "v_MKK3_phosphorylated_M2_macrophage__cytoplasm": 1,
+    "v_MKK6_phosphorylated_M2_macrophage__cytoplasm": 0,
+    "v_DUSP1_M2_macrophage__cytoplasm": 0
+  },
+  "ticks": 2,
+  "intermediate_tick_support": [
+    "v_NFAT5_phosphorylated_M2_macrophage_nucleus"
+  ],
+  "essential_phase_inputs": [
+    "v_ERK1_phosphorylated_M2_macrophage__cytoplasm",
+    "v_p38_MAP_KINASE_phosphorylated_M2_macrophage__cytoplasm"
+  ],
+  "marked": 12,
+  "input_labels": 16,
+  "wires": 6,
+  "cuquantum": "26.11.0",
+  "reference_schmidt_rank": 2,
+  "verification": [
+    {
+      "task": "phase",
+      "device": "GPU",
+      "device_id": 0,
+      "driver_device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "amplitude_error": 1.6707991315738748e-16,
+      "scratch_leakage": 3.2655854055348413e-32,
+      "depth": 26,
+      "gates": 47,
+      "cx": 14,
+      "stored_bonds": null,
+      "reserved_pool_bytes": 28672,
+      "compile_seconds": 0.002627929999999168,
+      "execute_seconds": 0.9467981310000013,
+      "zero_outcome_probability": 0.0625
+    },
+    {
+      "task": "interference",
+      "device": "GPU",
+      "device_id": 0,
+      "driver_device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "amplitude_error": 2.3320629119362265e-16,
+      "scratch_leakage": 5.551918383042512e-32,
+      "depth": 27,
+      "gates": 51,
+      "cx": 14,
+      "stored_bonds": null,
+      "reserved_pool_bytes": 30720,
+      "compile_seconds": 0.0023495390000007887,
+      "execute_seconds": 0.02595781399999808,
+      "zero_outcome_probability": 0.24999999999999978
+    }
+  ]
+}

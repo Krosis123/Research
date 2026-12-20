@@ -1,0 +1,118 @@
+{
+  "model_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+  "target": "v_inflammation_signal_phenotype",
+  "target_value": 0,
+  "ticks": 1,
+  "candidates": [
+    "v_AREG_M1_macrophage___Secreted_components",
+    "v_CCL2_Fibroblast___secreted_components",
+    "v_CCL2_M1_macrophage___Extracellular_Space",
+    "v_CCL2_M1_macrophage___Secreted_components",
+    "v_CCL3_M1_macrophage___Secreted_components",
+    "v_CCL3_TH1___secreted_components",
+    "v_CCL4_TH1___secreted_components",
+    "v_CCL5_Fibroblast___secreted_components"
+  ],
+  "initially_on_sites": [
+    "v_AREG_M1_macrophage___Secreted_components",
+    "v_CCL2_Fibroblast___secreted_components",
+    "v_CCL2_M1_macrophage___Extracellular_Space",
+    "v_CCL2_M1_macrophage___Secreted_components",
+    "v_CCL3_M1_macrophage___Secreted_components",
+    "v_CCL3_TH1___secreted_components",
+    "v_CCL4_TH1___secreted_components",
+    "v_CCL5_Fibroblast___secreted_components"
+  ],
+  "fixed_input_count": 223,
+  "nonzero_fixed_inputs": [],
+  "backend": "tensor",
+  "requested_strategy": "native",
+  "lowering": "native OR",
+  "symbolic_nodes": 23,
+  "construction_seconds": 0.002112409000005755,
+  "search_bits": 8,
+  "total_wires": 9,
+  "scratch_wires": 1,
+  "rounds": 3,
+  "memory_budget_mib": 4096,
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "oracle": {
+    "width": 9,
+    "gates": 960,
+    "depth": 371,
+    "two_qubit": 452
+  },
+  "state_preparation_hadamards": 8,
+  "forward": {
+    "width": 9,
+    "gates": 1,
+    "depth": 1,
+    "two_qubit": 0
+  },
+  "marking_z": 1,
+  "uncompute": {
+    "width": 9,
+    "gates": 1,
+    "depth": 1,
+    "two_qubit": 0
+  },
+  "status": "passed",
+  "marked": 1,
+  "prior_probability": 0.00390625,
+  "predicate_truth_sha256": "ec4916dd28fc4c10d78e287ca5d9cc51ee1ae73cbfde08c6b37324cbfaac8bc5",
+  "output_probability": 0.1797206282572563,
+  "ideal_probability": 0.17972062825725743,
+  "matched_uniform_probability": 0.02702539346225664,
+  "matched_distinct_probability": 0.02734375,
+  "controlled_phase_invocations": 3,
+  "forward_and_inverse_calls": 6,
+  "terminal_predicate_evaluations": 1,
+  "comparable_predicate_calls": 7,
+  "classical_exact_enumeration_seconds": 0.003303916999982448,
+  "classical_exact_inputs": 256,
+  "classical_structural": {
+    "witness": 255,
+    "partial_evaluations": 17,
+    "wall_seconds": 5.9834000012415345e-05
+  },
+  "phase_check": {
+    "width": 9,
+    "gates": 960,
+    "depth": 371,
+    "two_qubit": 452,
+    "compilation_seconds": 0.0072476409999922,
+    "gpu_readback_seconds": 2.5284385620000194,
+    "metadata": {
+      "device": "GPU",
+      "cuda_device": 0,
+      "version": "26.11.0",
+      "pool_reserved_bytes": 34136064,
+      "stored_bonds": null,
+      "hyper_samples": 4
+    },
+    "amplitude_error": 7.552002481982062e-16,
+    "scratch_probability_residual": 4.218847493575595e-15,
+    "norm": 1.0
+  },
+  "search": {
+    "width": 9,
+    "gates": 3350,
+    "depth": 1401,
+    "two_qubit": 1554,
+    "compilation_seconds": 0.014462524999999005,
+    "gpu_readback_seconds": 1.6631942439999534,
+    "metadata": {
+      "device": "GPU",
+      "cuda_device": 0,
+      "version": "26.11.0",
+      "pool_reserved_bytes": 69102592,
+      "stored_bonds": null,
+      "hyper_samples": 4
+    },
+    "amplitude_error": 5.227630546877908e-15,
+    "scratch_probability_residual": 4.773959005888173e-15,
+    "norm": 1.0
+  },
+  "sampled_peak_device_mib": 1805,
+  "sampled_peak_utilization": 17
+}

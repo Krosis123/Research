@@ -134,7 +134,7 @@ def discover(net: Network, *, T: int, engine: str, counting_mode: str,
              stop_policy: str='qpe', stop_confirmations: int=2,
              min_full_fraction: float=0.95, readout_flip: float=0.0,
              checkpoint=lambda:None, progress=None, max_verification_steps=10000,
-             execution_options=None, circuit_executor=None) -> DiscoveryResult:
+             execution_options=None, circuit_executor=None, evolution=None) -> DiscoveryResult:
     if T<1: raise ValueError('Adaptive mode needs a user-specified --evolution-steps >= 1')
     if shots<1 or counting_shots<1: raise ValueError('Shots must be positive')
     if max_rounds<1 or search_retries<1 or stop_confirmations<1:
@@ -182,7 +182,7 @@ def discover(net: Network, *, T: int, engine: str, counting_mode: str,
         elif counting_mode=='qpe_aer':
             from .circuits import counting_circuit,qiskit_counts,qpe_counts_to_M
             excluded_bits=[net.as_bits(s) for cyc in sorted(out.cycles) for s in cyc]
-            qc=counting_circuit(net,T,excluded_bits,counting_precision)
+            qc=counting_circuit(net,T,excluded_bits,counting_precision,evolution=evolution)
             counts,info=execute_circuit(qc,counting_shots,
                          method='matrix_product_state' if engine=='aer_mps' else 'statevector',
                          seed=seed+100_003*index, **(execution_options or {}))
@@ -273,7 +273,7 @@ def discover(net: Network, *, T: int, engine: str, counting_mode: str,
             else:
                 from .circuits import search_circuit,qiskit_counts
                 excluded_bits=[net.as_bits(s) for c in sorted(out.cycles) for s in c]
-                qc,params=search_circuit(net,T,excluded_bits,m)
+                qc,params=search_circuit(net,T,excluded_bits,m,evolution=evolution)
                 out.search_runtime_s+=perf_counter()-t
                 t=perf_counter()
                 counts_bits,info=execute_circuit(qc,shots,

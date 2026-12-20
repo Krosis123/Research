@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/mnt/c/Bio_research_gpu_publish/ATLANTIS_Python/tools/prepare_imc1010.py", line 248, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Bio_research_gpu_publish/ATLANTIS_Python/tools/prepare_imc1010.py", line 243, in main
+    result = prepare(args.source, args.metabolism, args.refseq, args.output)
+  File "/mnt/c/Bio_research_gpu_publish/ATLANTIS_Python/tools/prepare_imc1010.py", line 224, in prepare
+    verified = exhaustive_check(model, network)
+  File "/mnt/c/Bio_research_gpu_publish/ATLANTIS_Python/tools/prepare_imc1010.py", line 97, in exhaustive_check
+    raise ValueError(f"Exhaustive imported truth disagrees with the source for {target}")
+ValueError: Exhaustive imported truth disagrees with the source for b0116

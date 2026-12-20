@@ -1,0 +1,54 @@
+{
+  "case": "synovial18",
+  "mode": "plan",
+  "search_bits": 18,
+  "model_load_seconds": 0.14753420100000092,
+  "predicate_nodes": 46,
+  "symbolic_gpu_gate_construction_s": 0.001974896999998421,
+  "oracle_phase_gates": 24,
+  "maximum_gate_support": 18,
+  "phase": {
+    "width": 19,
+    "gates": 3051,
+    "depth": 2346,
+    "two_qubit": 1336
+  },
+  "terminal_compute": {
+    "width": 20,
+    "gates": 3349,
+    "depth": 2590,
+    "two_qubit": 1468
+  },
+  "diffuser": {
+    "width": 19,
+    "gates": 258,
+    "depth": 168,
+    "two_qubit": 96
+  },
+  "preparation_hadamards": 18,
+  "compile_seconds": 0.2705668689999996,
+  "existing_compiler": {
+    "lowering": "decision",
+    "phase": {
+      "width": 19,
+      "gates": 8145,
+      "depth": 3284,
+      "two_qubit": 3644
+    },
+    "diffuser": {
+      "width": 19,
+      "gates": 258,
+      "depth": 168,
+      "two_qubit": 96
+    },
+    "terminal_compute": {
+      "width": 19,
+      "gates": 8145,
+      "depth": 3284,
+      "two_qubit": 3644
+    },
+    "compile_seconds": 0.10587008899999972
+  },
+  "wall_s": 0.3784260960000001,
+  "status": "passed"
+}

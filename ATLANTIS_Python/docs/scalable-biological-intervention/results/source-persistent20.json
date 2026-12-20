@@ -1,0 +1,63 @@
+{
+  "case": "persistent20",
+  "mode": "source",
+  "search_bits": 20,
+  "model_load_seconds": 0.14779652299999668,
+  "predicate_nodes": 59,
+  "symbolic_gpu_gate_construction_s": 0.0018782939999937298,
+  "oracle_phase_gates": 50,
+  "maximum_gate_support": 17,
+  "source_sha256": "2e61c294daedbd8a6aba30e20ca55c2352b31bac67f598d4e10c586ebb0ea8ff",
+  "labels_checked": 256,
+  "equation_outputs": 655104,
+  "phenotype_ones": [
+    [
+      769,
+      2,
+      57
+    ],
+    [
+      839,
+      2,
+      126
+    ],
+    [
+      769,
+      3,
+      57
+    ],
+    [
+      839,
+      3,
+      243
+    ]
+  ],
+  "components": 1076,
+  "fixed_inputs": 223,
+  "source_ids": {
+    "v_NFKB_complex": "csa98",
+    "v_FAS_FASL_complex": "csa107",
+    "v_MCL1": "sa707",
+    "v_MAP3K7_phosphorylated": "sa712",
+    "v_FADD_Fibroblast___Cytoplasm": "sa773",
+    "v_STAT3_Fibroblast___Cytoplasm": "sa803",
+    "v_MAPKAPK2_phosphorylated": "sa876",
+    "v_STAT1_Fibroblast___Cytoplasm": "sa901",
+    "v_BCL2L11_Fibroblast___Cytoplasm": "sa942",
+    "v_CFLAR_Fibroblast___Cytoplasm_active": "sa961",
+    "v_CFLAR_Fibroblast___Cytoplasm": "sa974",
+    "v_proliferation_survival_fibroblast_phenotype": "sa1002",
+    "v_BAX_Fibroblast___Mitochondrion": "sa1092",
+    "v_BCL2L11_Fibroblast___Cytoplasm_active": "sa1123",
+    "v_AKT2_phosphorylated": "sa1132",
+    "v_MAPK8_phosphorylated": "sa1143",
+    "v_apoptosis_fibroblast_phenotype": "sa1160",
+    "v_BCL2_Fibroblast___Mitochondrion": "sa1175",
+    "v_BAD_Fibroblast___Mitochondrion": "sa1192",
+    "v_MAPK14_phosphorylated": "sa1218",
+    "v_ADCY8": "sa1292",
+    "v_PRKACA": "sa1294"
+  },
+  "wall_s": 0.4702023189999949,
+  "status": "passed"
+}

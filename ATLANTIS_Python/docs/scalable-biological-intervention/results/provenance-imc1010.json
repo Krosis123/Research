@@ -1,0 +1,12 @@
+{
+  "source": "https://systemsbiology.ucsd.edu/sites/systemsbiology.ucsd.edu/files/Attachments/Images/downloads/Ecoli_core/iMC1010v1.xls",
+  "sha256": "5fda62b33b0a323fd094940558158a61ffec382f08497ee5b247f28870a661ff",
+  "size_bytes": 129536,
+  "reader": "2.0.2",
+  "source_sheet": "Regulation List",
+  "source_range": "A1:C1011",
+  "distinct_loci": 1010,
+  "distinct_loci_with_explicit_rule": 583,
+  "distinct_loci_without_rule": 427,
+  "canonical_target_id_sha256": "4d156cb3010097c0f0f4b90c1cfe0199bbc80380f31166f93b2042e7f9bc8053"
+}

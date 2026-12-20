@@ -1,8 +1,14 @@
 # ATLANTIS for Python
 
+For the redesigned desktop, see the [preview walkthrough](docs/DESKTOP_TESTING.md).
+
 ## Quantum integration (0.2.4)
 
-The existing desktop now includes **Quantum / Experiments** for ideal reference,
+For BNET models, use [BNET GPU attractor discovery](docs/BNET_EXECUTION.md)
+in the desktop or command line. The [generalization report](docs/BNET_GENERALIZATION.md)
+includes the verified RTX 4060 runs and reproduction commands.
+
+The desktop includes **Quantum Analysis** for ideal reference,
 Qiskit Aer, noisy Aer and Bring Your Own IBM account execution. Read
 [the integrated setup and user guide](docs/QUANTUM_USER_GUIDE.md) first; use
 `requirements-integrated.lock.txt` for the verified integration environment.
@@ -16,7 +22,7 @@ This is a runnable migration with tested analysis engines and recreated GUIDE in
 
 ## Install and launch on Windows
 
-1. Extract the entire ZIP into a writable folder, such as Documents\ATLANTIS_Python. Keep its subfolders together.
+1. Work from the `ATLANTIS_Python` folder in the repository checkout or in an extracted distribution.
 2. Install Python 3.12, including the Python launcher (`py`).
 3. Double-click `install_windows.bat`. It creates `.venv` and installs the pinned dependencies. Internet access is needed for this step.
 4. Double-click `launch_atlantis.bat`.
@@ -43,10 +49,10 @@ The ZIP includes a local Graphviz 2.38 administrative extraction from the suppli
 - **Deterministic Analysis**: generate exhaustive or sampled states, or load CSV/TXT/MAT states. Optional fixed-node files change initial states only. Load cell-fate logic if desired, then run.
 - **Probabilistic Analysis**: available for weighted networks, matching the original restriction. Set noise, degradation, error margin, and maximum timesteps. Pruning is available in Generate States. Optional trajectory mapping uses the original probability-ranked interval method.
 - **Visualize Results**: BSL = basin size, PL = probability, PEL = potential energy, CFL = cell-fate treemap. Choose Naive Random or Sammon mapping, colors, annotations, grouping, and export settings. The Sammon size-selection dialog is available for incompatible state counts.
-- **Right-click the main window** for network JSON import/export, a network editor, result export/reopening, saved projection import, DOT export, and the supplied manual.
+- Use the **File**, **Network**, **Results**, and **Help** menus for imports and exports, the network editor, saved analysis, and the supplied manual.
 - Every figure has rotation/zoom/pan controls and a **Figure** menu for exports, annotations, contours, transparency, colors, and Z-axis inversion. When tooltips are enabled, click landscape state locations to inspect their state and plotted value. Export plot data to NPZ to retain coordinates and random placement.
 
-Analysis results remain in memory until exported. Use the results table's **Export Results** button or the main window's right-click menu to save CSV, JSON, and MAT results. A saved result folder can be reopened. Saved results include convergence status; exhausting the iteration limit is not reported as convergence.
+Analysis results remain in memory until exported. Use **Export Results** from the main window or the results table to save CSV, JSON, and MAT results. Use **Results → Open Saved Results** to reopen a saved result folder. Saved probabilistic results include convergence status.
 
 ### Start with the yeast example
 
@@ -79,7 +85,7 @@ Use `--help` for truth-table folders, custom states, mutations, sampling, seeds,
 - `reference/`: original MATLAB software and manual in the distribution ZIP. The development workspace uses `original/ATLANTIS/` instead.
 - `tests/`: algorithm, compatibility, MATLAB-reference, renderer, and GUI tests.
 - `validation/`: actual MATLAB fixtures, comparison metrics, test results, and rendered images.
-- `docs/`: architecture, full inventory, function mapping, checklist, and comparison report.
+- [Documentation and research index](docs/README.md): user guides, architecture, phase reports and reproducibility evidence.
 - `tools/`: audit, reference-generation, rendering, and packaging scripts. MATLAB scripts are development-only; ordinary application execution never calls MATLAB.
 
 The exact transition matrix scales quadratically in the number of analyzed states. Enumeration and matrix memory checks reject excessive requests and ask you to choose sampling or pruning explicitly. The software never silently replaces exact computations with an approximation.

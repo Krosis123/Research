@@ -3,9 +3,10 @@ from pathlib import Path
 import json
 import numpy as np
 from PySide6 import QtCore,QtGui,QtWidgets as W
+from matplotlib.backend_bases import MouseButton
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg,NavigationToolbar2QT
 from .guide import GuideWindow, show_warning
-from .plots import color_map
+from .plots import color_map, landscape_preview
 
 
 class FigureWindow(W.QMainWindow):
@@ -31,10 +32,41 @@ class FigureWindow(W.QMainWindow):
         self.statusBar().showMessage('Drag to rotate 3D figures; use the toolbar to zoom, pan, and save. Click a landscape state to inspect its data.')
         self.canvas.mpl_connect('pick_event',self.pick)
         data=getattr(figure,'atlantis_data',{})
+        self.preview_surface = None
+        preview_grid = data.get('preview_grid')
+        if preview_grid is not None:
+            surface = data['surface']
+            self.preview_surface = landscape_preview(figure.axes[0], preview_grid, surface, data.get('landscape_kind'))
+            self.canvas.mpl_connect('button_press_event', self.begin_rotation)
+            self.canvas.mpl_connect('button_release_event', self.restore_surface)
+            self.canvas.mpl_connect('figure_leave_event', self.restore_surface)
+        if data.get('landscape_kind') == 'basin' and data.get('mapping') == 'naive':
+            self.statusBar().showMessage('Peak heights show basin shares. The horizontal positions are assigned at random. Drag to rotate.')
+        if 'peak_labels' in data:
+            self.statusBar().showMessage('Each peak is one reported outcome. The horizontal spacing is for display. Drag to rotate.')
         if 'pointxy' in data and len(data['states']) and data.get('tooltips',True):
             xy=data['pointxy']; ax=figure.axes[0]
             self.points=ax.scatter(xy[:,0],xy[:,1],data['values'],s=2,alpha=0.01,picker=5)
         self.canvas.draw()
+
+    def begin_rotation(self, event):
+        surface = self.figure.atlantis_data['surface']
+        if (event.inaxes is self.figure.axes[0] and event.button is MouseButton.LEFT
+                and surface.get_visible()):
+            self.preview_surface.set_alpha(surface.get_alpha())
+            surface.set_visible(False)
+            self.preview_surface.set_visible(True)
+            if hasattr(self, 'points'):
+                self.points.set_visible(False)
+            self.canvas.draw_idle()
+
+    def restore_surface(self, _event=None):
+        if self.preview_surface is not None and self.preview_surface.get_visible():
+            self.preview_surface.set_visible(False)
+            self.figure.atlantis_data['surface'].set_visible(True)
+            if hasattr(self, 'points'):
+                self.points.set_visible(True)
+            self.canvas.draw_idle()
 
     def action(self,menu,title,callback):
         a=menu.addAction(title); a.triggered.connect(lambda *_:self.safe(callback)); return a
@@ -70,6 +102,7 @@ class FigureWindow(W.QMainWindow):
         ax=self.figure.axes[0]
         if hasattr(ax,'invert_zaxis'): ax.invert_zaxis(); self.canvas.draw_idle()
     def toggle_surface(self):
+        self.restore_surface()
         s=getattr(self.figure,'atlantis_data',{}).get('surface')
         if s is not None: s.set_visible(not s.get_visible()); self.canvas.draw_idle()
     def toggle_contour(self):
@@ -92,7 +125,10 @@ class FigureWindow(W.QMainWindow):
         dpi=float(d.text('EditResolution'))
         if not 1<=dpi<=9600: raise ValueError('DPI must be between 1 and 9600')
         fmt=d.text('SelectFormat').lower(); p,_=W.QFileDialog.getSaveFileName(self,'Export Figure','figure.'+fmt,f'Image (*.{fmt});;PDF (*.pdf);;SVG (*.svg);;EPS (*.eps)')
-        if p: self.figure.savefig(p,dpi=dpi); d.accept()
+        if p:
+            self.restore_surface()
+            self.figure.savefig(p,dpi=dpi)
+            d.accept()
     def export_data(self):
         data=getattr(self.figure,'atlantis_data',{})
         p,_=W.QFileDialog.getSaveFileName(self,'Export Plot Data','plot_data.npz','NumPy arrays (*.npz)')

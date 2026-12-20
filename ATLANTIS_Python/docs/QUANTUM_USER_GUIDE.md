@@ -24,7 +24,7 @@ compatibility tests. Tests requiring that external executable fail if it is abse
    `examples/quantum/rossini4.json`.
 2. Run the existing deterministic analysis with all 16 initial states. Expected
    fixed points: 0000,0011,1011,1101,1111; basin sizes 11,2,1,1,1.
-3. Click **Quantum / Experiments**. Use T=3, reduced, exact, classical_audit.
+3. Open **Quantum Analysis**. Use three evolution steps and the **Classical reference** backend. Keep **Exact classical count** and **Classical coverage audit** in **Advanced**.
    Preflight, then Run. This is an ideal mathematical reference using classical M.
 4. Change execution to aer and repeat. This executes full circuits. Use Compare
    classical, Plot measurements and Export JSON. Compare uses the saved network
@@ -41,6 +41,13 @@ compatibility tests. Tests requiring that external executable fail if it is abse
 The five-gene example is `giacomantonio5.json`; use T=4. Its 25 evolution qubits
 exceed the default 22-qubit budget. Explicitly choose aer_mps and raise the qubit
 budget to 25 for the tested small circuit. This is simulation, not hardware.
+
+## Result landscapes
+
+- **Results → Measurement Landscape** plots the observed shot shares of the first search round. If the run only recorded phase-estimation measurements, it plots the first phase register instead. When there are more than 128 peaks, it shows the largest 128 and uses the original shot total as the denominator. IBM Account also offers this view for retrieved measurements from an existing provider job.
+- **Results → Classical Basin Landscape** runs a separate CPU trajectory reference on the saved model, with the original fixed inputs. It enumerates up to 4,096 starts within its work limit or samples up to 512 conditioned Boolean starts. The horizon is 256 updates and unresolved starts stay in the denominator. Peaks marked **run match** correspond to attractors reported by the quantum run. The exported reference includes its sampling settings and counts.
+
+Reading either landscape from completed quantum results requires no new hardware submission. Measurement shares describe the measured circuit distribution. Classical basin shares describe the trajectory reference.
 
 ## Model format and editing
 
@@ -61,7 +68,7 @@ historical perturbation, not a universal hard clamp for arbitrary large weights.
 
 ## IBM account and recovery
 
-In Quantum / Experiments choose IBM account, enter your API key and instance CRN,
+In **Quantum Analysis**, open **Advanced → IBM Account** and enter your API key and instance CRN,
 then discover/select a real QPU. Keys are cleared from the input and retained only
 inside the in-memory service; never exported or written to disk. Disconnect clears
 the account reference. Select ibm execution and qpe_aer (actual QPE circuit counting).

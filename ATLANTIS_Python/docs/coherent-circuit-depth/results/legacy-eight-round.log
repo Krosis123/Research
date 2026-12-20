@@ -1,0 +1,13 @@
+3900 ms cuTensorNet version = 2.15.0
+3900 ms Beginning network state creation...
+3902 ms The memory limit is 4.00 GiB.
+4632 ms The network state has been created.
+4777 ms Beginning batched_amplitudes computation...
+4912 ms Starting preparing batched_amplitudes computation with blocking set to True...
+15343 ms The preparation of batched_amplitudes computation took 10429.664 ms to complete.
+15343 ms The workspace size requirements range from 2.53 GiB to 2.53 GiB.
+15344 ms The scratch workspace size has been set to 2.53 GiB.
+15344 ms The cache workspace size has been set to 0.00 B.
+15358 ms Total flop count for batched_amplitudes computation = 25873374.421303295 GFlop
+15358 ms Starting batched_amplitudes computation with blocking set to True...
+exit_code=124

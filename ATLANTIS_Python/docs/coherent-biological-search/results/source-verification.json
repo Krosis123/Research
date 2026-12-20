@@ -1,0 +1,148 @@
+{
+  "sbml_sha256": "2e61c294daedbd8a6aba30e20ca55c2352b31bac67f598d4e10c586ebb0ea8ff",
+  "cases": [
+    {
+      "model_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+      "target": "v_apoptosis_fibroblast_phenotype",
+      "target_value": 1,
+      "ticks": 2,
+      "candidates": [
+        "v_BAD_Fibroblast___Mitochondrion",
+        "v_AKT2_phosphorylated",
+        "v_CASP8_Fibroblast___Cytoplasm",
+        "v_Apoptosome_complex"
+      ],
+      "initially_on_sites": [
+        "v_AKT2_phosphorylated"
+      ],
+      "fixed_input_count": 223,
+      "nonzero_fixed_inputs": [
+        "v_MIR192_rna"
+      ],
+      "objective": "apoptosis",
+      "search_bits": 4,
+      "labels_checked": 16,
+      "source_equation_outputs_checked": 27296,
+      "marked": 3,
+      "target_sbml_id": "sa1160"
+    },
+    {
+      "model_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+      "target": "v_apoptosis_fibroblast_phenotype",
+      "target_value": 1,
+      "ticks": 2,
+      "candidates": [
+        "v_BAD_Fibroblast___Mitochondrion",
+        "v_AKT2_phosphorylated",
+        "v_CASP8_Fibroblast___Cytoplasm",
+        "v_Apoptosome_complex",
+        "v_FADD_Fibroblast___Cytoplasm",
+        "v_CFLAR_Fibroblast___Cytoplasm_active"
+      ],
+      "initially_on_sites": [
+        "v_AKT2_phosphorylated",
+        "v_CFLAR_Fibroblast___Cytoplasm_active"
+      ],
+      "fixed_input_count": 223,
+      "nonzero_fixed_inputs": [
+        "v_MIR192_rna"
+      ],
+      "objective": "apoptosis",
+      "search_bits": 6,
+      "labels_checked": 64,
+      "source_equation_outputs_checked": 109184,
+      "marked": 13,
+      "target_sbml_id": "sa1160"
+    },
+    {
+      "model_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+      "target": "v_apoptosis_fibroblast_phenotype",
+      "target_value": 1,
+      "ticks": 2,
+      "candidates": [
+        "v_BAD_Fibroblast___Mitochondrion",
+        "v_AKT2_phosphorylated",
+        "v_CASP8_Fibroblast___Cytoplasm",
+        "v_Apoptosome_complex",
+        "v_FADD_Fibroblast___Cytoplasm",
+        "v_CFLAR_Fibroblast___Cytoplasm_active",
+        "v_BCL2L11_Fibroblast___Cytoplasm_active",
+        "v_BCL2L11_Fibroblast___Cytoplasm"
+      ],
+      "initially_on_sites": [
+        "v_AKT2_phosphorylated",
+        "v_CFLAR_Fibroblast___Cytoplasm_active"
+      ],
+      "fixed_input_count": 223,
+      "nonzero_fixed_inputs": [
+        "v_MIR192_rna"
+      ],
+      "objective": "apoptosis",
+      "search_bits": 8,
+      "labels_checked": 256,
+      "source_equation_outputs_checked": 436736,
+      "marked": 87,
+      "target_sbml_id": "sa1160"
+    },
+    {
+      "model_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+      "target": "v_inflammation_signal_phenotype",
+      "target_value": 0,
+      "ticks": 1,
+      "candidates": [
+        "v_AREG_M1_macrophage___Secreted_components",
+        "v_CCL2_Fibroblast___secreted_components",
+        "v_CCL2_M1_macrophage___Extracellular_Space",
+        "v_CCL2_M1_macrophage___Secreted_components"
+      ],
+      "initially_on_sites": [
+        "v_AREG_M1_macrophage___Secreted_components",
+        "v_CCL2_Fibroblast___secreted_components",
+        "v_CCL2_M1_macrophage___Extracellular_Space",
+        "v_CCL2_M1_macrophage___Secreted_components"
+      ],
+      "fixed_input_count": 223,
+      "nonzero_fixed_inputs": [],
+      "objective": "inflammation",
+      "search_bits": 4,
+      "labels_checked": 16,
+      "source_equation_outputs_checked": 13648,
+      "marked": 1,
+      "target_sbml_id": "sa265"
+    },
+    {
+      "model_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+      "target": "v_inflammation_signal_phenotype",
+      "target_value": 0,
+      "ticks": 1,
+      "candidates": [
+        "v_AREG_M1_macrophage___Secreted_components",
+        "v_CCL2_Fibroblast___secreted_components",
+        "v_CCL2_M1_macrophage___Extracellular_Space",
+        "v_CCL2_M1_macrophage___Secreted_components",
+        "v_CCL3_M1_macrophage___Secreted_components",
+        "v_CCL3_TH1___secreted_components",
+        "v_CCL4_TH1___secreted_components",
+        "v_CCL5_Fibroblast___secreted_components"
+      ],
+      "initially_on_sites": [
+        "v_AREG_M1_macrophage___Secreted_components",
+        "v_CCL2_Fibroblast___secreted_components",
+        "v_CCL2_M1_macrophage___Extracellular_Space",
+        "v_CCL2_M1_macrophage___Secreted_components",
+        "v_CCL3_M1_macrophage___Secreted_components",
+        "v_CCL3_TH1___secreted_components",
+        "v_CCL4_TH1___secreted_components",
+        "v_CCL5_Fibroblast___secreted_components"
+      ],
+      "fixed_input_count": 223,
+      "nonzero_fixed_inputs": [],
+      "objective": "inflammation",
+      "search_bits": 8,
+      "labels_checked": 256,
+      "source_equation_outputs_checked": 218368,
+      "marked": 1,
+      "target_sbml_id": "sa265"
+    }
+  ]
+}

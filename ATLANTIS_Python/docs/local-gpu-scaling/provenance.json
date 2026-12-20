@@ -1,0 +1,57 @@
+{
+  "catalog_search": {
+    "date": "2026-12-05",
+    "biodivine_revision": "314b2fed94689c38d3aaaf8101ed622b3501c7f7",
+    "biodivine_source": "https://api.github.com/repos/sybila/biodivine-boolean-models/git/trees/314b2fed94689c38d3aaaf8101ed622b3501c7f7?recursive=1",
+    "method": "Match immediate models directory names containing var and in counts. Sum those counts for Boolean export size. Inspect source metadata and papers before assigning component or gene counts.",
+    "biodivine_exports_counted": 285,
+    "exports_between_500_and_700_total_bits_in_this_snapshot": 0,
+    "inspected_other_sources": [
+      {"name": "Iowa State curated GRN compendium, including literature and Cell Collective", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10786419/", "result": "122 models in the published analysis, ranging from 3 to 302 variables called genes by the authors. This scoped collection provides no 500, 600 or 1000-gene qualifying model."},
+      {"name": "BioModels MODEL2408030001", "source": "https://www.ebi.ac.uk/biomodels/MODEL2408030001", "result": "The broad rheumatoid arthritis model is available as a multicellular logical model. Its source publication describes 1104 nodes and the Biodivine executable is a different CaSQ export with 1076 Boolean variables."}
+    ],
+    "scope": "The checked collection and focused literature search do not establish that large published models are absent. Repeated molecular species, spatial labels, threshold bits, proteins, complexes, phenotypes and external conditions were not accepted as unique genes."
+  },
+  "models": [
+    {
+      "id": "epidermis-2d",
+      "classification": "published spatial, multilevel regulatory model, Van Ham Boolean export",
+      "catalog_id": "252",
+      "boolean_variables": 760,
+      "dynamic_boolean_variables": 695,
+      "fixed_external_bits": 65,
+      "original_spatial_components": 198,
+      "components_with_threshold_bits": 190,
+      "distinct_biological_genes": null,
+      "sha256": "9daed797b2040d48640a3e0985c3bbdba5ce610d2e3287039a47baa1eef79323",
+      "download": "https://raw.githubusercontent.com/sybila/biodivine-boolean-models/314b2fed94689c38d3aaaf8101ed622b3501c7f7/models/%5Bid-252%5D__%5Bvar-695%5D__%5Bin-65%5D__%5BMAMMALIAN-EPIDERMIS-2D%5D/model.bnet",
+      "primary_model": "https://github.com/hallba/BioModelAnalyzer/blob/edd152d899e850a23402b888472dc52f562040fc/Models/xmlForBMA/Skin2D_5X2.xml",
+      "related_publication": "https://www.microsoft.com/en-us/research/wp-content/uploads/2017/03/biocheck11-final.pdf",
+      "declared_context": "65 external bits fixed at zero using ../EPIDERMIS2D_THRESHOLD_INPUTS.json, uniform valid levels under these clamps"
+    },
+    {
+      "id": "ra1076",
+      "classification": "multicellular Boolean model inferred by CaSQ from a published interaction map, including molecular and cellular-state components",
+      "catalog_id": "243",
+      "boolean_variables": 1076,
+      "dynamic_boolean_variables": 853,
+      "fixed_external_bits": 223,
+      "distinct_biological_genes": null,
+      "sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+      "download": "https://raw.githubusercontent.com/sybila/biodivine-boolean-models/314b2fed94689c38d3aaaf8101ed622b3501c7f7/models/%5Bid-243%5D__%5Bvar-853%5D__%5Bin-223%5D__%5BRHEUMATOID-ARTHRITIS-MULTI-CELLULAR%5D/model.bnet",
+      "source_publication": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11668869/",
+      "conversion_notes": "https://github.com/sybila/biodivine-boolean-models/blob/314b2fed94689c38d3aaaf8101ed622b3501c7f7/sources/243_RHEUMATOID-ARTHRITIS-MULTI-CELLULAR/notes.md",
+      "declared_context": "All declared external variables set to zero as a computational stress condition, without a biological claim. A bijection preserves separately named case-sensitive species."
+    },
+    {
+      "id": "synthetic-feedback-motif-panel",
+      "classification": "synthetic nonlinear regulatory nodes with coupled motifs, no empirical gene mapping",
+      "boolean_and_dynamic_node_counts": [100, 250, 500, 600, 1000],
+      "fixed_external_bits": 0,
+      "distinct_biological_genes": null,
+      "generator": "../../tools/benchmark_direct_scaling.py#synthetic_model",
+      "seed": 11807,
+      "model_file_hashes": "See input_sha256 in the corresponding result records. The generator writes deterministic ASCII rules. Seed controls starts."
+    }
+  ]
+}

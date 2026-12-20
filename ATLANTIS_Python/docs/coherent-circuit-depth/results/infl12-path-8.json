@@ -1,0 +1,108 @@
+{
+  "model_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+  "target": "v_inflammation_signal_phenotype",
+  "target_value": 0,
+  "ticks": 1,
+  "candidates": [
+    "v_AREG_M1_macrophage___Secreted_components",
+    "v_CCL2_Fibroblast___secreted_components",
+    "v_CCL2_M1_macrophage___Extracellular_Space",
+    "v_CCL2_M1_macrophage___Secreted_components",
+    "v_CCL3_M1_macrophage___Secreted_components",
+    "v_CCL3_TH1___secreted_components",
+    "v_CCL4_TH1___secreted_components",
+    "v_CCL5_Fibroblast___secreted_components",
+    "v_CCL5_M1_macrophage___Secreted_components",
+    "v_CCL5_TH1___secreted_components",
+    "v_CXCL10_Fibroblast___secreted_components",
+    "v_CXCL10_TH1___secreted_components"
+  ],
+  "initially_on_sites": [
+    "v_AREG_M1_macrophage___Secreted_components",
+    "v_CCL2_Fibroblast___secreted_components",
+    "v_CCL2_M1_macrophage___Extracellular_Space",
+    "v_CCL2_M1_macrophage___Secreted_components",
+    "v_CCL3_M1_macrophage___Secreted_components",
+    "v_CCL3_TH1___secreted_components",
+    "v_CCL4_TH1___secreted_components",
+    "v_CCL5_Fibroblast___secreted_components",
+    "v_CCL5_M1_macrophage___Secreted_components",
+    "v_CCL5_TH1___secreted_components",
+    "v_CXCL10_Fibroblast___secreted_components",
+    "v_CXCL10_TH1___secreted_components"
+  ],
+  "fixed_input_count": 223,
+  "nonzero_fixed_inputs": [],
+  "case": "inflammation",
+  "search_bits": 12,
+  "strategy": "legacy",
+  "backend": "path",
+  "rounds": 8,
+  "memory_budget_bytes": 4294967296,
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "ordering": "interleaved",
+  "optimization_level": 1,
+  "symbolic_s": 0.0017084669999576363,
+  "construction_s": 0.0015879009999935079,
+  "mpo_extent": null,
+  "compilation_s": 0.05996559999994133,
+  "assembled": {
+    "width": 23,
+    "gates": 6567,
+    "depth": 4065,
+    "two_qubit": 2832
+  },
+  "blocks": {
+    "state_preparation": {
+      "width": 23,
+      "gates": 12,
+      "depth": 1,
+      "two_qubit": 0
+    },
+    "reversible_predicate": {
+      "width": 23,
+      "gates": 294,
+      "depth": 181,
+      "two_qubit": 126
+    },
+    "phase_oracle": {
+      "width": 23,
+      "gates": 550,
+      "depth": 344,
+      "two_qubit": 240
+    },
+    "diffusion": {
+      "width": 23,
+      "gates": 288,
+      "depth": 165,
+      "two_qubit": 114
+    },
+    "phase_mark": {
+      "width": 23,
+      "gates": 1,
+      "depth": 1,
+      "two_qubit": 0
+    },
+    "uncompute_predicate": {
+      "width": 23,
+      "gates": 294,
+      "depth": 181,
+      "two_qubit": 126
+    }
+  },
+  "status": "resource_rejected",
+  "reason": "Contraction FLOP bound exceeded",
+  "admission": {
+    "operand_count": 6602,
+    "assembly_s": 0.45971462099998917,
+    "planning_s": 24.872622495999963,
+    "slices": 8192,
+    "flop_estimate": 5151088863506432.0,
+    "largest_intermediate_elements": 67108864.0,
+    "pool_precontract_bytes": 3429888,
+    "diagonal_parser": false,
+    "device": "GPU",
+    "cuda_device": 0,
+    "norm_source": "unitary circuit"
+  }
+}

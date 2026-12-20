@@ -12,46 +12,110 @@ class QuantumDialog(W.QDialog):
         from .quantum.ibm import IBMAccount
         self.account=IBMAccount();self.backend_name=''
         self.finished.connect(lambda _:self.account.disconnect())
-        self.setWindowTitle('ATLANTIS | Quantum analysis & experiments'); self.resize(900,700)
-        self.setStyleSheet('QDialog { background-color: white; } QLabel { color: #202020; background-color: white; }')
+        self.setWindowTitle('Quantum Analysis')
+        self.resize(640, 480)
         layout=W.QVBoxLayout(self)
-        label=W.QLabel('Use the loaded ATLANTIS network. Reference = classical amplitude model; Aer = actual circuits.\nT is user supplied. Finite QPE completion is heuristic. Exact M uses classical enumeration.')
-        label.setWordWrap(True); layout.addWidget(label)
-        form=W.QFormLayout(); layout.addLayout(form)
+        self.tabs = W.QTabWidget()
+        setup = W.QWidget()
+        form = W.QFormLayout(setup)
+        advanced_page = W.QWidget()
+        advanced = W.QFormLayout(advanced_page)
+        self.tabs.addTab(setup, 'Setup')
+        self.tabs.addTab(advanced_page, 'Advanced')
+        self.output = W.QPlainTextEdit()
+        self.output.setReadOnly(True)
+        self.tabs.addTab(self.output, 'Details')
+        layout.addWidget(self.tabs)
+
         self.network=W.QComboBox(); self.network.addItems([n.name for n in app.networks]); form.addRow('Network variant',self.network)
-        self.engine=W.QComboBox(); self.engine.addItems(['reduced','aer','aer_mps','ibm']); form.addRow('Execution mode',self.engine)
-        self.counting=W.QComboBox(); self.counting.addItems(['exact','qpe_ideal','qpe_aer']); form.addRow('Counting',self.counting)
-        self.stop=W.QComboBox(); self.stop.addItems(['classical_audit','qpe','bounded']); form.addRow('Stopping policy',self.stop)
+        self.engine = W.QComboBox()
+        for engine, label in (
+            ('reduced', 'Classical reference'),
+            ('aer', 'Aer statevector (CPU)'),
+            ('aer_gpu', 'Aer statevector (GPU)'),
+            ('aer_mps', 'Aer matrix product state (CPU)'),
+            ('cuquantum_tn', 'cuTensorNet contraction (GPU)'),
+            ('cuquantum_mps', 'cuTensorNet matrix product state (GPU)'),
+            ('ibm', 'IBM Quantum hardware'),
+        ):
+            self.engine.addItem(label, engine)
+        form.addRow('Backend', self.engine)
+        self.precision=W.QComboBox(); self.precision.addItems(['double','single']); advanced.addRow('Simulation precision',self.precision)
+        self.bond_cap=W.QSpinBox(); self.bond_cap.setRange(0,1048576); self.bond_cap.setSpecialValueText('Uncapped')
+        advanced.addRow('MPS maximum bond',self.bond_cap)
+        self.counting = W.QComboBox()
+        self.counting.addItem('Exact classical count', 'exact')
+        self.counting.addItem('Ideal phase-estimation reference', 'qpe_ideal')
+        self.counting.addItem('Phase-estimation circuit', 'qpe_aer')
+        advanced.addRow('Counting', self.counting)
+        self.stop = W.QComboBox()
+        self.stop.addItem('Classical coverage audit', 'classical_audit')
+        self.stop.addItem('Phase-estimation heuristic', 'qpe')
+        self.stop.addItem('Stop at configured limits', 'bounded')
+        advanced.addRow('Stopping policy', self.stop)
         self.fields={}
         field_labels = ['Evolution steps (T)', 'Search shots', 'Counting precision (bits)', 'Counting shots',
                         'Random seed', 'Maximum rounds', 'Maximum qubits', 'Memory limit (MiB)', 'Timeout (seconds)']
         for label_text, (name,value,lo,hi) in zip(field_labels, [('T',3,1,10000),('shots',256,1,100000),('counting_precision',3,1,10),
             ('counting_shots',128,1,100000),('seed',42,0,2147483647),('max_rounds',12,1,1000),
             ('max_qubits',22,1,1000),('max_memory_mib',1024,1,1048576),('timeout_seconds',120,1,3600)]):
-            box=W.QSpinBox();box.setRange(lo,hi);box.setValue(value);self.fields[name]=box;form.addRow(label_text,box)
+            box=W.QSpinBox();box.setRange(lo,hi);box.setValue(value);self.fields[name]=box
+            (form if name in ('T', 'shots') else advanced).addRow(label_text,box)
         self.noise=W.QDoubleSpinBox();self.noise.setRange(0,.2);self.noise.setDecimals(4);self.noise.setSingleStep(.001)
-        form.addRow('Depolarizing gate noise probability',self.noise)
-        row=W.QHBoxLayout();layout.addLayout(row)
-        for title,callback in [('Preflight',self.check),('Run',self.launch),('Compare classical',self.compare),
-                               ('Export JSON',self.export),('Plot measurements',self.plot),('Job history',self.history),('IBM account',self.ibm)]:
-            b=W.QPushButton(title);row.addWidget(b);b.clicked.connect(lambda _,f=callback:self.safe(f))
+        advanced.addRow('Depolarizing gate noise probability',self.noise)
+        account = W.QPushButton('IBM Account…')
+        account.clicked.connect(lambda: self.safe(self.ibm))
+        advanced.addRow(account)
         root = Path(__file__).resolve().parents[2]
-        runner = root / "ATLANTIS_Python/tools/erbb004_update.py"
-        if runner.is_file() and (root / "research_sources/erbb004.bnet").is_file():
-            benchmark = W.QPushButton("Run fixed ErbB benchmark on IBM (one update, 256 shots)")
-            layout.addWidget(benchmark)
-            def open_benchmark():
-                import subprocess
-                import sys
-                python = Path(sys.executable).with_name("python.exe")
-                subprocess.Popen([str(python), "-i", str(runner)], cwd=root,
-                                 creationflags=subprocess.CREATE_NEW_CONSOLE)
-            benchmark.clicked.connect(lambda: self.safe(open_benchmark))
-        self.scientific_status=W.QLabel('Status: Ready.')
+        runner = root / 'ATLANTIS_Python/tools/erbb004_update.py'
+        if runner.is_file() and (root / 'research_sources/erbb004.bnet').is_file():
+            benchmark = W.QPushButton('Open ErbB IBM Benchmark…')
+            benchmark.clicked.connect(lambda: self.safe(self.open_benchmark))
+            advanced.addRow(benchmark)
+        self.engine.currentIndexChanged.connect(self.update_backend_controls)
+        self.update_backend_controls()
+
+        self.scientific_status=W.QLabel('Ready.')
         self.scientific_status.setWordWrap(True)
         layout.addWidget(self.scientific_status)
-        layout.addWidget(W.QLabel('Analysis output and error details'))
-        self.output=W.QPlainTextEdit();self.output.setReadOnly(True);layout.addWidget(self.output)
+        row = W.QHBoxLayout()
+        layout.addLayout(row)
+        history = W.QPushButton('Job History…')
+        history.clicked.connect(lambda: self.safe(self.history))
+        row.addWidget(history)
+        self.result_menu = W.QPushButton('Results')
+        menu = W.QMenu(self.result_menu)
+        for title, callback in (
+            ('Compare with Classical…', self.compare),
+            ('Export JSON…', self.export),
+            ('Plot Measurements…', self.plot),
+            ('Measurement Landscape…', self.measurement_landscape),
+            ('Classical Basin Landscape…', self.classical_basin_landscape),
+        ):
+            menu.addAction(title).triggered.connect(lambda checked=False, method=callback: self.safe(method))
+        self.result_menu.setMenu(menu)
+        self.result_menu.setEnabled(False)
+        row.addWidget(self.result_menu)
+        row.addStretch()
+        for title, callback in (('Check Plan', self.check), ('Run Analysis', self.launch)):
+            button = W.QPushButton(title)
+            button.clicked.connect(lambda checked=False, method=callback: self.safe(method))
+            row.addWidget(button)
+
+    def update_backend_controls(self):
+        mode = self.engine.currentData()
+        self.precision.setEnabled(mode in ('aer', 'aer_gpu', 'cuquantum_tn', 'cuquantum_mps'))
+        self.bond_cap.setEnabled(mode in ('aer_mps', 'cuquantum_mps'))
+
+    def open_benchmark(self):
+        import subprocess
+        import sys
+
+        root = Path(__file__).resolve().parents[2]
+        runner = root / 'ATLANTIS_Python/tools/erbb004_update.py'
+        python = Path(sys.executable).with_name('python.exe') if sys.platform == 'win32' else sys.executable
+        subprocess.Popen([str(python), '-i', str(runner)], cwd=root,
+                         creationflags=getattr(subprocess, 'CREATE_NEW_CONSOLE', 0))
 
     def safe(self, callback):
         try:
@@ -60,12 +124,14 @@ class QuantumDialog(W.QDialog):
             self.show_error(str(error), callback.__name__.capitalize() + ' failed', 'ATL-Q-' + callback.__name__.upper())
 
     def show_error(self, message, heading='Analysis failed', code='ATL-Q-RUN'):
-        self.scientific_status.setText(f"[{code}] {heading.rstrip('.')}. See the details below.")
+        self.scientific_status.setText(f"[{code}] {heading.rstrip('.')}. See Details.")
         self.output.appendPlainText(f"\n[{code}] {heading.rstrip('.')}\n{message}")
+        self.tabs.setCurrentWidget(self.output)
 
     def settings(self):
-        return Settings(engine=self.engine.currentText(),counting_mode=self.counting.currentText(),
-            stop_policy=self.stop.currentText(),noise_probability=self.noise.value(),**{k:v.value() for k,v in self.fields.items()})
+        return Settings(engine=self.engine.currentData(),counting_mode=self.counting.currentData(),precision=self.precision.currentText(),
+            mps_max_bond_dimension=self.bond_cap.value() or None,
+            stop_policy=self.stop.currentData(),noise_probability=self.noise.value(),**{k:v.value() for k,v in self.fields.items()})
 
     def selected(self):
         if self.network.currentIndex() < 0:
@@ -87,7 +153,7 @@ class QuantumDialog(W.QDialog):
             from .quantum.adapter import QuantumNetwork
             from .quantum.ross.circuits import search_circuit
             if not self.backend_name:raise ValueError('Connect your IBM account and select a QPU first')
-            if settings.counting_mode!='qpe_aer':raise ValueError('Select qpe_aer for actual QPE circuits on IBM')
+            if settings.counting_mode!='qpe_aer':raise ValueError('Select Phase-estimation circuit under Advanced for IBM Quantum hardware')
             circuit,_=search_circuit(QuantumNetwork(net),settings.T,[],0)
             prepared=self.account.prepare(circuit,self.backend_name,settings.shots)
             summary=json.dumps(prepared[2],indent=2)
@@ -103,6 +169,7 @@ class QuantumDialog(W.QDialog):
 
     def complete(self,result):
         self.result=result
+        self.result_menu.setEnabled(True)
         status=result.get('status','')
         completeness={
             'complete_classically_certified':'Classical coverage audit certified completeness at the configured horizon.',
@@ -127,6 +194,7 @@ class QuantumDialog(W.QDialog):
         self.output.setPlainText(json.dumps({'network_hash':self.result['network_hash'],
             'classical':rows,'classical_unresolved':result.unresolved,'quantum':self.result['cycles'],
             'quantum_status':self.result['status'],'quantum_basin_sizes':None},indent=2))
+        self.tabs.setCurrentWidget(self.output)
 
     def export(self):
         if not self.result: raise ValueError('No quantum result to export')
@@ -144,6 +212,63 @@ class QuantumDialog(W.QDialog):
         ax.bar(list(counts),[v/total for v in counts.values()]);ax.tick_params(axis='x',rotation=60)
         ax.set_xlabel('Measured state');ax.set_ylabel('Observed frequency');ax.set_title(self.result['taxonomy']+' — first search round')
         fig.tight_layout();self.app.show_figure(fig,'Quantum measurements')
+
+    def show_measurement_landscape(self, counts, title):
+        from .plots import result_peak_landscape
+
+        total = sum(counts.values())
+        if total <= 0:
+            raise ValueError('No measurements are available for this landscape.')
+        ordered = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+        figure = result_peak_landscape(
+            [state for state, _ in ordered], [count/total for _, count in ordered],
+            f'{title}\n{total:,} shots', 'Share of measured shots')
+        self.app.show_figure(figure, 'Measurement Landscape')
+
+    def measurement_landscape(self):
+        if not self.result:
+            raise ValueError('Run or reopen a quantum result first.')
+        history = self.result.get('history', [])
+        source = self.result.get('taxonomy', 'Quantum analysis')
+        search = next((row['counts'] for row in history if row['kind'] == 'measurements' and row.get('counts')), None)
+        if search:
+            self.show_measurement_landscape(search, f'{source} · first search round')
+            return
+        phases = next((row['phase_counts'] for row in history
+                       if row['kind'] == 'qpe_measurements' and row.get('phase_counts')), None)
+        if phases:
+            self.show_measurement_landscape(phases, f'{source} · first phase-estimation round')
+            return
+        raise ValueError('This result contains no recorded measurement counts.')
+
+    def classical_basin_landscape(self):
+        from .plots import result_peak_landscape
+        from .quantum.basin_reference import basin_reference
+
+        if not self.result:
+            raise ValueError('Run or reopen a quantum result first.')
+        result = self.result
+
+        def show(reference):
+            result['classical_basin_reference'] = reference
+            attractors = reference['attractors']
+            names = [f"Attractor {i}"+(" · run match" if row['reported_in_quantum_run'] else '')
+                     for i, row in enumerate(attractors, 1)]
+            scope = 'all conditioned Boolean starts' if reference['exhaustive'] else 'sampled Boolean starts'
+            figure = result_peak_landscape(
+                names, [row['share'] for row in attractors],
+                f"Classical basin reference · {reference['starts']:,} {scope}\n"
+                f"{reference['unresolved']:,} unresolved at horizon {reference['horizon']}",
+                'Share of classical starts')
+            if self.result is result:
+                self.output.setPlainText(json.dumps(result, indent=2))
+            self.app.show_figure(figure, 'Classical Basin Landscape')
+
+        if 'classical_basin_reference' in result:
+            show(result['classical_basin_reference'])
+            return
+        self.app.start_job(lambda progress, cancel: basin_reference(result, progress, cancel),
+                           show, self, on_error=self.show_error)
 
     def history(self):
         store=JobStore();rows=store.list()
@@ -185,8 +310,21 @@ class QuantumDialog(W.QDialog):
         layout.addRow('Existing provider job ID',job_id)
         def provider_status():status.setPlainText(account.status(job_id.text()))
         b=W.QPushButton('Retrieve provider status');b.clicked.connect(lambda:show_account_status(provider_status));layout.addRow(b)
-        def provider_result():status.setPlainText(json.dumps(account.result(job_id.text()),indent=2))
+        retrieved = {}
+        def provider_result():
+            retrieved.clear()
+            view_measurements.setEnabled(False)
+            counts = account.result(job_id.text())
+            status.setPlainText(json.dumps(counts,indent=2))
+            retrieved.update(counts)
+            view_measurements.setEnabled(bool(retrieved))
         b=W.QPushButton('Retrieve completed measurements');b.clicked.connect(lambda:show_account_status(provider_result));layout.addRow(b)
+        view_measurements = W.QPushButton('Measurement Landscape…')
+        view_measurements.setEnabled(False)
+        view_measurements.clicked.connect(lambda: show_account_status(
+            lambda: self.show_measurement_landscape(retrieved, 'Retrieved IBM job measurements')))
+        layout.addRow(view_measurements)
+        job_id.textChanged.connect(lambda: view_measurements.setEnabled(False))
         b=W.QPushButton('Cancel provider job');b.clicked.connect(lambda:show_account_status(lambda:account.cancel(job_id.text())));layout.addRow(b)
         layout.addRow(W.QLabel('Close this dialog to configure IBM execution and actual QPE counting.\nCredentials remain only in memory until Disconnect or the analysis dialog closes.'))
         d.resize(650,500);d.exec()

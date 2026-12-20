@@ -1,0 +1,9 @@
+{
+  "nodes_requested": 4,
+  "source_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+  "boundary_state_index": 25,
+  "backend": "mps",
+  "min_essential": 3,
+  "status": "rejected",
+  "reason": "No connected 4-node scope with a nonconstant cross-partition output passed the guard"
+}

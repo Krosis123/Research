@@ -1,0 +1,40 @@
+{
+  "case": "ra1076",
+  "biological_genes": null,
+  "boolean_variables": 1076,
+  "threshold_groups": 0,
+  "fixed_input_bits": 223,
+  "encoded_components": 1076,
+  "dynamic_rule_count": 853,
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "aer": "0.18.2",
+  "qiskit": "2.6.2",
+  "driver": "616.56",
+  "status": "blocked",
+  "reason": "Partial classical regulatory evaluation is prohibited",
+  "total_seconds": 1.353828935000024,
+  "rejection_reasons": [
+    "Partial classical regulatory evaluation is prohibited"
+  ],
+  "rejected_rules": {
+    "v_inflammation_signal_phenotype": "Symbolic ANF term budget exceeded"
+  },
+  "rejected_compiler_decisions": {
+    "v_inflammation_signal_phenotype": {
+      "seconds": 0.0006619680000312655,
+      "rejected": {
+        "dag": "Factored support exceeds wire budget",
+        "pebble": "Factored support exceeds wire budget",
+        "decision": "Decision support exceeds wire budget",
+        "decision_reverse": "Decision support exceeds wire budget",
+        "decision_expression": "Decision support exceeds wire budget"
+      },
+      "candidates": {},
+      "anf_rejection": "Symbolic ANF term budget exceeded",
+      "selected": "classical"
+    }
+  },
+  "relabeled_sha256": "b24c791a063bc0b1dfae4b2500c50b1c0e784374cc1f02ed3896e14d857e9253",
+  "input_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+  "relabel_indexed_rule_check": true
+}

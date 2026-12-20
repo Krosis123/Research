@@ -1,0 +1,83 @@
+{
+  "model_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+  "sbml_sha256": "2e61c294daedbd8a6aba30e20ca55c2352b31bac67f598d4e10c586ebb0ea8ff",
+  "nonzero_fixed_inputs": ["v_MIR192_rna"],
+  "initially_on_dynamic_components": ["v_AKT2_phosphorylated", "v_CFLAR_Fibroblast___Cytoplasm_active"],
+  "cases": {
+    "fibroblast8": {
+      "conditions": [["v_apoptosis_fibroblast_phenotype", 2, 1]],
+      "sites": [
+        "v_BAD_Fibroblast___Mitochondrion", "v_AKT2_phosphorylated", "v_CASP8_Fibroblast___Cytoplasm",
+        "v_Apoptosome_complex", "v_FADD_Fibroblast___Cytoplasm", "v_CFLAR_Fibroblast___Cytoplasm_active",
+        "v_BCL2L11_Fibroblast___Cytoplasm_active", "v_BCL2L11_Fibroblast___Cytoplasm"
+      ]
+    },
+    "fibroblast12": {
+      "conditions": [["v_apoptosis_fibroblast_phenotype", 3, 1], ["v_proliferation_survival_fibroblast_phenotype", 3, 0]],
+      "sites": [
+        "v_AKT2_phosphorylated", "v_FADD_Fibroblast___Cytoplasm", "v_CFLAR_Fibroblast___Cytoplasm_active",
+        "v_BCL2L11_Fibroblast___Cytoplasm", "v_MAPK8_phosphorylated", "v_MAPKAPK2_phosphorylated",
+        "v_NFKB_complex", "v_PRKACA", "v_MAPK14_phosphorylated", "v_STAT1_Fibroblast___Cytoplasm",
+        "v_FOXO1_Fibroblast___nucleus", "v_FOXO3"
+      ]
+    },
+    "macrophage16": {
+      "conditions": [["v_apoptosis_M1_macrophage_phenotype", 2, 1], ["v_Matrix_degradation_signal_phenotype", 2, 0]],
+      "sites": [
+        "v_RELA_NFKB1_complex_M1_macrophage___nucleus", "v_AP_1_phosphorylated", "v_NFKB_N_complex",
+        "v_C_EBPb_phosphorylated", "v_RELA_NFKB1_complex_M2_macrophage_nucleus", "v_Bim_M1_macrophage__Mitochondria",
+        "v_CASP8_M1_macrophage___Cytoplasm", "v_STAT1_STAT1_complex_M1_macrophage___nucleus",
+        "v_STAT1_STAT2_IRF9_complex", "v_XIAP_M1_macrophage___Cytoplasm", "v_BCL2L1_M1_macrophage__Mitochondria",
+        "v_BCL2_M1_macrophage__Mitochondria_membrane", "v_ERK1_phosphorylated_M1_macrophage___nucleus",
+        "v_FADD_M1_macrophage___Cytoplasm", "v_MDM2_phosphorylated_M1_macrophage___Cytoplasm",
+        "v_NICD_CSL_SKIP_MAML1_ep300_complex"
+      ]
+    },
+    "synovial18": {
+      "conditions": [
+        ["v_apoptosis_M1_macrophage_phenotype", 2, 1], ["v_Matrix_degradation_signal_phenotype", 2, 0],
+        ["v_proliferation_survival_M1_macrophage_phenotype", 2, 0], ["v_inflammation_signal_phenotype", 2, 0]
+      ],
+      "sites": [
+        "v_RELA_NFKB1_complex_M1_macrophage___nucleus", "v_NFKB_N_complex", "v_NFKB1_RELA_complex",
+        "v_STAT3_Fibroblast___nucleus", "v_C_EBPb_phosphorylated", "v_RELA_NFKB1_complex_M2_macrophage_nucleus",
+        "v_STAT1_STAT1_complex_TH1___nucleus", "v_STAT4_STAT4_complex_TH1___nucleus",
+        "v_ERK1_phosphorylated_M1_macrophage___Cytoplasm", "v_STAT1_Fibroblast___nucleus",
+        "v_STAT3_STAT3_complex_M1_macrophage___nucleus", "v_AKT1_M1_macrophage___Cytoplasm",
+        "v_BCL2L1_M1_macrophage__Mitochondria", "v_BCL2_M1_macrophage__Mitochondria_membrane",
+        "v_CCL2_Fibroblast___secreted_components", "v_CCL2_M1_macrophage___Secreted_components",
+        "v_FOXO_M1_macrophage___nucleus", "v_MDM2_phosphorylated_M1_macrophage___Cytoplasm"
+      ]
+    },
+    "persistent20": {
+      "conditions": [
+        ["v_apoptosis_fibroblast_phenotype", 2, 1], ["v_proliferation_survival_fibroblast_phenotype", 2, 0],
+        ["v_apoptosis_fibroblast_phenotype", 3, 1], ["v_proliferation_survival_fibroblast_phenotype", 3, 0]
+      ],
+      "sites": [
+        "v_BAD_Fibroblast___Mitochondrion", "v_AKT2_phosphorylated", "v_FADD_Fibroblast___Cytoplasm",
+        "v_CFLAR_Fibroblast___Cytoplasm_active", "v_BCL2L11_Fibroblast___Cytoplasm_active",
+        "v_BCL2L11_Fibroblast___Cytoplasm", "v_MAPK8_phosphorylated", "v_MAPKAPK2_phosphorylated",
+        "v_PRKACA", "v_MCL1", "v_NFKB_complex", "v_MAPK14_phosphorylated",
+        "v_STAT1_Fibroblast___Cytoplasm", "v_STAT3_Fibroblast___Cytoplasm", "v_ADCY8",
+        "v_BAX_Fibroblast___Mitochondrion", "v_BCL2_Fibroblast___Mitochondrion",
+        "v_CFLAR_Fibroblast___Cytoplasm", "v_FAS_FASL_complex", "v_MAP3K7_phosphorylated"
+      ]
+    },
+    "synovial20": {
+      "conditions": [
+        ["v_apoptosis_fibroblast_phenotype", 2, 1], ["v_proliferation_survival_fibroblast_phenotype", 2, 0],
+        ["v_inflammation_signal_phenotype", 2, 0], ["v_Matrix_degradation_signal_phenotype", 2, 0]
+      ],
+      "sites": [
+        "v_BAD_Fibroblast___Mitochondrion", "v_AKT2_phosphorylated", "v_CASP8_Fibroblast___Cytoplasm",
+        "v_Apoptosome_complex", "v_FADD_Fibroblast___Cytoplasm", "v_CFLAR_Fibroblast___Cytoplasm_active",
+        "v_BCL2L11_Fibroblast___Cytoplasm_active", "v_BCL2L11_Fibroblast___Cytoplasm", "v_NFKB_N_complex",
+        "v_RELA_NFKB1_complex_M1_macrophage___nucleus", "v_STAT3_Fibroblast___nucleus", "v_AP_1_phosphorylated",
+        "v_C_EBPb_phosphorylated", "v_RELA_NFKB1_complex_M2_macrophage_nucleus", "v_MCL1",
+        "v_STAT1_Fibroblast___nucleus", "v_NFAT5", "v_STAT5_CRKL_complex", "v_VEGFA_rna",
+        "v_BAX_Fibroblast___Mitochondrion"
+      ]
+    }
+  }
+}

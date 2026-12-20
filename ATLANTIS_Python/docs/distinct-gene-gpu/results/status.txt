@@ -1,0 +1,16 @@
+prepare-initial 1
+prepare-verified 0
+trajectory-aerobic-zero 0
+trajectory-aerobic-2501 0
+trajectory-aerobic-2502 0
+trajectory-aerobic-2503 0
+trajectory-anaerobic-2501 0
+trajectory-anaerobic-2502 0
+trajectory-anaerobic-2503 0
+trajectory-anaerobic-zero 0
+direct-ra-replay 0
+coherent-ra-256 0
+exact-mps-replay 0
+coherent-hycf 0
+amplitude-ra-replay 0
+source-graph-audit 0

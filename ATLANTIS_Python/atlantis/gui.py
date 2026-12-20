@@ -1,10 +1,10 @@
-"""Desktop orchestration for the original ATLANTIS GUIDE workflow."""
+"""Desktop entry point for network analysis and the existing GUIDE dialogs."""
 from pathlib import Path
 from threading import Event
 import traceback
 import numpy as np
 from PySide6 import QtCore,QtGui,QtWidgets as W
-from .guide import GuideWindow,ASSETS,show_warning
+from .guide import GuideWindow,load_system_fonts,show_warning
 from .figure_window import FigureWindow
 from . import io
 from .model import Network,TruthRule
@@ -28,54 +28,182 @@ class Job(QtCore.QThread):
             self.failure.emit(traceback.format_exc(), 'Error')
 
 
-class Application(GuideWindow):
+class Application(W.QMainWindow):
     def __init__(self):
-        super().__init__('ATLANTIS'); self.setWindowTitle('ATLANTIS - Attractor Landscape Analysis Toolbox (Python)')
+        super().__init__()
+        load_system_fonts()
+        self.setWindowTitle('ATLANTIS')
+        self.resize(620, 380)
         self.networks=[]; self.original_network=None; self.states=None; self.fate_logic=None; self.results={}; self.windows=[]; self.dialogs=[]; self.job=None; self.prune=False; self.plot_cache={}; self.modified_states=None
-        self.last_directory=str(Path(__file__).resolve().parent.parent/'examples'); self.saved_mapping=None
-        self.decorate_main()
-        for tag,method in [('GenerateNetwork',self.generate_network),('ModifyNetwork',self.modify_network),('SketchNetwork',self.sketch_network),('DeterministicAnalysis',lambda:self.analysis_menu(False)),('ProbabilisticAnalysis',lambda:self.analysis_menu(True)),('VisualizeResults',self.visualize)]: self.bind(tag,method)
-        self.controls['LogoButton'].setText(''); self.controls['LogoButton'].setFlat(True)
-        self.setContextMenuPolicy(QtCore.Qt.CustomContextMenu); self.customContextMenuRequested.connect(self.context)
+        self.examples = Path(__file__).resolve().parent.parent / 'examples'
+        self.last_directory = str(self.examples)
+        self.saved_mapping = None
+        self.bnet_result = None
+        self.bnet_result_directory = None
+        self.controls = {}
+        self.build_home()
+        self.build_menus()
         self.update_enabled()
-        self.quantum_button=W.QPushButton('Quantum / Experiments',self)
-        self.controls['versionHistory'].hide()
-        self.quantum_button.setGeometry(self.width()-190,38,180,24)
-        self.quantum_button.clicked.connect(lambda:self.safe(self.quantum_analysis))
+
+    def build_home(self):
+        home = W.QWidget()
+        self.setCentralWidget(home)
+        layout = W.QVBoxLayout(home)
+        layout.setContentsMargins(20, 18, 20, 18)
+        layout.setSpacing(14)
+
+        network = W.QGroupBox('Network')
+        network_layout = W.QVBoxLayout(network)
+        self.network_status = W.QLabel()
+        self.network_status.setTextFormat(QtCore.Qt.TextFormat.PlainText)
+        self.network_status.setWordWrap(True)
+        network_layout.addWidget(self.network_status)
+        open_actions = W.QHBoxLayout()
+        open_actions.addWidget(self.home_button('Open Network…', self.open_network))
+        open_actions.addWidget(self.home_button('Load Yeast Example', self.load_example))
+        network_layout.addLayout(open_actions)
+        layout.addWidget(network)
+
+        analysis = W.QGroupBox('Analysis')
+        analysis_layout = W.QGridLayout(analysis)
+        analysis_layout.setColumnStretch(0, 1)
+        analysis_layout.setColumnStretch(1, 1)
+        for row, column, label, callback, tag in (
+            (0, 0, 'Deterministic…', lambda: self.analysis_menu(False), 'DeterministicAnalysis'),
+            (0, 1, 'Probabilistic…', lambda: self.analysis_menu(True), 'ProbabilisticAnalysis'),
+            (1, 0, 'Quantum Analysis…', self.quantum_analysis, 'QuantumAnalysis'),
+            (1, 1, 'BNET GPU Discovery…', self.bnet_quantum, 'BnetDiscovery'),
+        ):
+            analysis_layout.addWidget(self.home_button(label, callback, tag), row, column)
+        self.quantum_button = self.controls['QuantumAnalysis']
+        layout.addWidget(analysis)
+
+        results = W.QGroupBox('Results')
+        results_layout = W.QVBoxLayout(results)
+        self.results_status = W.QLabel()
+        self.results_status.setTextFormat(QtCore.Qt.TextFormat.PlainText)
+        self.results_status.setWordWrap(True)
+        results_layout.addWidget(self.results_status)
+        result_actions = W.QHBoxLayout()
+        result_actions.addWidget(self.home_button('Visualize Results…', self.visualize, 'VisualizeResults'))
+        result_actions.addWidget(self.home_button('Export Results…', self.export_results, 'ExportResults'))
+        results_layout.addLayout(result_actions)
+        layout.addWidget(results)
+        layout.addStretch()
+
+    def home_button(self, text, callback, tag=None):
+        button = W.QPushButton(text)
+        button.setMinimumHeight(30)
+        button.clicked.connect(lambda: self.safe(callback))
+        if tag:
+            button.setObjectName(tag)
+            self.controls[tag] = button
+        return button
+
+    def build_menus(self):
+        for title, commands in (
+            ('&File', (
+                ('&Open Network…', self.open_network, None),
+                ('&Generate Network…', self.generate_network, 'GenerateNetwork'),
+                ('&Save Network…', self.save_network, 'SaveNetwork'),
+            )),
+            ('&Network', (
+                ('Modify Network…', self.modify_network, 'ModifyNetwork'),
+                ('Sketch Network…', self.sketch_network, 'SketchNetwork'),
+                ('Edit or Create Network…', self.edit_network, None),
+                ('Configure External and Fixed Nodes…', self.configure_inputs, 'ConfigureInputs'),
+                ('Save Regulatory DOT…', self.save_dot, 'SaveDot'),
+            )),
+            ('&Analysis', (
+                ('Bounded Attractor and Basin Search…', self.bounded_search, 'BoundedSearch'),
+            )),
+            ('&Results', (
+                ('Open Saved Results…', self.open_results, None),
+                ('Open BNET Results JSON…', self.open_bnet_results, None),
+                ('Recover Classical Job…', self.recover_classical_job, None),
+                ('Load Saved Mapping…', self.load_mapping, None),
+            )),
+            ('&Help', (('User Manual', self.help, None),)),
+        ):
+            menu = self.menuBar().addMenu(title)
+            for label, callback, tag in commands:
+                action = menu.addAction(label)
+                action.triggered.connect(lambda checked=False, method=callback: self.safe(method))
+                if tag:
+                    self.controls[tag] = action
+
+    def safe(self, callback):
+        try:
+            callback()
+        except Exception as error:
+            show_warning(self, 'ATLANTIS', str(error) or f'The operation failed ({type(error).__name__}).')
+
+    def load_example(self):
+        network = io.load_network(self.examples / 'Case Study 1' / 'Input Files' / 'NetworkFile.csv')
+        network.name = 'Yeast cell cycle'
+        self.set_network(network)
+
+    def bnet_quantum(self):
+        from .bnet_ui import BnetDialog
+        dialog = BnetDialog(self)
+        dialog.completed.connect(self.set_bnet_result)
+        self.dialogs.append(dialog)
+        dialog.show()
+
+    def set_bnet_result(self, result, directory=None):
+        self.bnet_result = result
+        self.bnet_result_directory = directory
+        self.update_enabled()
+
+    def open_bnet_results(self):
+        from .bnet_ui import load_bnet_result
+        source = self.file('Open BNET Results JSON', 'BNET results (*.json)')
+        if source:
+            self.set_bnet_result(load_bnet_result(source), Path(source).parent)
+
+    def bnet_result_label(self):
+        name = (self.bnet_result.get('provenance') or {}).get('basename') or 'BNET model'
+        return f'BNET GPU · {name}'
+
+    def choose_bnet_results(self):
+        if self.bnet_result is None:
+            return False
+        if not any(self.results.values()):
+            return True
+        choices = [self.bnet_result_label(), 'Classical analysis']
+        selected, accepted = W.QInputDialog.getItem(
+            self, 'Results', 'Choose the analysis results', choices, editable=False)
+        return selected == choices[0] if accepted else None
 
     def quantum_analysis(self):
         if not self.networks:
-            raise ValueError('No network is loaded. Use Generate Network to import or create a network, then reopen Quantum / Experiments.')
+            raise ValueError('No network is loaded. Use Generate Network from the File menu, open a network, or load the yeast example.')
         from .quantum_ui import QuantumDialog
         d=QuantumDialog(self); self.dialogs.append(d); d.show()
 
-    def decorate_main(self):
-        images={'GenerateNetwork':'Create Network','ModifyNetwork':'Edit Network','SketchNetwork':'Sketch Network','DeterministicAnalysis':'Deterministic Analysis','ProbabilisticAnalysis':'Probabilistic Analysis','VisualizeResults':'View Results','LogoButton':'Logo'}
-        for tag,name in images.items():
-            p=ASSETS/'images'/'Active'/(name+'.jpg')
-            if p.exists():
-                icon=QtGui.QIcon(str(p)); inactive=ASSETS/'images'/'Inactive'/(name+'.jpg')
-                if inactive.exists(): icon.addFile(str(inactive),QtCore.QSize(),QtGui.QIcon.Disabled)
-                b=self.controls[tag]; b.setText(''); b.setIcon(icon); b.setIconSize(b.size()); b.setStyleSheet('QPushButton {border:0px;background:white;}')
-        self.set_text('versionHistory','Python 0.2.4')
-
-    def resizeEvent(self,event):
-        super().resizeEvent(event)
-        if hasattr(self,'controls'):
-            for tag in ['GenerateNetwork','ModifyNetwork','SketchNetwork','DeterministicAnalysis','ProbabilisticAnalysis','VisualizeResults','LogoButton']:
-                if tag in self.controls: self.controls[tag].setIconSize(self.controls[tag].size())
-
     def update_enabled(self):
-        loaded=bool(self.networks)
-        for tag in ['ModifyNetwork','SketchNetwork','DeterministicAnalysis']: self.controls[tag].setEnabled(loaded)
+        loaded = bool(self.networks)
+        for tag in ('ModifyNetwork', 'SketchNetwork', 'DeterministicAnalysis', 'SaveNetwork', 'SaveDot', 'ConfigureInputs', 'BoundedSearch'):
+            self.controls[tag].setEnabled(loaded)
         self.controls['ProbabilisticAnalysis'].setEnabled(loaded and self.networks[0].weights is not None)
-        self.controls['VisualizeResults'].setEnabled(bool(self.results))
-
-    def context(self,position):
-        menu=W.QMenu(self)
-        for title,callback in [('Open Python Network...',self.open_network),('Bounded attractor and basin search...',self.bounded_search),('Save Network...',self.save_network),('Configure External and Fixed Nodes...',self.configure_inputs),('Edit / Create Network...',self.edit_network),('Export Analysis Results...',self.export_results),('Open Saved Results...',self.open_results),('Recover Classical Job...',self.recover_classical_job),('Load Saved Mapping...',self.load_mapping),('Save Regulatory DOT...',self.save_dot),('User Manual',self.help)]:
-            a=menu.addAction(title); a.triggered.connect(lambda _,f=callback:self.safe(f))
-        menu.exec(self.mapToGlobal(position))
+        classical_results = any(self.results.values())
+        for tag in ('VisualizeResults', 'ExportResults'):
+            self.controls[tag].setEnabled(classical_results or self.bnet_result is not None)
+        self.results_status.setVisible(self.bnet_result is not None)
+        if self.bnet_result is not None:
+            label = self.bnet_result_label()
+            if classical_results:
+                label += ' · Classical results also available'
+            self.results_status.setText(label)
+        if loaded:
+            network = self.networks[0]
+            kind = 'weighted' if network.weights is not None else 'rule-based'
+            text = f'{network.name}  ·  {network.n} nodes  ·  {kind}'
+            if len(self.networks) > 1:
+                text += f'  ·  {len(self.networks)} variants'
+        else:
+            text = 'No network loaded.'
+        self.network_status.setText(text)
 
     def dialog(self,name):
         d=GuideWindow(name,self); d.setAttribute(QtCore.Qt.WA_DeleteOnClose); self.dialogs.append(d)
@@ -138,33 +266,45 @@ class Application(GuideWindow):
         w.bind('Ok',load)
 
     def bounded_search(self):
-        from .bounded_basins import bounded_basins
         import json
+        from .bounded_basins import bounded_basins
+
         if not self.networks:
-            raise ValueError("Open a network first")
-        net = self.networks[0].copy()
-        budget,ok = W.QInputDialog.getInt(self,"Bounded search",f"{net.name}: maximum starts (period and transient up to 6)",65536,1,10000000)
-        if not ok:
+            raise ValueError('Open a network first.')
+        network = self.networks[0].copy()
+        budget, accepted = W.QInputDialog.getInt(
+            self, 'Bounded Search', f'{network.name}: maximum starts (period and transient up to 6)',
+            65536, 1, 10000000)
+        if not accepted:
             return
-        path,_ = W.QFileDialog.getSaveFileName(self,"Save bounded basin results","bounded-basins.json","JSON (*.json)")
+        path, _ = W.QFileDialog.getSaveFileName(
+            self, 'Save Bounded Basin Results', 'bounded-basins.json', 'JSON (*.json)')
         if not path:
             return
-        def complete(result):
-            Path(path).write_text(json.dumps(result),encoding="utf-8")
-            scope = "Exhaustive" if result["exhaustive"] else "Uniform sample"
-            W.QMessageBox.information(self,"Bounded basins",f"{scope}: {len(result['basins'])} sampled/enumerated cycles across {result['starts']} starts. Symbolic results by period are in the report. Outside bounds: {result['unresolved']}. Results saved to {path}")
-        def work(progress,cancel):
-            report = bounded_basins(net,budget,progress=progress,cancel=cancel)
-            if not report["exhaustive"] and net.rules is not None:
+
+        def work(progress, cancel):
+            report = bounded_basins(network, budget, progress=progress, cancel=cancel)
+            if not report['exhaustive'] and network.rules is not None:
                 from .symbolic_cycles import symbolic_cycles
-                progress(0.95,"Searching for additional cycles by Boolean constraints")
-                report["symbolic_periods"] = symbolic_cycles(net,cancel=cancel)
-                report["symbolic_basin_definition"] = "For each listed cycle C, its bounded basin is exactly the starting states x with F^6(x) in C. Sample histogram counts are separate."
+                progress(.95, 'Searching for additional cycles by Boolean constraints')
+                report['symbolic_periods'] = symbolic_cycles(network, cancel=cancel)
+                report['symbolic_basin_definition'] = (
+                    'For each listed cycle C, the bounded basin contains starting states x '
+                    'with F^6(x) in C. The histogram counts the sampled starts.')
             return report
-        self.start_job(work,complete)
+
+        def complete(report):
+            Path(path).write_text(json.dumps(report), encoding='utf-8')
+            scope = 'Exhaustive' if report['exhaustive'] else 'Uniform sample'
+            W.QMessageBox.information(
+                self, 'Bounded Basins',
+                f"{scope}: {len(report['basins'])} observed cycles across {report['starts']} starts. "
+                f"Outside bounds: {report['unresolved']}. Results saved to {path}")
+
+        self.start_job(work, complete)
 
     def open_network(self):
-        p=self.file('Open Network','Boolean or Python network (*.bnet *.json);;Weighted network (*.csv *.txt)')
+        p=self.file('Open Network','Network files (*.json *.bnet *.bnet.txt *.csv *.txt);;All files (*)')
         if p: self.set_network(io.load_network(p))
     def save_network(self):
         if not self.networks: raise ValueError('Load or create a network first')
@@ -256,10 +396,23 @@ class Application(GuideWindow):
     def generate_states(self,parent):
         d=self.dialog('GenerateStates')
         d.controls['PruneStateSpace'].setVisible(parent.guide_name=='ProbabilisticAnalysisMenu')
+        sample_size = d.controls['EditSampleSize']
+        random_sample = d.controls['RandomSample']
+        sample_size.setEnabled(True)
+        sample_size.setPlaceholderText('Count')
+        sample_size.setToolTip('Enter a sample size to select Random Sampling.')
+        sample_size.textEdited.connect(lambda text: random_sample.setChecked(True) if text.strip() else None)
+        random_sample.clicked.connect(lambda: sample_size.setFocus())
         def done():
             n=self.networks[0].n
-            if d.checked('RandomSample'): states=random_states(n,int(d.text('EditSampleSize')))
-            else: states=all_states(n)
+            if d.checked('RandomSample'):
+                try:
+                    count = int(d.text('EditSampleSize'))
+                except ValueError:
+                    raise ValueError('Enter a whole number for the sample size.') from None
+                states = random_states(n, count)
+            else:
+                states = all_states(n)
             self.states=states; self.prune=d.checked('PruneStateSpace')
             parent.console(f'{len(states):,} initial states ready.'); d.accept()
         d.bind('Ok',done)
@@ -268,6 +421,8 @@ class Application(GuideWindow):
         if not self.networks: raise ValueError('Load a network first')
         if probabilistic and self.networks[0].weights is None: raise ValueError('Original ATLANTIS does not support probabilistic analysis for rules-based networks')
         d=self.dialog('ProbabilisticAnalysisMenu' if probabilistic else 'DeterministicAnalysisMenu'); d.bounds=None
+        d.set_text('CustomStates', 'Load States…')
+        d.set_text('Ok', 'Run')
         d.bind('GenerateStates',lambda:self.generate_states(d))
         def custom():
             p=self.file('Load Initial Network States','States (*.csv *.txt *.mat *.npz)')
@@ -284,7 +439,12 @@ class Application(GuideWindow):
             p=self.file('Select Trajectory Bounds','Trajectory bounds (*.csv *.txt *.mat)')
             if p: d.bounds=io.load_states(p,self.networks[0].n); d.set_text('BrowseFile3',Path(p).name)
         d.bind('CustomStates',custom); d.bind('BrowseFixNodeStates',fixed); d.bind('BrowseCellFateLogic',fate)
-        if probabilistic: d.bind('BrowseTrajectoryBounds',bounds)
+        if probabilistic:
+            def update_trajectory_picker():
+                d.controls['BrowseTrajectoryBounds'].setEnabled(d.checked('MapTrajectory'))
+            d.bind('MapTrajectory', update_trajectory_picker)
+            d.bind('BrowseTrajectoryBounds', bounds)
+            update_trajectory_picker()
         d.bind('Ok',lambda:self.run_analysis(d,probabilistic))
 
     def run_analysis(self,d,probabilistic):
@@ -382,7 +542,7 @@ class Application(GuideWindow):
             for i,row in enumerate(rows):
                 for j,value in enumerate(row): table.setItem(i,j,W.QTableWidgetItem(f'{value:.12g}' if isinstance(value,float) else str(value)))
             table.setEditTriggers(W.QAbstractItemView.NoEditTriggers); table.resizeColumnsToContents()
-            export=W.QPushButton('Export Results...'); export.clicked.connect(lambda:self.safe(self.export_results)); layout.addWidget(export); d.resize(950,450); d.show(); self.windows.append(d)
+            export=W.QPushButton('Export Results...'); export.clicked.connect(lambda:self.safe(self.export_classical_results)); layout.addWidget(export); d.resize(950,450); d.show(); self.windows.append(d)
 
     def show_figure(self,fig,title):
         w=FigureWindow(fig,title,self); w.show(); self.windows.append(w); return w
@@ -391,11 +551,22 @@ class Application(GuideWindow):
         d=self.dialog('NetworkSketchingOptions')
         def done():
             graphviz=d.checked('GraphViz'); d.accept()
-            if graphviz: self.graphviz_menu()
+            if graphviz:
+                self.graphviz_menu()
+                return
+            networks = list(self.networks)
+            def draw():
+                return [(net, network_figure(net)) for net in networks]
+            def show(figures):
+                for net, figure in figures:
+                    net.positions = figure.atlantis_data['positions']
+                    window = self.show_figure(figure, 'ATLANTIS - '+net.name)
+                    if 'regulatory_edges' in figure.atlantis_data:
+                        window.statusBar().showMessage('Hover over a circle for its node name. Use the toolbar to zoom or save.')
+            if any(net.n >= 100 for net in networks):
+                self.start_job(lambda *_: draw(), show)
             else:
-                for net in self.networks:
-                    fig=network_figure(net); net.positions=fig.atlantis_data['positions']
-                    self.show_figure(fig,'ATLANTIS - '+net.name)
+                show(draw())
         d.bind('Ok',done)
 
     def graphviz_menu(self):
@@ -419,14 +590,48 @@ class Application(GuideWindow):
         d.bind('Draw',draw)
 
     def visualize(self):
+        bnet = self.choose_bnet_results()
+        if bnet is None:
+            return
+        if bnet:
+            self.visualize_bnet()
+            return
         if not self.results: raise ValueError('Perform an analysis first')
         d=self.dialog('VisualizeResultsMenu'); d.set_text('Reset','Reset')
         has_det=any('deterministic' in r for r in self.results.values()); has_prob=any('probabilistic' in r for r in self.results.values())
         has_fates=any(bool(r.get('deterministic') and r['deterministic'].fate_propensities) for r in self.results.values())
         for tag,available in [('CheckBasinValues',has_det),('CheckTreeMap',has_fates),('CheckPELandscape',has_prob),('CheckProbabilityLandscape',has_prob)]:
             d.controls[tag].setEnabled(available); d.controls[tag].setChecked(available and tag in ('CheckBasinValues','CheckTreeMap'))
+        choices = ('CheckBasinValues', 'CheckPELandscape', 'CheckProbabilityLandscape')
+        def update_plot_options():
+            landscape = any(d.checked(tag) for tag in choices)
+            treemap = d.checked('CheckTreeMap')
+            groups = (
+                (landscape, ('SammonProjection', 'NaiveProjection', 'EditAttractorLandscapeTitle',
+                             'AnnotateAttractors', 'SelectedColorSchemeAttractorLandscape', 'ShowToolTip',
+                             'ExportAttractorLandscape', 'GroupCyclicAttractors')),
+                (d.checked('CheckPELandscape'), ('SelectedNoiseReductionFactor',)),
+                (landscape and d.checked('ExportAttractorLandscape'),
+                 ('EditResolutionAttractorLandscape', 'EditFormatAttractorLandscape')),
+                (treemap, ('EditTreemapTitle', 'SelectedColorSchemeTreeMap', 'AnnotateBoxes', 'ExportTreeMap')),
+                (treemap and d.checked('ExportTreeMap'), ('EditResolutionTreemap', 'EditFormatTreeMap')),
+                (landscape or treemap, ('Plot',)),
+            )
+            for enabled, tags in groups:
+                for tag in tags:
+                    d.controls[tag].setEnabled(enabled)
+        for tag in (*choices, 'CheckTreeMap', 'ExportAttractorLandscape', 'ExportTreeMap'):
+            d.bind(tag, update_plot_options)
+        update_plot_options()
         d.bind('SammonProjection',lambda:self.select_sammon_states(d))
         d.bind('Reset',lambda:self.plot_cache.clear()); d.bind('Plot',lambda:self.plot_from_dialog(d))
+
+    def visualize_bnet(self):
+        from .bnet_results import BnetResultsDialog
+
+        dialog = BnetResultsDialog(self, self.bnet_result, self.bnet_result_label(), self.bnet_result_directory)
+        self.dialogs.append(dialog)
+        dialog.show()
 
     def select_sammon_states(self,parent):
         if not parent.checked('SammonProjection'): return
@@ -457,7 +662,10 @@ class Application(GuideWindow):
             if method=='sammon' and len(states)>4096:
                 raise MemoryError('Sammon uses dense pairwise distances. Use the state-space selection dialog or explicitly load a smaller state space.')
             requests.append((net,states,det,prob))
-        options={'mapping':method,'factor':int(d.text('SelectedNoiseReductionFactor')),'cmap':d.text('SelectedColorSchemeAttractorLandscape'),'annotate':d.checked('AnnotateAttractors'),'group':d.checked('GroupCyclicAttractors'),'title':d.text('EditAttractorLandscapeTitle'),'tooltips':d.checked('ShowToolTip')}
+        # The original menu's levels 1–10 select odd exponents 3–21.
+        factor = 2*int(d.text('SelectedNoiseReductionFactor')) + 1
+        title = d.text('EditAttractorLandscapeTitle').strip()
+        options={'mapping':method,'factor':factor,'cmap':d.text('SelectedColorSchemeAttractorLandscape'),'annotate':d.checked('AnnotateAttractors'),'group':d.checked('GroupCyclicAttractors'),'title':None if title == 'Plot 1' else title,'tooltips':d.checked('ShowToolTip')}
         tree_options=(d.text('SelectedColorSchemeTreeMap'),d.checked('AnnotateBoxes'),d.text('EditTreemapTitle'))
         def work(progress,cancel):
             output=[]
@@ -478,7 +686,7 @@ class Application(GuideWindow):
             for name,kind,fig in output:
                 if kind!='fate': self.plot_cache[(name,method)]=fig.atlantis_data
                 self.show_figure(fig,'ATLANTIS - '+name+' - '+kind.title()+' Landscape')
-            wants_export=d.checked('ExportTreeMap') or d.checked('ExportAttractorLandscape')
+            wants_export=(tree and d.checked('ExportTreeMap')) or (selected and d.checked('ExportAttractorLandscape'))
             if wants_export:
                 folder=W.QFileDialog.getExistingDirectory(d,'Export Figures')
                 if folder:
@@ -491,6 +699,16 @@ class Application(GuideWindow):
         self.start_job(work,complete,d)
 
     def export_results(self):
+        bnet = self.choose_bnet_results()
+        if bnet is None:
+            return
+        if bnet:
+            from .bnet_ui import export_bnet_result
+            export_bnet_result(self, self.bnet_result)
+            return
+        self.export_classical_results()
+
+    def export_classical_results(self):
         if not self.results: raise ValueError('No analysis results available')
         folder=W.QFileDialog.getExistingDirectory(self,'Export Analysis Results')
         if folder:
@@ -503,25 +721,69 @@ class Application(GuideWindow):
     def open_results(self):
         import json
         from .analysis import Attractor,DeterministicResult,ProbabilisticResult
-        folder=W.QFileDialog.getExistingDirectory(self,'Select Exported Result Folder (containing network.json)')
+        folder=W.QFileDialog.getExistingDirectory(self,'Select Exported Results Folder')
         if not folder:return
-        p=Path(folder); net=io.load_network(p/'network.json'); self.set_network(net); results={}
+        p = Path(folder)
+        if not (p/'network.json').is_file():
+            folders = [child.name for child in sorted(p.iterdir())
+                       if child.is_dir() and (child/'network.json').is_file()
+                       and ((child/'deterministic.json').is_file() or (child/'Probabilistic Results.mat').is_file())]
+            if not folders:
+                raise ValueError('Choose an ATLANTIS export folder or its parent folder.')
+            if len(folders) == 1:
+                p /= folders[0]
+            else:
+                name, accepted = W.QInputDialog.getItem(
+                    self, 'Open Saved Results', 'Choose a network export', folders, editable=False)
+                if not accepted:
+                    return
+                p /= name
+        net = io.load_network(p/'network.json')
+        results = {}
+        initial = None
         if (p/'deterministic.json').exists():
             meta=json.loads((p/'deterministic.json').read_text()); states=io.load_states(p/'Network State List DA.mat',net.n)
             attrs=[Attractor(np.array(a['states'],dtype=np.uint8),a['basin'],a['fate']) for a in meta['attractors']]
-            fates={}
-            for a in attrs:fates[a.fate]=fates.get(a.fate,0)+a.basin
+            fate_file = p/'Cell Fate Propensites.csv'
+            if fate_file.is_file():
+                fates = {name: float(probability) for name, probability in io.read_rows(fate_file)[1:]}
+            else:
+                fates = {}
+                for a in attrs:
+                    if a.fate:
+                        fates[a.fate] = fates.get(a.fate, 0) + a.basin
             results['deterministic']=DeterministicResult(states,attrs,np.full(len(states),-1),meta['unresolved'],meta['search_duration'],fates)
-            self.states=states
+            initial = states
         if (p/'Probabilistic Results.mat').exists():
             data=io.load_mat(p/'Probabilistic Results.mat'); m=json.loads((p/'probabilistic.json').read_text())
             states = np.asarray(data['states'], dtype=np.uint8).reshape(-1, net.n)
-            results['probabilistic']=ProbabilisticResult(states,np.atleast_2d(data['StateTransitionProbabilities']),np.atleast_1d(data['SteadyStateProbabilities']),m['iterations'],m['converged'],m['noise'],m['degradation'],m['error'],m['pruned'])
+            fate_file = p/'Steady State Probabilities.csv'
+            fates = [row[1] for row in io.read_rows(fate_file)[1:]] if fate_file.is_file() else []
+            if fates and len(fates) != len(states):
+                raise ValueError('Saved cell fates do not match the analyzed states.')
+            if not any(fates):
+                fates = []
+            trace_file = p/'Trajectory.csv'
+            trace = m.get('trajectory')
+            if 'trajectory' not in m and trace_file.is_file():
+                trace = [int(row[0])-1 for row in io.read_rows(trace_file)[1:]]
+            trajectory = np.asarray(trace, dtype=int) if trace is not None else None
+            if trajectory is not None and (not len(trajectory) or np.any((trajectory < 0) | (trajectory >= len(states)))):
+                raise ValueError('Saved trajectory indices do not match the analyzed states.')
+            results['probabilistic']=ProbabilisticResult(states,np.atleast_2d(data['StateTransitionProbabilities']),np.atleast_1d(data['SteadyStateProbabilities']),m['iterations'],m['converged'],m['noise'],m['degradation'],m['error'],m['pruned'],fates,trajectory)
+        if not results:
+            raise ValueError('The selected folder contains no saved analysis results.')
+        self.set_network(net)
+        self.states = initial
         self.results={net.name:results}; self.update_enabled()
 
     def closeEvent(self,event):
         if self.job and self.job.isRunning():
             self.job.cancel.set(); event.ignore(); return
+        if any(job.isRunning() for job in self.findChildren(Job)):
+            self.statusBar().showMessage('A GPU discovery job is still running.')
+            event.ignore()
+            return
         for window in self.windows:
             try: window.close()
             except RuntimeError:pass
@@ -531,5 +793,4 @@ class Application(GuideWindow):
 def main():
     import sys
     app=W.QApplication.instance() or W.QApplication(sys.argv)
-    app.setStyle('Fusion'); app.setFont(QtGui.QFont('Arial',9))
     w=Application(); w.show(); return app.exec()

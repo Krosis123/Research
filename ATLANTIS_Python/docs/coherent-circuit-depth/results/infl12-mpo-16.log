@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/mnt/c/Bio_research_gpu_publish/ATLANTIS_Python/tools/benchmark_coherent_depth.py", line 365, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Bio_research_gpu_publish/ATLANTIS_Python/tools/benchmark_coherent_depth.py", line 358, in main
+    result = run(args)
+  File "/mnt/c/Bio_research_gpu_publish/ATLANTIS_Python/tools/benchmark_coherent_depth.py", line 313, in run
+    parity = audit(actual, norm, expected)
+  File "/mnt/c/Bio_research_gpu_publish/ATLANTIS_Python/tools/benchmark_coherent_intervention.py", line 238, in audit
+    raise RuntimeError(f"The coherent state failed parity or scratch cleanup: {error=}, {leakage=}, {norm=}")
+RuntimeError: The coherent state failed parity or scratch cleanup: error=0.00030445257015318875, leakage=1.1102230246251565e-16, norm=0.9999985759319837

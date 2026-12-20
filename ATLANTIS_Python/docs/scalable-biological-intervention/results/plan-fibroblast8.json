@@ -1,0 +1,54 @@
+{
+  "case": "fibroblast8",
+  "mode": "plan",
+  "search_bits": 8,
+  "model_load_seconds": 0.151869928,
+  "predicate_nodes": 18,
+  "symbolic_gpu_gate_construction_s": 0.0017464110000000588,
+  "oracle_phase_gates": 6,
+  "maximum_gate_support": 8,
+  "phase": {
+    "width": 9,
+    "gates": 237,
+    "depth": 188,
+    "two_qubit": 102
+  },
+  "terminal_compute": {
+    "width": 10,
+    "gates": 307,
+    "depth": 238,
+    "two_qubit": 133
+  },
+  "diffuser": {
+    "width": 9,
+    "gates": 98,
+    "depth": 68,
+    "two_qubit": 36
+  },
+  "preparation_hadamards": 8,
+  "compile_seconds": 0.0701327350000005,
+  "existing_compiler": {
+    "lowering": "decision",
+    "phase": {
+      "width": 9,
+      "gates": 1256,
+      "depth": 816,
+      "two_qubit": 578
+    },
+    "diffuser": {
+      "width": 9,
+      "gates": 98,
+      "depth": 68,
+      "two_qubit": 36
+    },
+    "terminal_compute": {
+      "width": 9,
+      "gates": 1256,
+      "depth": 816,
+      "two_qubit": 578
+    },
+    "compile_seconds": 0.03582603200000012
+  },
+  "wall_s": 0.1077164719999999,
+  "status": "passed"
+}

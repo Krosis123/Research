@@ -1,0 +1,356 @@
+{
+  "model_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+  "target": "v_inflammation_signal_phenotype",
+  "backend": "dense",
+  "inputs": [
+    "v_AREG_M1_macrophage___Secreted_components",
+    "v_CCL2_Fibroblast___secreted_components",
+    "v_CCL2_M1_macrophage___Extracellular_Space",
+    "v_CCL2_M1_macrophage___Secreted_components",
+    "v_CCL3_M1_macrophage___Secreted_components",
+    "v_CCL3_TH1___secreted_components",
+    "v_CCL4_TH1___secreted_components",
+    "v_CCL5_Fibroblast___secreted_components",
+    "v_CCL5_M1_macrophage___Secreted_components",
+    "v_CCL5_TH1___secreted_components",
+    "v_CXCL10_Fibroblast___secreted_components",
+    "v_CXCL10_TH1___secreted_components"
+  ],
+  "fixed_other_sources": 0,
+  "essential_inputs": 12,
+  "wires": 22,
+  "tested_input_labels": 4096,
+  "status": "passed",
+  "tests": [
+    {
+      "task": "phase",
+      "gates": 338,
+      "depth": 185,
+      "cx": 121,
+      "compilation_seconds": 0.013011359999836714,
+      "execution_and_readback_seconds": 0.4959297230000175,
+      "amplitude_error": 1.0782353267428215e-16,
+      "scratch_leakage": 5.045361779592988e-31,
+      "verification_readout": "full vector",
+      "projection_norm_control": null,
+      "zero_outcome_probability": 0.0002441406250000014,
+      "metadata": {
+        "time_taken": 0.135864545,
+        "num_bind_params": 1,
+        "parallel_state_update": 2,
+        "parallel_shots": 1,
+        "required_memory_mb": 64,
+        "input_qubit_map": [
+          [
+            21,
+            21
+          ],
+          [
+            20,
+            20
+          ],
+          [
+            19,
+            19
+          ],
+          [
+            18,
+            18
+          ],
+          [
+            17,
+            17
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            15,
+            15
+          ],
+          [
+            14,
+            14
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            7,
+            7
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            9,
+            9
+          ],
+          [
+            10,
+            10
+          ],
+          [
+            11,
+            11
+          ],
+          [
+            12,
+            12
+          ]
+        ],
+        "max_gpu_memory_mb": 8187,
+        "method": "statevector",
+        "device": "GPU",
+        "num_qubits": 22,
+        "active_input_qubits": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21
+        ],
+        "num_clbits": 0,
+        "remapped_qubits": false,
+        "cuStateVec_enable": true,
+        "runtime_parameter_bind": false,
+        "max_memory_mb": 4096,
+        "target_gpus": [
+          0
+        ],
+        "noise": "ideal",
+        "measure_sampling": true,
+        "batched_shots_optimization": false,
+        "result_subtypes": {
+          "statevector": "single"
+        },
+        "result_types": {
+          "statevector": "save_statevector"
+        },
+        "fusion": {
+          "applied": true,
+          "time_taken": 0.001935024,
+          "cost_factor": 1.8,
+          "parallelization": 1,
+          "max_fused_qubits": 5,
+          "method": "unitary",
+          "threshold": 14,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "task": "interference",
+      "gates": 350,
+      "depth": 186,
+      "cx": 121,
+      "compilation_seconds": 0.00223929899993891,
+      "execution_and_readback_seconds": 0.08216092600014235,
+      "amplitude_error": 7.771611463399418e-16,
+      "scratch_leakage": 7.135336008706188e-31,
+      "verification_readout": "full vector",
+      "projection_norm_control": null,
+      "zero_outcome_probability": 0.9990236759185775,
+      "metadata": {
+        "time_taken": 0.075909163,
+        "num_bind_params": 1,
+        "parallel_state_update": 2,
+        "parallel_shots": 1,
+        "required_memory_mb": 64,
+        "input_qubit_map": [
+          [
+            21,
+            21
+          ],
+          [
+            20,
+            20
+          ],
+          [
+            19,
+            19
+          ],
+          [
+            18,
+            18
+          ],
+          [
+            17,
+            17
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            15,
+            15
+          ],
+          [
+            14,
+            14
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            7,
+            7
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            9,
+            9
+          ],
+          [
+            10,
+            10
+          ],
+          [
+            11,
+            11
+          ],
+          [
+            12,
+            12
+          ]
+        ],
+        "max_gpu_memory_mb": 8187,
+        "method": "statevector",
+        "device": "GPU",
+        "num_qubits": 22,
+        "active_input_qubits": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21
+        ],
+        "num_clbits": 0,
+        "remapped_qubits": false,
+        "cuStateVec_enable": true,
+        "runtime_parameter_bind": false,
+        "max_memory_mb": 4096,
+        "target_gpus": [
+          0
+        ],
+        "noise": "ideal",
+        "measure_sampling": true,
+        "batched_shots_optimization": false,
+        "result_subtypes": {
+          "statevector": "single"
+        },
+        "result_types": {
+          "statevector": "save_statevector"
+        },
+        "fusion": {
+          "applied": true,
+          "time_taken": 0.001772252,
+          "cost_factor": 1.8,
+          "parallelization": 1,
+          "max_fused_qubits": 5,
+          "method": "unitary",
+          "threshold": 14,
+          "enabled": true
+        }
+      }
+    }
+  ]
+}

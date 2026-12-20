@@ -1,0 +1,78 @@
+{
+  "biodivine_revision": "314b2fed94689c38d3aaaf8101ed622b3501c7f7",
+  "biodivine_catalog": "https://bbm.sybila.fi.muni.cz/models",
+  "redistribution": "This checkpoint contains derived checks, observed trajectories, counts and source component identifiers. Retrieve original model files at the pinned URLs. The software or publication license alone does not establish the license of every third-party export.",
+  "models": [
+    {
+      "id": "BBM 243",
+      "name": "Multicellular rheumatoid arthritis",
+      "publication": "https://doi.org/10.1038/s41746-024-01396-y",
+      "publication_license": "CC BY 4.0",
+      "original_deposit": "https://www.ebi.ac.uk/biomodels/MODEL2408030001",
+      "repository_policy_reference": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4360671/",
+      "license_scope": "BioModels reports a CC0 model policy. The exact benchmark uses Biodivine's separately regenerated CaSQ export; original source files are referenced, not copied into this checkpoint.",
+      "conversion_notes": "https://github.com/sybila/biodivine-boolean-models/blob/314b2fed94689c38d3aaaf8101ed622b3501c7f7/sources/243_RHEUMATOID-ARTHRITIS-MULTI-CELLULAR/notes.md",
+      "bnet_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+      "source_sbml_sha256": "2e61c294daedbd8a6aba30e20ca55c2352b31bac67f598d4e10c586ebb0ea8ff",
+      "interaction_sbml_sha256": "188c5d41c2f09bedf8d6291c83f92b79c3c8250cacbb4710613dc75089705057",
+      "contextual_components": 1076,
+      "boolean_variables": 1076,
+      "dynamic_rules": 853,
+      "fixed_inputs": 223,
+      "distinct_gene_loci": null,
+      "counts_source": "results/ra-components.json",
+      "semantics": "Original Boolean rules, synchronous update, all constant external inputs zero; a case-sensitive bijection avoids three pairs of conflicting importer names. The publication's 1104-node model and clinical calibration are separate."
+    },
+    {
+      "id": "BBM 242",
+      "name": "Rheumatoid arthritis fibroblast",
+      "publication": "https://doi.org/10.1038/s41746-024-01396-y",
+      "publication_license": "CC BY 4.0",
+      "license_scope": "Same original article and export distinction as BBM 243. Retrieve models from pinned repository.",
+      "bnet_sha256": "7f0904497ce3dc84fc055c9a5e58a44d34ef278ddf7a6e3233eab38667d8b54b",
+      "source_sbml_sha256": "ae19bf759cb037f6e63dc966d36d9fed3f8457a29164efa33067dfd4c444c631",
+      "interaction_sbml_sha256": "cbeca7ac45bb0ecedc39822530a180c731e6467a2d298e0b6bc4f6a3bd72e8af",
+      "contextual_components": 371,
+      "boolean_variables": 371,
+      "dynamic_rules": 286,
+      "fixed_inputs": 85,
+      "distinct_gene_loci": null,
+      "counts_source": "results/fibro-components.json",
+      "semantics": "Synchronous Boolean export with all 85 external bits zero."
+    },
+    {
+      "id": "BBM 252",
+      "name": "Skin2D epidermis",
+      "model_source": "https://github.com/hallba/BioModelAnalyzer/blob/edd152d899e850a23402b888472dc52f562040fc/Models/xmlForBMA/Skin2D_5X2.xml",
+      "license_scope": "BioModelAnalyzer reports MIT for its software. Exact model bytes are retrieved from the pinned model source.",
+      "audit": "../MULTIVALUED_ENCODING_VALIDATION.md",
+      "bnet_sha256": "9daed797b2040d48640a3e0985c3bbdba5ce610d2e3287039a47baa1eef79323",
+      "original_spatial_components": 198,
+      "encoded_spatial_components": 190,
+      "boolean_variables": 760,
+      "dynamic_rules": 695,
+      "fixed_inputs": 65,
+      "distinct_gene_loci": null,
+      "semantics": "Van Ham threshold encoding with the fingerprinted zero-input manifest. Carried forward as historical evidence."
+    },
+    {
+      "id": "BBM 263",
+      "name": "BioModelAnalyzer metabolism tutorial",
+      "model_source": "https://biomodelanalyzer.org/preloaded/metabolism.json",
+      "publication": "https://doi.org/10.1039/C8IB00026C",
+      "license_scope": "Exact tutorial model bytes referenced via the pinned catalog. No separate redistribution license verified.",
+      "bnet_sha256": "edfd81476c40ef3d946d44b426c1b8d9b34a4c95ae5e1ff5398adbfdadca01d6",
+      "boolean_variables": 355,
+      "dynamic_rules": 313,
+      "fixed_inputs": 42,
+      "distinct_gene_loci": null,
+      "semantics": "Multilevel Boolean export. Used only for compiler preflight with external bits zero. No state evolution or biologically valid sampling claimed."
+    }
+  ],
+  "search": [
+    {"source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10786419/", "assessment": "The literature and Cell Collective compendium reports 122 curated models of 3–302 genes. Its published panel does not cover the target gene-count interval."},
+    {"source": "https://proceedings.kr.org/2021/53/kr2021-0053-sato-et-al.pdf", "assessment": "Genome-wide AND/OR prediction was reported over 10928 expression variables. No fingerprinted complete 500–1000-gene rule file and input semantics were established from the paper and linked resources."},
+    {"source": "https://doi.org/10.1038/s41540-025-00569-z", "artifact": "https://zenodo.org/records/16990771", "assessment": "BoNesis inference study with large source sets and sampled model ensembles. The published hematopoietic analysis uses a selected 39-gene network. No source-verified target-size executable and fixed inputs were established in the bounded review; a 584.6 MB data archive was left at source."},
+    {"source": "https://bbm.sybila.fi.muni.cz/models", "assessment": "The pinned 285-entry directory audit from the previous milestone includes the 760- and 1076-bit models and no 500–700-bit export. Current review prioritized dynamic equations and source annotations over interaction-only networks."}
+  ]
+}

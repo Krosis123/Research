@@ -1,0 +1,211 @@
+{
+  "epidermis-2d": {
+    "bits": 760,
+    "free_bits": 695,
+    "feedback_bits": 215,
+    "free_register_alone_complex128_log2_bytes": 699,
+    "planner": {
+      "dense": {
+        "rejection_reasons": [
+          "Explicit threshold groups require hybrid execution; the coherent oracle scans unrestricted feedback bits"
+        ]
+      },
+      "tensor": {
+        "rejection_reasons": [
+          "Explicit threshold groups require hybrid execution; the coherent oracle scans unrestricted feedback bits"
+        ]
+      },
+      "mps": {
+        "rejection_reasons": [
+          "Explicit threshold groups require hybrid execution; the coherent oracle scans unrestricted feedback bits"
+        ]
+      }
+    }
+  },
+  "ra1076": {
+    "input_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+    "bits": 1076,
+    "free_bits": 853,
+    "feedback_bits": 15,
+    "free_register_alone_complex128_log2_bytes": 857,
+    "planner": {
+      "dense": {
+        "rejection_reasons": [
+          "Symbolic ANF term budget exceeded"
+        ]
+      },
+      "tensor": {
+        "rejection_reasons": [
+          "Symbolic ANF term budget exceeded"
+        ]
+      },
+      "mps": {
+        "rejection_reasons": [
+          "Symbolic ANF term budget exceeded"
+        ]
+      }
+    }
+  },
+  "synthetic-500": {
+    "bits": 500,
+    "free_bits": 500,
+    "feedback_bits": 300,
+    "free_register_alone_complex128_log2_bytes": 504,
+    "planner": {
+      "dense": {
+        "rejection_reasons": [
+          "Verified feedback cut needs 300 trace bits; compiler accepts 1\u201320"
+        ]
+      },
+      "tensor": {
+        "rejection_reasons": [
+          "Verified feedback cut needs 300 trace bits; compiler accepts 1\u201320"
+        ]
+      },
+      "mps": {
+        "rejection_reasons": [
+          "Verified feedback cut needs 300 trace bits; compiler accepts 1\u201320"
+        ]
+      }
+    }
+  },
+  "synthetic-600": {
+    "bits": 600,
+    "free_bits": 600,
+    "feedback_bits": 360,
+    "free_register_alone_complex128_log2_bytes": 604,
+    "planner": {
+      "dense": {
+        "rejection_reasons": [
+          "Verified feedback cut needs 360 trace bits; compiler accepts 1\u201320"
+        ]
+      },
+      "tensor": {
+        "rejection_reasons": [
+          "Verified feedback cut needs 360 trace bits; compiler accepts 1\u201320"
+        ]
+      },
+      "mps": {
+        "rejection_reasons": [
+          "Verified feedback cut needs 360 trace bits; compiler accepts 1\u201320"
+        ]
+      }
+    }
+  },
+  "synthetic-1000": {
+    "bits": 1000,
+    "free_bits": 1000,
+    "feedback_bits": 600,
+    "free_register_alone_complex128_log2_bytes": 1004,
+    "planner": {
+      "dense": {
+        "rejection_reasons": [
+          "Verified feedback cut needs 600 trace bits; compiler accepts 1\u201320"
+        ]
+      },
+      "tensor": {
+        "rejection_reasons": [
+          "Verified feedback cut needs 600 trace bits; compiler accepts 1\u201320"
+        ]
+      },
+      "mps": {
+        "rejection_reasons": [
+          "Verified feedback cut needs 600 trace bits; compiler accepts 1\u201320"
+        ]
+      }
+    }
+  },
+  "control": {
+    "nodes": 10,
+    "trace_bits": 6,
+    "oracle_wires": 12,
+    "raw_oracle_gates": 245,
+    "symbolic_products": 176,
+    "dense_working_bytes": 196608,
+    "mps_resident_bytes": null,
+    "marked": 6,
+    "cuquantum": "26.11.0",
+    "results": [
+      {
+        "backend": "tensor",
+        "experiment": "relative_phase",
+        "device": "GPU",
+        "device_id": 0,
+        "amplitude_error": 5.1617053561411426e-15,
+        "scratch_leakage": 1.3760784231436366e-28,
+        "probability_zero": 0.015624999999999587,
+        "depth": 6852,
+        "cx": 3150,
+        "final_mps_bonds": null,
+        "pool_reserved_bytes": 73792512,
+        "wall_seconds": 8.393662096000014
+      },
+      {
+        "backend": "tensor",
+        "experiment": "interference",
+        "device": "GPU",
+        "device_id": 0,
+        "amplitude_error": 2.042036287614746e-14,
+        "scratch_leakage": 1.3599261458383025e-28,
+        "probability_zero": 0.660156249999967,
+        "depth": 6853,
+        "cx": 3150,
+        "final_mps_bonds": null,
+        "pool_reserved_bytes": 81008640,
+        "wall_seconds": 6.777390193000031
+      },
+      {
+        "backend": "mps",
+        "experiment": "relative_phase",
+        "device": "GPU",
+        "device_id": 0,
+        "amplitude_error": 4.068971276079292e-14,
+        "scratch_leakage": 4.8151266078045777e-26,
+        "probability_zero": 0.015625000000008174,
+        "depth": 6852,
+        "cx": 3150,
+        "final_mps_bonds": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          32,
+          16,
+          8,
+          4,
+          2
+        ],
+        "pool_reserved_bytes": 139312640,
+        "wall_seconds": 79.21122427399996
+      },
+      {
+        "backend": "mps",
+        "experiment": "interference",
+        "device": "GPU",
+        "device_id": 0,
+        "amplitude_error": 1.42359153684133e-13,
+        "scratch_leakage": 4.777301896030039e-26,
+        "probability_zero": 0.6601562500002309,
+        "depth": 6853,
+        "cx": 3150,
+        "final_mps_bonds": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          32,
+          16,
+          8,
+          4,
+          2
+        ],
+        "pool_reserved_bytes": 139315712,
+        "wall_seconds": 80.54744389999996
+      }
+    ]
+  }
+}

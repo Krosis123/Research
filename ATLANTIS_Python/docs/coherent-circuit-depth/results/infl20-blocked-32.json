@@ -1,0 +1,182 @@
+{
+  "model_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+  "target": "v_inflammation_signal_phenotype",
+  "target_value": 0,
+  "ticks": 1,
+  "candidates": [
+    "v_AREG_M1_macrophage___Secreted_components",
+    "v_CCL2_Fibroblast___secreted_components",
+    "v_CCL2_M1_macrophage___Extracellular_Space",
+    "v_CCL2_M1_macrophage___Secreted_components",
+    "v_CCL3_M1_macrophage___Secreted_components",
+    "v_CCL3_TH1___secreted_components",
+    "v_CCL4_TH1___secreted_components",
+    "v_CCL5_Fibroblast___secreted_components",
+    "v_CCL5_M1_macrophage___Secreted_components",
+    "v_CCL5_TH1___secreted_components",
+    "v_CXCL10_Fibroblast___secreted_components",
+    "v_CXCL10_TH1___secreted_components",
+    "v_CXCL9_Fibroblast___secreted_components",
+    "v_IFNa1",
+    "v_IL12_TH1___secreted_components",
+    "v_IL17A_Fibroblast___secreted_components",
+    "v_IL18_TH1___secreted_components",
+    "v_IL1B_Fibroblast___secreted_components",
+    "v_IL1B_M1_macrophage___Secreted_components",
+    "v_IL6_Fibroblast___secreted_components"
+  ],
+  "initially_on_sites": [
+    "v_AREG_M1_macrophage___Secreted_components",
+    "v_CCL2_Fibroblast___secreted_components",
+    "v_CCL2_M1_macrophage___Extracellular_Space",
+    "v_CCL2_M1_macrophage___Secreted_components",
+    "v_CCL3_M1_macrophage___Secreted_components",
+    "v_CCL3_TH1___secreted_components",
+    "v_CCL4_TH1___secreted_components",
+    "v_CCL5_Fibroblast___secreted_components",
+    "v_CCL5_M1_macrophage___Secreted_components",
+    "v_CCL5_TH1___secreted_components",
+    "v_CXCL10_Fibroblast___secreted_components",
+    "v_CXCL10_TH1___secreted_components",
+    "v_CXCL9_Fibroblast___secreted_components",
+    "v_IFNa1",
+    "v_IL12_TH1___secreted_components",
+    "v_IL17A_Fibroblast___secreted_components",
+    "v_IL18_TH1___secreted_components",
+    "v_IL1B_Fibroblast___secreted_components",
+    "v_IL1B_M1_macrophage___Secreted_components",
+    "v_IL6_Fibroblast___secreted_components"
+  ],
+  "fixed_input_count": 223,
+  "nonzero_fixed_inputs": [],
+  "case": "inflammation",
+  "search_bits": 20,
+  "strategy": "product",
+  "backend": "blocked",
+  "rounds": 32,
+  "memory_budget_bytes": 4294967296,
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "ordering": "interleaved",
+  "optimization_level": 1,
+  "symbolic_s": 0.001727860999949371,
+  "construction_s": 0.002893254000014167,
+  "mpo_extent": null,
+  "compilation_s": 3.7169999131947407e-06,
+  "assembled": {
+    "width": 20,
+    "gates": 2644,
+    "depth": 193,
+    "two_qubit": 0
+  },
+  "blocks": {
+    "state_preparation": {
+      "width": 20,
+      "gates": 20,
+      "depth": 1,
+      "two_qubit": 0
+    },
+    "phase_oracle": {
+      "width": 20,
+      "gates": 1,
+      "depth": 1,
+      "two_qubit": 0
+    },
+    "diffusion": {
+      "width": 20,
+      "gates": 81,
+      "depth": 5,
+      "two_qubit": 0
+    }
+  },
+  "phase_control": {
+    "device": "GPU",
+    "cuda_device": 0,
+    "assembly_s": 0.00844778500004395,
+    "planning_s": 0.005487139000024399,
+    "compute_s": [
+      0.0005808550000665491
+    ],
+    "readback_s": 0.009086887999956161,
+    "pool_precontract_bytes": 83886592,
+    "pool_postcontract_bytes": 83886592,
+    "contraction_plans": [
+      {
+        "flops": 2097152.0,
+        "slices": 1,
+        "largest_elements": 1.0
+      }
+    ],
+    "tensor_reflections": 1,
+    "boundary_width": 20,
+    "amplitude_error": 1.5178830414797062e-18,
+    "scratch_probability_residual": 3.3306690738754696e-15,
+    "norm": 0.9999999999999966
+  },
+  "status": "passed",
+  "gpu": {
+    "device": "GPU",
+    "cuda_device": 0,
+    "assembly_s": 0.19051262799996493,
+    "planning_s": 0.2972876520000227,
+    "compute_s": [
+      0.024391018999949665,
+      0.024045166999940193,
+      0.02252240300003905
+    ],
+    "readback_s": 0.03632884000001013,
+    "pool_precontract_bytes": 117441024,
+    "pool_postcontract_bytes": 117441024,
+    "contraction_plans": [
+      {
+        "flops": 2097152.0,
+        "slices": 1,
+        "largest_elements": 1.0
+      },
+      {
+        "flops": 2097152.0,
+        "slices": 1,
+        "largest_elements": 1.0
+      }
+    ],
+    "tensor_reflections": 64,
+    "boundary_width": 20
+  },
+  "parity": {
+    "amplitude_error": 6.342149028171207e-15,
+    "scratch_probability_residual": 1.0313971898767704e-12,
+    "norm": 0.9999999999996008
+  },
+  "measured_marked_probability": 0.004023866487813638,
+  "ideal_marked_probability": 0.004023866487814442,
+  "marked_probability_error": 8.040443311152501e-16,
+  "checked_amplitudes": 1048576,
+  "marked": 1,
+  "truth_sha256": "1fc785892e2b152e5433b5c09b50735d96c5b412d14ff5d685037c26a65c8f0b",
+  "phase_oracle_calls": 32,
+  "final_verification_calls": 1,
+  "state_preparations": 1,
+  "comparable_predicate_calls": 33,
+  "legacy_reference_call_budget": 65,
+  "classical": {
+    "draws_with_replacement_to_match": 4228,
+    "draws_without_replacement_to_match": 4220,
+    "uniform_success_at_quantum_budget": 3.1470772232936006e-05,
+    "without_replacement_success_at_quantum_budget": 3.147125244140625e-05
+  },
+  "conservative_classical": {
+    "draws_with_replacement_to_match": 4228,
+    "draws_without_replacement_to_match": 4220,
+    "uniform_success_at_quantum_budget": 6.198693885531235e-05,
+    "without_replacement_success_at_quantum_budget": 6.198883056640624e-05
+  },
+  "classical_exhaustive_s": 0.058607176999998956,
+  "classical_exact_assignments": 1048576,
+  "classical_structure": {
+    "witness": 1048575,
+    "partial_evaluations": 41,
+    "search_s": 0.000244275000000016,
+    "verification_s": 0.0017107940000187227
+  },
+  "device_peak_sample_mib": 2091,
+  "device_utilization_peak": 42
+}

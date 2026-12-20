@@ -30,6 +30,174 @@ def test_gui_network_import_workflow(qtapp,monkeypatch):
     w.close()
 
 
+def test_desktop_home_loads_example_and_opens_gpu_discovery(qtapp):
+    window = Application()
+    assert not window.controls['DeterministicAnalysis'].isEnabled()
+    example = next(button for button in window.findChildren(W.QPushButton)
+                   if button.text() == 'Load Yeast Example')
+    example.click()
+    assert window.networks[0].n == 11
+    assert '11 nodes' in window.network_status.text()
+    assert window.controls['DeterministicAnalysis'].isEnabled()
+    window.controls['BnetDiscovery'].click()
+    dialog = window.dialogs[-1]
+    assert dialog.tabs.tabText(dialog.tabs.currentIndex()) == 'Setup'
+    assert dialog.mode.currentData() == 'auto'
+    dialog.close()
+    window.close()
+
+
+def test_desktop_preserves_bounded_basin_search(qtapp, monkeypatch, tmp_path):
+    import json
+
+    from atlantis.io import load_network
+
+    model = tmp_path / 'fixed.bnet'
+    model.write_text('targets, factors\nA, A\n', encoding='utf-8')
+    output = tmp_path / 'bounded-basins.json'
+    window = Application()
+    search = window.controls['BoundedSearch']
+    assert not search.isEnabled()
+    window.set_network(load_network(model))
+    assert search.isEnabled()
+    monkeypatch.setattr(W.QInputDialog, 'getInt', lambda *args: (2, True))
+    monkeypatch.setattr(W.QFileDialog, 'getSaveFileName', lambda *args: (str(output), ''))
+    monkeypatch.setattr(W.QMessageBox, 'information', lambda *args: None)
+    monkeypatch.setattr(window, 'start_job', lambda work, complete: complete(work(lambda *_: None, lambda: False)))
+    search.trigger()
+    report = json.loads(output.read_text(encoding='utf-8'))
+    assert report['exhaustive'] and report['starts'] == 2 and report['unresolved'] == 0
+    assert [row['starts'] for row in report['basins']] == [1, 1]
+    window.close()
+
+
+def test_bnet_setup_run_and_export(qtapp, monkeypatch, tmp_path):
+    import json
+    import atlantis.bnet_ui as bnet_ui
+
+    network = tmp_path / 'test.bnet'
+    network.write_text('targets, factors\nx, x\n', encoding='utf-8')
+    payload = dict(attractors=[{'period': 1, 'states': [[1]]}], actual_mode='direct',
+                   unresolved_trajectories=0, cpu_rules={}, state_order=['x'],
+                   provenance={'basename': network.name})
+    seen = []
+
+    def run(model, settings):
+        seen.append((model.names, settings.mode, settings.allow_classical_rules))
+        return payload
+
+    monkeypatch.setattr(bnet_ui, 'run_bnet', run)
+    monkeypatch.setattr(bnet_ui, 'plan_bnet', lambda *args: dict(selected_mode='direct', rejection_reasons=[]))
+    window = Application()
+    window.load_example()
+    window.bnet_quantum()
+    dialog = window.dialogs[-1]
+    dialog.source.setText(str(network))
+    if dialog.wsl_distribution is not None:
+        dialog.wsl_distribution.clear()
+    dialog.plan.click()
+    assert dialog.job.wait(5000)
+    qtapp.processEvents()
+    assert dialog.export.isEnabled()
+    assert not window.controls['VisualizeResults'].isEnabled()
+    assert not window.controls['ExportResults'].isEnabled()
+    dialog.run.click()
+    assert dialog.job.wait(5000)
+    qtapp.processEvents()
+    assert seen == [(['x'], 'auto', False)]
+    assert dialog.status.text() == '1 verified attractor · Direct GPU · 0 unresolved'
+    assert dialog.export.isEnabled()
+    assert window.networks[0].name == 'Yeast cell cycle'
+    assert network.name in window.results_status.text()
+    exported = tmp_path / 'result.json'
+    monkeypatch.setattr(W.QFileDialog, 'getSaveFileName', lambda *args: (str(exported), ''))
+    dialog.export.click()
+    assert json.loads(exported.read_text(encoding='utf-8')) == payload
+    dialog.close()
+    window.controls['VisualizeResults'].click()
+    results = window.dialogs[-1]
+    results.state_grid.click()
+    figure = window.windows[-1].figure
+    assert figure.atlantis_data['states'].tolist() == [[1]]
+    assert figure.axes[0].format_coord(0, 0) == 'x · On'
+    exported_home = tmp_path / 'main-window-result.json'
+    monkeypatch.setattr(W.QFileDialog, 'getSaveFileName', lambda *args: (str(exported_home), ''))
+    window.controls['ExportResults'].click()
+    assert json.loads(exported_home.read_text(encoding='utf-8')) == payload
+    window.close()
+
+
+def test_desktop_opens_saved_bnet_cycle(qtapp, monkeypatch, tmp_path):
+    import json
+
+    saved = tmp_path / 'saved-cycle.json'
+    result = dict(actual_mode='direct', state_order=['x', 'external'],
+                  fixed_inputs={'external': 1}, provenance={'basename': 'cycle.bnet'},
+                  attractors=[{'period': 2, 'states': [[0, 1], [1, 1]]}])
+    saved.write_text(json.dumps(result), encoding='utf-8')
+    window = Application()
+    monkeypatch.setattr(window, 'file', lambda *args: str(saved))
+    window.open_bnet_results()
+    assert window.bnet_result == result
+    assert not window.networks
+    window.controls['VisualizeResults'].click()
+    dialog = window.dialogs[-1]
+    assert dialog.table.item(0, 1).text() == 'Cycle'
+    assert dialog.table.item(0, 3).text() == '—'
+    dialog.state_grid.click()
+    figure = window.windows[-1].figure
+    assert figure.atlantis_data['node_names'].tolist() == ['x']
+    assert figure.atlantis_data['states'].tolist() == [[0], [1]]
+    assert figure.axes[0].format_coord(0, 1) == 'Cycle step 1 · x · On'
+    window.close()
+
+
+def test_bnet_results_show_named_basins_and_graph(qtapp, monkeypatch):
+    from atlantis.plots import bnet_basin_figure, bnet_network_figure
+
+    run = dict(state_order=['A', 'B', 'Input'], fixed_inputs={'Input': 1},
+               regulatory_edges=[[0, 0], [2, 1]], unresolved_trajectories=1,
+               attractors=[
+                   {'name': 'Resting', 'period': 1, 'states': [[0, 1, 1]], 'sampled_starts': 2},
+                   {'period': 1, 'states': [[1, 1, 1]], 'sampled_starts': 1},
+               ], discovery_samples=[
+                   {'state_hex': '20', 'attractor_index': 0},
+                   {'state_hex': '60', 'attractor_index': 0},
+                   {'state_hex': 'e0', 'attractor_index': 1},
+                   {'state_hex': 'a0', 'attractor_index': None},
+               ])
+    window = Application()
+    window.set_bnet_result(run)
+    window.visualize()
+    dialog = window.dialogs[-1]
+    assert dialog.table.item(0, 0).text() == 'Resting'
+    assert dialog.table.item(0, 3).text() == '2 / 4'
+    assert dialog.table.item(1, 4).text() == '25.0%'
+    dialog.table.item(1, 0).setText('Active')
+    assert run['attractors'][1]['name'] == 'Active'
+    dialog.table.selectRow(1)
+    monkeypatch.setattr(window, 'start_job', lambda work, complete, _: complete(work(None, None)))
+    dialog.show_network()
+    figure = window.windows[-1].figure
+    assert figure.atlantis_data['regulatory_edges'].tolist() == [[0, 0], [2, 1]]
+    x, y = figure.atlantis_data['positions'][2]
+    assert figure.axes[0].format_coord(x, y) == 'Input · On · Fixed input'
+    assert 'Active' in window.windows[-1].windowTitle()
+    dialog.show_basins()
+    figure = window.windows[-1].figure
+    assert figure.atlantis_data['attractor_names'].tolist() == ['Resting', 'Active']
+    assert figure.atlantis_data['sampled_shares'].tolist() == [0.5, 0.25]
+    assert figure.atlantis_data['unresolved_share'].item() == 0.25
+    assert figure.atlantis_data['peak_heights'].tolist() == [0.5, 0.25]
+    assert figure.atlantis_data['grid'].max() == 0.5
+    dialog.show_basins(project_starts=True)
+    assert 'Discovery Start Projection' in window.windows[-1].windowTitle()
+    summary = bnet_basin_figure({key: value for key, value in run.items() if key != 'discovery_samples'})
+    assert 'Saved basin counts' in summary.axes[0].get_title()
+    assert bnet_network_figure(run, []).atlantis_data['positions'].shape == (3, 2)
+    window.close()
+
+
 def test_quantum_warning_explains_missing_network(qtapp, monkeypatch):
     shown = []
 
@@ -77,6 +245,152 @@ def test_gui_plot_worker(qtapp,yeast,yeast_states,monkeypatch):
     w.close()
 
 
+def test_landscape_controls_use_upstream_energy_levels(qtapp, yeast, yeast_states, monkeypatch):
+    from atlantis.plots import landscape_values
+
+    probability = probabilistic_analysis(yeast, yeast_states, max_steps=40, prune=True)
+    window = Application()
+    window.set_network(yeast)
+    window.results = {yeast.name: {'probabilistic': probability}}
+    window.visualize()
+    dialog = window.dialogs[-1]
+    assert not dialog.controls['Plot'].isEnabled()
+    assert not dialog.controls['SelectedNoiseReductionFactor'].isEnabled()
+    dialog.controls['CheckPELandscape'].click()
+    assert dialog.controls['Plot'].isEnabled()
+    assert dialog.controls['SelectedNoiseReductionFactor'].isEnabled()
+    assert dialog.controls['SelectedColorSchemeAttractorLandscape'].isEnabled()
+    assert dialog.text('SelectedNoiseReductionFactor') == '8'
+    dialog.controls['ExportAttractorLandscape'].click()
+    assert dialog.controls['EditFormatAttractorLandscape'].isEnabled()
+    dialog.controls['ExportAttractorLandscape'].click()
+    monkeypatch.setattr(window, 'start_job', lambda work, complete, _: complete(work(None, None)))
+    window.plot_from_dialog(dialog)
+    figure = window.windows[-1].figure
+    values, _, _ = landscape_values(probability.states, 'energy', probabilistic=probability, factor=17)
+    np.testing.assert_allclose(figure.atlantis_data['values'], values)
+    dialog.controls['CheckPELandscape'].click()
+    assert not dialog.controls['SelectedNoiseReductionFactor'].isEnabled()
+    assert not dialog.controls['Plot'].isEnabled()
+    window.close()
+
+
+def test_analysis_enables_random_sample_size_and_trajectory_picker(qtapp, yeast, yeast_states, tmp_path, monkeypatch):
+    from PySide6.QtTest import QTest
+    from atlantis.io import save_states
+
+    window = Application()
+    window.set_network(yeast)
+    window.analysis_menu(True)
+    dialog = window.dialogs[-1]
+    picker = dialog.controls['BrowseTrajectoryBounds']
+    assert not picker.isEnabled()
+    dialog.controls['MapTrajectory'].click()
+    assert picker.isEnabled()
+    bounds = tmp_path / 'trajectory.mat'
+    save_states(bounds, yeast_states[:2])
+    monkeypatch.setattr(window, 'file', lambda *args: str(bounds))
+    picker.click()
+    np.testing.assert_array_equal(dialog.bounds, yeast_states[:2])
+    dialog.controls['MapTrajectory'].click()
+    assert not picker.isEnabled()
+    dialog.controls['GenerateStates'].click()
+    states_dialog = window.dialogs[-1]
+    sample_size = states_dialog.controls['EditSampleSize']
+    assert sample_size.isEnabled() and states_dialog.checked('AllCombinations')
+    QTest.keyClicks(sample_size, '16')
+    assert states_dialog.checked('RandomSample')
+    assert sample_size.text() == '16'
+    states_dialog.controls['Ok'].click()
+    assert window.states.shape == (16, yeast.n)
+    window.close()
+
+
+def test_ibm_landscapes_keep_observed_shots_and_classical_basins_separate(qtapp, monkeypatch):
+    from atlantis.expressions import from_expressions
+    from atlantis.io import network_to_dict
+
+    model = from_expressions({'A': 'A', 'B': '!B'})
+    model.clamped = {'B': 1}
+    window = Application()
+    window.set_network(model)
+    window.quantum_analysis()
+    dialog = window.dialogs[-1]
+    result = dict(taxonomy='physical QPU result', cycles=[['11']],
+                  network=network_to_dict(model), parameters={'engine': 'ibm', 'seed': 3},
+                  basin_sizes=None, history=[
+                      {'kind': 'measurements', 'counts': {'11': 7, '01': 1}},
+                      {'kind': 'measurements', 'counts': {'01': 140}},
+                  ])
+    dialog.complete(result)
+    actions = {action.text(): action for action in dialog.result_menu.menu().actions()}
+    actions['Measurement Landscape…'].trigger()
+    measured = window.windows[-1].figure
+    assert measured.atlantis_data['peak_labels'].tolist() == ['11', '01']
+    assert measured.atlantis_data['peak_heights'].tolist() == [.875, .125]
+    assert measured.axes[0].get_zlabel() == 'Share of measured shots'
+    monkeypatch.setattr(window, 'start_job', lambda work, complete, *_args, **_opts: complete(work(None, None)))
+    actions['Classical Basin Landscape…'].trigger()
+    classical = window.windows[-1].figure
+    assert classical.atlantis_data['peak_heights'].tolist() == [.5, .5]
+    reference = result['classical_basin_reference']
+    assert reference['exhaustive'] and reference['starts'] == 2 and reference['unresolved'] == 0
+    assert [row['reported_in_quantum_run'] for row in reference['attractors']] == [False, True]
+    assert result['basin_sizes'] is None
+    assert classical.axes[0].get_zlabel() == 'Share of classical starts'
+    window.close()
+
+
+@pytest.mark.parametrize('probabilistic', [False, True])
+def test_analysis_buttons_are_readable_in_dark_mode(qtapp, yeast, probabilistic):
+    original = qtapp.palette()
+    dark = QtGui.QPalette(original)
+    role = QtGui.QPalette.ColorRole
+    for entry in (role.Window, role.Base, role.Button):
+        dark.setColor(entry, QtGui.QColor('#242424'))
+    for entry in (role.WindowText, role.Text, role.ButtonText):
+        dark.setColor(entry, QtGui.QColor('#f2f2f2'))
+    qtapp.setPalette(dark)
+    window = Application()
+    try:
+        window.set_network(yeast)
+        window.analysis_menu(probabilistic)
+        dialog = window.dialogs[-1]
+        for name, text in (('GenerateStates', 'Generate States'), ('CustomStates', 'Load States…'), ('Ok', 'Run')):
+            button = dialog.controls[name]
+            button.ensurePolished()
+            assert button.isVisible() and button.isEnabled()
+            assert button.text() == text
+            assert button.palette().color(role.ButtonText).name() == '#202020'
+            assert button.palette().color(role.Button).name() == '#f6f6f6'
+        if probabilistic:
+            trajectory = dialog.controls['MapTrajectory']
+            trajectory.ensurePolished()
+            assert trajectory.palette().color(role.WindowText).name() == '#202020'
+            assert trajectory.palette().color(role.Base).name() == '#ffffff'
+        dialog.controls['GenerateStates'].click()
+        states_dialog = window.dialogs[-1]
+        sample = states_dialog.controls['RandomSample']
+        sample.ensurePolished()
+        assert sample.palette().color(role.WindowText).name() == '#202020'
+        assert sample.palette().color(role.Base).name() == '#ffffff'
+        assert not sample.isChecked() and states_dialog.checked('AllCombinations')
+        option = W.QStyleOptionButton()
+        sample.initStyleOption(option)
+        rect = sample.style().subElementRect(W.QStyle.SubElement.SE_RadioButtonIndicator, option, sample)
+        center = rect.center() * sample.devicePixelRatioF()
+        assert sample.grab().toImage().pixelColor(center).name() == '#ffffff'
+        sample.click()
+        assert sample.grab().toImage().pixelColor(center).name() == '#245f94'
+        states_dialog.controls['AllCombinations'].click()
+        states_dialog.controls['Ok'].click()
+        assert window.states.shape == (2048, yeast.n)
+        assert qtapp.palette().color(role.ButtonText).name() == '#f2f2f2'
+    finally:
+        window.close()
+        qtapp.setPalette(original)
+
+
 def test_figure_controls(qtapp,yeast,yeast_states):
     d=deterministic_analysis(yeast,yeast_states,200);f=landscape_figure(yeast_states,'basin',d,seed=83)
     w=FigureWindow(f);w.show();qtapp.processEvents()
@@ -87,12 +401,74 @@ def test_figure_controls(qtapp,yeast,yeast_states):
     w.recolor('winter');w.close()
 
 
+def test_rotating_yeast_basin_preserves_matlab_peaks(qtapp, yeast, yeast_states):
+    from atlantis.plots import basin_preview_faces
+    from matplotlib.backend_bases import MouseButton
+    from scipy.io import loadmat
+    from types import SimpleNamespace
+
+    original = loadmat(ROOT / 'validation/matlab_yeast_deterministic.mat', simplify_cells=True)
+    expected = {tuple(np.asarray(row[0]).ravel()): float(row[2]) for row in original['attractorTable']}
+    result = deterministic_analysis(yeast, yeast_states, 200)
+    figure = landscape_figure(yeast_states, 'basin', result, seed=42)
+    data = figure.atlantis_data
+    np.testing.assert_array_equal(data['values'], [expected.get(tuple(state), 0.) for state in yeast_states])
+    assert sorted(np.rint(data['values'][data['values']>0]*2048).astype(int)) == [1, 7, 7, 9, 109, 151, 1764]
+    window = FigureWindow(figure)
+    surface = data['surface']
+    preview = window.preview_surface
+    assert surface.get_visible() and not preview.get_visible()
+    saved_grid = data['grid'].copy()
+    window.begin_rotation(SimpleNamespace(inaxes=figure.axes[0], button=MouseButton.LEFT))
+    window.canvas.draw()
+    assert preview.get_visible() and not surface.get_visible()
+    faces = basin_preview_faces(*data['preview_grid'])
+    assert len(preview.get_paths()) == len(faces) < 100
+    assert len(surface.get_paths()) == 180**2
+    assert faces[:, :, 2].max() == 1764/2048
+    assert set(data['values'][data['values'] > 0]).issubset(faces[:, :, 2].ravel())
+    assert not window.points.get_visible()
+    np.testing.assert_array_equal(data['grid'], saved_grid)
+    window.restore_surface()
+    assert surface.get_visible() and not preview.get_visible()
+    assert window.points.get_visible()
+    window.close()
+
+
 def test_result_reopening(qtapp,yeast,yeast_states,tmp_path,monkeypatch):
     from atlantis.io import export_results
     d=deterministic_analysis(yeast,yeast_states,200)
-    export_results(tmp_path,yeast,d)
-    w=Application();monkeypatch.setattr(W.QFileDialog,'getExistingDirectory',lambda *a,**k:str(tmp_path))
-    w.open_results();assert len(w.results[yeast.name]['deterministic'].attractors)==7;w.close()
+    probability = probabilistic_analysis(yeast, yeast_states, max_steps=15, prune=True)
+    probability.fates = ['Example fate'] + ['']*(len(probability.states)-1)
+    probability.trajectory = np.array([0, 3, 1])
+    export_results(tmp_path / 'Yeast', yeast, d, probability)
+    window = Application()
+    monkeypatch.setattr(W.QFileDialog, 'getExistingDirectory', lambda *args: str(tmp_path))
+    window.open_results()
+    assert len(window.results[yeast.name]['deterministic'].attractors) == 7
+    assert not window.results[yeast.name]['deterministic'].fate_propensities
+    reopened = window.results[yeast.name]['probabilistic']
+    assert reopened.fates == probability.fates
+    np.testing.assert_array_equal(reopened.trajectory, probability.trajectory)
+    window.close()
+
+
+def test_large_network_sketch_before_analysis(qtapp, monkeypatch):
+    from atlantis.expressions import from_expressions
+
+    network = from_expressions({f'N{i}': f'N{i+1}' if i < 103 else '0' for i in range(105)})
+    window = Application()
+    window.set_network(network)
+    window.sketch_network()
+    dialog = window.dialogs[-1]
+    dialog.controls['BioGraph'].setChecked(True)
+    monkeypatch.setattr(window, 'start_job', lambda work, complete: complete(work(None, None)))
+    dialog.controls['Ok'].click()
+    figure = window.windows[-1].figure
+    assert figure.atlantis_data['regulatory_edges'].shape == (103, 2)
+    assert len(figure.atlantis_data['positions']) == 105
+    assert figure.axes[0].format_coord(*figure.atlantis_data['positions']['N104']) == 'N104'
+    window.close()
 
 
 def test_native_graphviz_svg_viewer(qtapp,yeast,tmp_path):
@@ -145,14 +521,14 @@ def test_gui_three_analyses_export_and_reopen(qtapp, monkeypatch, tmp_path):
     window.states = np.array([[0], [1]], dtype=np.uint8)
     for probabilistic in (False, True):
         window.analysis_menu(probabilistic)
-        window.run_analysis(window.dialogs[-1], probabilistic)
+        window.dialogs[-1].controls['Ok'].click()
         wait(window)
     labels = [label.text() for dialog in window.windows for label in dialog.findChildren(W.QLabel)]
     assert any('Exact classical result' in label for label in labels)
     assert any('Probabilistic flux estimate' in label for label in labels)
     window.quantum_analysis()
     quantum = window.dialogs[-1]
-    quantum.engine.setCurrentText('aer')
+    quantum.engine.setCurrentIndex(quantum.engine.findData('aer'))
     quantum.launch()
     wait(window)
     assert len(quantum.result['cycles']) == 2

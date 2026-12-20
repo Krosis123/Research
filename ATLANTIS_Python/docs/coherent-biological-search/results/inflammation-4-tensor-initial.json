@@ -1,0 +1,7 @@
+{
+  "exit_code": 1,
+  "backend": "tensor",
+  "message": "Traceback (most recent call last):\r\n  File \"/mnt/c/Bio_research_gpu_publish/ATLANTIS_Python/tools/benchmark_coherent_intervention.py\", line 359, in <module>\r\n    main()\r\n    ~~~~^^\r\n  File \"/mnt/c/Bio_research_gpu_publish/ATLANTIS_Python/tools/benchmark_coherent_intervention.py\", line 352, in main\r\n    data = run(args)\r\n  File \"/mnt/c/Bio_research_gpu_publish/ATLANTIS_Python/tools/benchmark_coherent_intervention.py\", line 281, in run\r\n    search = oracle.amplified(args.rounds)\r\n  File \"/mnt/c/Bio_research_gpu_publish/ATLANTIS_Python/atlantis/quantum/intervention.py\", line 146, in amplified\r\n    diffuser.global_phase = np.pi\r\n                            ^^\r\nNameError: name 'np' is not defined",
+  "status": "resource_or_execution_rejected",
+  "search_bits": 4
+}

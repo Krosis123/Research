@@ -1,0 +1,212 @@
+{
+  "case": "fibroblast8",
+  "mode": "aer",
+  "search_bits": 8,
+  "model_load_seconds": 0.16323146499999552,
+  "predicate_nodes": 18,
+  "symbolic_gpu_gate_construction_s": 0.0021879040000101213,
+  "oracle_phase_gates": 6,
+  "maximum_gate_support": 8,
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "memory_budget_bytes": 4294967296,
+  "measured_device_peak_mib": 1106,
+  "measured_device_utilization": 0,
+  "flag_gpu": {
+    "backend_setup_s": 0.4207024170000011,
+    "run_readback_s": [
+      0.6597029170000042
+    ],
+    "fusion_policy": "default",
+    "metadata": {
+      "time_taken": 0.05935471,
+      "num_bind_params": 1,
+      "parallel_state_update": 2,
+      "parallel_shots": 1,
+      "required_memory_mb": 1,
+      "input_qubit_map": [
+        [
+          9,
+          9
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "max_gpu_memory_mb": 8187,
+      "method": "statevector",
+      "device": "GPU",
+      "num_qubits": 10,
+      "active_input_qubits": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "num_clbits": 0,
+      "remapped_qubits": false,
+      "cuStateVec_enable": true,
+      "runtime_parameter_bind": false,
+      "max_memory_mb": 4096,
+      "target_gpus": [
+        0
+      ],
+      "noise": "ideal",
+      "measure_sampling": true,
+      "batched_shots_optimization": false,
+      "result_subtypes": {
+        "statevector": "single"
+      },
+      "result_types": {
+        "statevector": "save_statevector"
+      },
+      "fusion": {
+        "applied": false,
+        "max_fused_qubits": 5,
+        "threshold": 14,
+        "enabled": true
+      }
+    }
+  },
+  "phase_gpu": {
+    "backend_setup_s": 0.00010714100000086546,
+    "run_readback_s": [
+      0.014173239000001558
+    ],
+    "fusion_policy": "default",
+    "metadata": {
+      "time_taken": 0.010832937,
+      "num_bind_params": 1,
+      "parallel_state_update": 2,
+      "parallel_shots": 1,
+      "required_memory_mb": 1,
+      "input_qubit_map": [
+        [
+          8,
+          8
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "max_gpu_memory_mb": 8187,
+      "method": "statevector",
+      "device": "GPU",
+      "num_qubits": 9,
+      "active_input_qubits": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "num_clbits": 0,
+      "remapped_qubits": false,
+      "cuStateVec_enable": true,
+      "runtime_parameter_bind": false,
+      "max_memory_mb": 4096,
+      "target_gpus": [
+        0
+      ],
+      "noise": "ideal",
+      "measure_sampling": true,
+      "batched_shots_optimization": false,
+      "result_subtypes": {
+        "statevector": "single"
+      },
+      "result_types": {
+        "statevector": "save_statevector"
+      },
+      "fusion": {
+        "applied": false,
+        "max_fused_qubits": 5,
+        "threshold": 14,
+        "enabled": true
+      }
+    }
+  },
+  "checked_amplitudes": 256,
+  "flag_check": {
+    "amplitude_error": 1.672299309299209e-16,
+    "scratch_probability_residual": 0.0,
+    "norm": 0.9999999999999982
+  },
+  "phase_check": {
+    "amplitude_error": 1.4294764743442824e-16,
+    "scratch_probability_residual": 0.0,
+    "norm": 0.999999999999999
+  },
+  "wall_s": 1.2772603350000082,
+  "status": "passed"
+}

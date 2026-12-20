@@ -1,0 +1,29 @@
+{
+  "model_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+  "target": "v_inflammation_signal_phenotype",
+  "backend": "dense",
+  "inputs": [
+    "v_AREG_M1_macrophage___Secreted_components",
+    "v_CCL2_Fibroblast___secreted_components",
+    "v_CCL2_M1_macrophage___Extracellular_Space",
+    "v_CCL2_M1_macrophage___Secreted_components",
+    "v_CCL3_M1_macrophage___Secreted_components",
+    "v_CCL3_TH1___secreted_components",
+    "v_CCL4_TH1___secreted_components",
+    "v_CCL5_Fibroblast___secreted_components",
+    "v_CCL5_M1_macrophage___Secreted_components",
+    "v_CCL5_TH1___secreted_components",
+    "v_CXCL10_Fibroblast___secreted_components",
+    "v_CXCL10_TH1___secreted_components",
+    "v_CXCL9_Fibroblast___secreted_components",
+    "v_IFNa1",
+    "v_IL12_TH1___secreted_components",
+    "v_IL17A_Fibroblast___secreted_components"
+  ],
+  "fixed_other_sources": 0,
+  "essential_inputs": 16,
+  "wires": 30,
+  "tested_input_labels": 65536,
+  "status": "resource_rejected",
+  "reason": "Full-vector correctness readout exceeds the conservative memory guard"
+}

@@ -1,0 +1,63 @@
+{
+  "nodes_requested": 2,
+  "source_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+  "boundary_state_index": 0,
+  "backend": "tensor",
+  "status": "passed",
+  "block_one": [
+    "v_CXCL10_Fibroblast___secreted_components"
+  ],
+  "block_two": [
+    "v_HOMODIMER_space_STAT1"
+  ],
+  "marked_output": "v_CXCL10_Fibroblast___secreted_components",
+  "variable_boundary": {
+    "v_CREB1_phosphorylated_Fibroblast___nucleus": 1,
+    "v_IRF3_phosphorylated_Fibroblast___nucleus": 1,
+    "v_STAT1_Fibroblast___Cytoplasm": 1
+  },
+  "ticks": 1,
+  "intermediate_tick_support": [],
+  "essential_phase_inputs": [
+    "v_HOMODIMER_space_STAT1"
+  ],
+  "marked": 2,
+  "input_labels": 4,
+  "wires": 3,
+  "cuquantum": "26.11.0",
+  "reference_schmidt_rank": 1,
+  "verification": [
+    {
+      "task": "phase",
+      "device": "GPU",
+      "device_id": 0,
+      "driver_device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "amplitude_error": 1.1516640789849256e-16,
+      "scratch_leakage": 0.0,
+      "depth": 4,
+      "gates": 5,
+      "cx": 2,
+      "stored_bonds": null,
+      "reserved_pool_bytes": 5120,
+      "compile_seconds": 0.0027928109999990625,
+      "execute_seconds": 0.9221920590000003,
+      "zero_outcome_probability": 0.2500000000000001
+    },
+    {
+      "task": "interference",
+      "device": "GPU",
+      "device_id": 0,
+      "driver_device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "amplitude_error": 2.5357721585925617e-16,
+      "scratch_leakage": 0.0,
+      "depth": 5,
+      "gates": 7,
+      "cx": 2,
+      "stored_bonds": null,
+      "reserved_pool_bytes": 6144,
+      "compile_seconds": 0.002230198999999544,
+      "execute_seconds": 0.009468272999999527,
+      "zero_outcome_probability": 6.43014044029318e-32
+    }
+  ]
+}

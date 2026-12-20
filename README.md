@@ -8,4 +8,4 @@ ATLANTIS is a desktop tool for exploring regulatory networks. It can load a mode
 | [Project updates](docs/PROJECT_UPDATES.md) | Dated milestones and links to their evidence |
 | [Research summary](https://github.com/Krosis123/Research/blob/d63a001/ATLANTIS_Python/docs/final-quantum-audit/README.md) | Conclusions, limitations, and links to the study guide and reproduction records |
 
-The [audited research branch](https://github.com/Krosis123/Research/tree/local-gpu-scaling) contains the current implementation and benchmark records. The original toolbox was developed by the Biomedical Informatics Research Laboratory at LUMS, Pakistan. [License](ATLANTIS_Python/LICENSE)
+The desktop build is on `main`. The [audited GPU research branch](https://github.com/Krosis123/Research/tree/local-gpu-scaling) preserves the implementation and benchmark records used for the GPU audit. The original toolbox was developed by the Biomedical Informatics Research Laboratory at LUMS, Pakistan. [License](ATLANTIS_Python/LICENSE)

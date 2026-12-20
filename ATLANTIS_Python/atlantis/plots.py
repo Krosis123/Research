@@ -8,8 +8,169 @@ from matplotlib.colors import ListedColormap,LinearSegmentedColormap
 from matplotlib import colormaps
 from matplotlib.patches import Rectangle,FancyArrowPatch,Ellipse,PathPatch,RegularPolygon,Polygon
 from matplotlib.path import Path as MplPath
+from matplotlib.ticker import PercentFormatter
+from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 from .projection import sammon_mapping,natural_neighbor,naive_grid
 from .geometry import treemap,group_cyclic
+
+
+def bnet_attractor_name(attractor, index):
+    name = attractor.get("name")
+    return name.strip() if isinstance(name, str) and name.strip() else f"Attractor {index+1}"
+
+
+def bnet_attractor_figure(result, index=0):
+    """Plot the observed binary states of one verified BNET attractor."""
+    attractor = result["attractors"][index]
+    fixed = result.get("fixed_inputs", {})
+    state_order = result["state_order"]
+    columns = [i for i, name in enumerate(state_order) if name not in fixed]
+    if not columns:
+        columns = list(range(len(state_order)))
+    names = [state_order[i] for i in columns]
+    states = np.asarray(attractor["states"], dtype=np.uint8)[:, columns]
+    period, width = states.shape
+
+    figure = Figure(figsize=(9, 5), layout="constrained")
+    ax = figure.add_subplot()
+    if period == 1:
+        columns_per_row = min(width, 40)
+        tile_rows = (width + columns_per_row - 1) // columns_per_row
+        grid = np.ma.masked_all((tile_rows, columns_per_row), dtype=np.uint8)
+        grid.flat[:width] = states[0]
+        on = int(states.sum())
+        ax.set_title(f"Fixed point · {on:,} on · {width-on:,} off", loc="left")
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.set_xlabel("One cell per variable, in model order")
+    else:
+        grid = states
+        ax.set_title(f"Attractor {index + 1} · period {period:,}", loc="left")
+        ax.set_ylabel("Cycle step (0-based)")
+        ax.set_xlabel("Variable index (0-based, in model order)")
+    image = ax.imshow(grid, cmap=ListedColormap(["#e1e5e9", "#316894"]), vmin=-.5, vmax=1.5,
+                      interpolation="nearest", aspect="auto")
+    legend = figure.colorbar(image, ax=ax, ticks=(0, 1), fraction=.045, pad=.03)
+    legend.ax.set_yticklabels(["Off", "On"])
+
+    def cell_label(x, y):
+        column, row = round(x), round(y)
+        if not (0 <= row < grid.shape[0] and 0 <= column < grid.shape[1]):
+            return ""
+        step, variable = (0, row*grid.shape[1] + column) if period == 1 else (row, column)
+        if variable >= width:
+            return ""
+        status = "On" if states[step, variable] else "Off"
+        label = f"{names[variable]} · {status}"
+        return label if period == 1 else f"Cycle step {step} · {label}"
+
+    ax.format_coord = cell_label
+    figure.atlantis_data = {"states": states, "node_names": np.asarray(names, dtype=str)}
+    return figure
+
+
+def bnet_network_figure(result, edges, state=None):
+    return compact_network_figure(result["state_order"], edges, state=state,
+                                  fixed_inputs=result.get("fixed_inputs", {}))
+
+
+def compact_network_figure(names, edges, *, state=None, fixed_inputs=None, weights=None, positions=None):
+    """Render every variable and directed regulatory dependency in model order."""
+    graph = nx.DiGraph()
+    graph.add_nodes_from(range(len(names)))
+    graph.add_edges_from(edges)
+    positions = positions if positions is not None else nx.spring_layout(graph, seed=42, iterations=25, weight=None)
+    xy = np.asarray([positions[index] for index in graph])
+    figure = Figure(figsize=(9, 7), layout="constrained")
+    ax = figure.add_subplot()
+    size = 12 if len(names) > 100 else 42
+    edge_colors = "#738596" if weights is None else [
+        "#468265" if weight > 0 else "#a45555" for weight in weights]
+    nx.draw_networkx_edges(graph, positions, edgelist=edges, ax=ax, node_size=size,
+                           edge_color=edge_colors, width=.55, alpha=.40, arrows=len(names) <= 60)
+    if state is None:
+        ax.scatter(*xy.T, s=size, color="#316894", zorder=3)
+    else:
+        bits = np.asarray(state)
+        for bit, color, label in ((0, "#c4cdd5", "Off"), (1, "#316894", "On")):
+            ax.scatter(*xy[bits == bit].T, s=size, color=color, label=label, zorder=3)
+        ax.legend(loc="lower right")
+    ax.set_title(f"Regulatory network · {len(names):,} variables · {len(edges):,} connections", loc="left")
+    ax.set_aspect("equal")
+    ax.margins(.06)
+    ax.axis("off")
+
+    def node_at(x, y):
+        index = np.argmin(np.sum((xy - [x, y])**2, axis=1))
+        distance = ax.transData.transform(xy[index]) - ax.transData.transform((x, y))
+        if np.linalg.norm(distance) > 12:
+            return ""
+        label = names[index]
+        if state is not None:
+            label += " · On" if state[index] else " · Off"
+        if fixed_inputs and names[index] in fixed_inputs:
+            label += " · Fixed input"
+        return label
+
+    ax.format_coord = node_at
+    figure.atlantis_data = {"node_names": np.asarray(names), "positions": xy,
+                            "regulatory_edges": np.asarray(edges, dtype=int).reshape(-1, 2)}
+    return figure
+
+
+def bnet_basin_figure(result, *, project_starts=False):
+    """Show measured discovery basin shares or the saved start-state projection."""
+    attractors = result["attractors"]
+    names = [bnet_attractor_name(attractor, index) for index, attractor in enumerate(attractors)]
+    counts = [attractor["sampled_starts"] for attractor in attractors]
+    unresolved = result["unresolved_trajectories"]
+    total = sum(counts) + unresolved
+    shares = np.asarray(counts, dtype=float)/total
+    sample_label = f"{total:,} start" + ("s" if total != 1 else "")
+    metadata = {"attractor_names": np.asarray(names), "sampled_shares": shares,
+                "unresolved_share": np.asarray(unresolved/total)}
+    samples = result.get("discovery_samples")
+    if not project_starts or not samples:
+        source = f"{result['sampling_law']} sampling" if result.get("sampling_law") else "Saved basin counts"
+        figure = result_peak_landscape(
+            names, shares, f"Sampled basin landscape · {sample_label}\n{source} · {unresolved:,} unresolved",
+            "Share of discovery starts")
+        figure.atlantis_data.update(metadata)
+        return figure
+    figure = Figure(figsize=(9, 6), layout="constrained")
+    ax = figure.add_subplot(projection="3d")
+    width = len(result["state_order"])
+    initial = [np.unpackbits(np.frombuffer(bytes.fromhex(row["state_hex"]), dtype=np.uint8),
+                             count=width) for row in samples]
+    rows = np.asarray(initial + [cycle["states"][0] for cycle in attractors], dtype=float)
+    centered = rows - rows.mean(axis=0)
+    # The first two principal components of the actual binary states.
+    left, singular, _ = np.linalg.svd(centered, full_matrices=False)
+    xy = np.zeros((len(rows), 2))
+    dimensions = min(2, len(singular))
+    xy[:, :dimensions] = left[:, :dimensions]*singular[:dimensions]
+    colors = colormaps["tab10"].colors + colormaps["tab20"].colors[1::2]
+    groups = np.asarray([row["attractor_index"] if row["attractor_index"] is not None else -1
+                         for row in samples])
+    for index, share in enumerate(shares):
+        color = colors[index % len(colors)]
+        points = xy[:len(samples)][groups == index]
+        endpoint = xy[len(samples)+index]
+        ax.scatter(*points.T, np.full(len(points), share), color=color, s=20, alpha=.55)
+        ax.scatter(*endpoint, share, c=[color], marker="*", s=130, edgecolors="#263746")
+        if len(attractors) <= 12:
+            ax.text(*endpoint, float(share), "  "+names[index], fontsize=8, parse_math=False)
+    failed = xy[:len(samples)][groups == -1]
+    if len(failed):
+        ax.scatter(*failed.T, np.zeros(len(failed)), color="#7a828b", marker="x", label="Unresolved starts")
+        ax.legend(loc="upper right")
+    ax.set(xlabel="State projection 1", ylabel="State projection 2",
+           title=f"Discovery start projection · {sample_label}\nStars mark attractors")
+    ax.set(zlabel="Share of discovery starts", zlim=(0, 1.07))
+    ax.zaxis.set_major_formatter(PercentFormatter(xmax=1))
+    ax.view_init(elev=28, azim=-63)
+    figure.atlantis_data = metadata
+    return figure
 
 
 def matlab_colors(name,n):
@@ -108,7 +269,18 @@ def graphviz_figure(dot,engine='dot',title='Regulatory Network'):
 def network_figure(network,layout='spring',labels=True):
     if layout in ('dot','neato','fdp','sfdp','circo','twopi','osage'):
         return graphviz_figure(network_dot(network,labels),layout,network.name)
-    g=nx.from_numpy_array(network.adjacency,create_using=nx.DiGraph)
+    adjacency = network.adjacency
+    if layout == 'spring' and network.n >= 100:
+        sources, targets = np.nonzero(adjacency)
+        edges = list(zip(sources, targets, strict=True))
+        weight = adjacency[sources, targets] if network.weights is not None else None
+        positions = {i: network.positions[name] for i, name in enumerate(network.names)} if network.positions else None
+        figure = compact_network_figure(network.names, edges, fixed_inputs=network.clamped,
+                                        weights=weight, positions=positions)
+        figure.atlantis_data['positions'] = dict(zip(
+            network.names, figure.atlantis_data['positions'].tolist(), strict=True))
+        return figure
+    g=nx.from_numpy_array(adjacency,create_using=nx.DiGraph)
     if network.positions:
         pos={i:np.asarray(network.positions[n]) for i,n in enumerate(network.names)}
     elif layout=='circular': pos=nx.circular_layout(g)
@@ -181,27 +353,7 @@ def landscape_figure(states,kind='basin',deterministic=None,probabilistic=None,m
         Z=natural_neighbor(coordinates,z,np.column_stack((x.ravel(),y.ravel()))).reshape(x.shape)
         pointxy=coordinates
     else: raise ValueError('Mapping must be naive or sammon')
-    fig=Figure(figsize=(560/96,420/96),dpi=96); ax=fig.add_subplot(projection='3d')
-    # Tessellate the same surface for interpolated coloring. Analysis data and
-    # exported grid remain unchanged; no filtering or smoothing is applied.
-    draw_x,draw_y,draw_z=x,y,Z
-    if min(Z.shape)>1:
-        from scipy.ndimage import map_coordinates
-        ny=max(Z.shape[0],min(256,(Z.shape[0]-1)*4+1)); nx=max(Z.shape[1],min(256,(Z.shape[1]-1)*4+1))
-        rr,cc=np.meshgrid(np.linspace(0,Z.shape[0]-1,ny),np.linspace(0,Z.shape[1]-1,nx),indexing='ij')
-        draw_z=map_coordinates(Z,[rr,cc],order=1,mode='nearest')
-        draw_x,draw_y=np.meshgrid(np.linspace(x.min(),x.max(),nx),np.linspace(y.min(),y.max(),ny))
-    surface=ax.plot_surface(draw_x,draw_y,draw_z,cmap=color_map(cmap,True),edgecolor='none',antialiased=False,rcount=draw_z.shape[0],ccount=draw_z.shape[1],vmin=np.nanmin(Z),vmax=np.nanmax(Z) if np.nanmax(Z)!=np.nanmin(Z) else 1)
-    contour=None
-    if min(Z.shape)>=2 and np.isfinite(Z).any() and np.nanmax(Z)!=np.nanmin(Z):
-        contour=ax.contour(x,y,Z,zdir='z',offset=0,cmap=color_map(cmap,True),linewidths=.6)
-    fig.colorbar(surface,ax=ax,shrink=.65,pad=.08)
-    ax.set(xlabel='States',ylabel='States',zlabel=label,title=title or default_title,zlim=(0,1.08))
-    ax.set_zlabel(label,fontsize=8,labelpad=3)
-    ax.title.set_fontweight('bold'); ax.title.set_fontsize(11)
-    for axis in (ax.xaxis,ax.yaxis): axis.set_rotate_label(False); axis.label.set_rotation(0)
-    ax.set_xticklabels([]); ax.set_yticklabels([]); ax.view_init(elev=30,azim=-127.5)
-    for axis in (ax.xaxis,ax.yaxis,ax.zaxis): axis.set_pane_color((1,1,1,0))
+    fig, ax = landscape_surface(x, y, Z, label, title or default_title, cmap)
     lookup={row.tobytes():i for i,row in enumerate(states)}
     marks=[]; arrows=[]
     if annotate and deterministic:
@@ -229,8 +381,98 @@ def landscape_figure(states,kind='basin',deterministic=None,probabilistic=None,m
     has_legend=bool(ax.get_legend_handles_labels()[0])
     if has_legend: ax.legend(loc='upper center',bbox_to_anchor=(.5,-.09),fontsize=7)
     fig.subplots_adjust(left=.07,right=.92,bottom=.23 if has_legend else .10,top=.91)
-    fig.atlantis_data={'states':states,'values':z,'coordinates':coordinates,'permutation':permutation,'mapping':mapping,'grid':Z,'pointxy':pointxy,'annotations':marks,'arrows':arrows,'surface':surface,'contour':contour,'tooltips':tooltips,'deterministic':deterministic,'probabilistic':probabilistic}
+    fig.atlantis_data.update(states=states, values=z, coordinates=coordinates, permutation=permutation,
+                             mapping=mapping, pointxy=pointxy, annotations=marks, arrows=arrows,
+                             tooltips=tooltips, deterministic=deterministic, probabilistic=probabilistic,
+                             landscape_kind=kind)
     return fig
+
+
+def landscape_surface(x, y, Z, label, title, cmap='jet'):
+    """Draw a landscape with an exact low-resolution mesh available for rotation."""
+    fig=Figure(figsize=(560/96,420/96),dpi=96); ax=fig.add_subplot(projection='3d')
+    # Tessellate the same surface for interpolated coloring. Analysis data and
+    # exported grid remain unchanged; no filtering or smoothing is applied.
+    draw_x,draw_y,draw_z=x,y,Z
+    if min(Z.shape)>1:
+        # Integral subdivisions retain every original vertex, including narrow peaks.
+        sy, sx = (max(1, min(4, 255//(n-1))) for n in Z.shape)
+    else:
+        sy = sx = 1
+    if sy > 1 or sx > 1:
+        from scipy.ndimage import map_coordinates
+        ny, nx = (Z.shape[0]-1)*sy+1, (Z.shape[1]-1)*sx+1
+        rr,cc=np.meshgrid(np.linspace(0,Z.shape[0]-1,ny),np.linspace(0,Z.shape[1]-1,nx),indexing='ij')
+        draw_z=map_coordinates(Z,[rr,cc],order=1,mode='nearest')
+        draw_z[::sy, ::sx] = Z
+        draw_x,draw_y=np.meshgrid(np.linspace(x.min(),x.max(),nx),np.linspace(y.min(),y.max(),ny))
+    surface=ax.plot_surface(draw_x,draw_y,draw_z,cmap=color_map(cmap,True),edgecolor='none',antialiased=False,rcount=draw_z.shape[0],ccount=draw_z.shape[1],vmin=np.nanmin(Z),vmax=np.nanmax(Z) if np.nanmax(Z)!=np.nanmin(Z) else 1)
+    contour=None
+    if min(Z.shape)>=2 and np.isfinite(Z).any() and np.nanmax(Z)!=np.nanmin(Z):
+        contour=ax.contour(x,y,Z,zdir='z',offset=0,cmap=color_map(cmap,True),linewidths=.6)
+    fig.colorbar(surface,ax=ax,shrink=.65,pad=.08)
+    ax.set(xlabel='States',ylabel='States',zlabel=label,title=title,zlim=(0,1.08))
+    ax.set_zlabel(label,fontsize=8,labelpad=3)
+    ax.title.set_fontweight('bold'); ax.title.set_fontsize(11)
+    for axis in (ax.xaxis,ax.yaxis): axis.set_rotate_label(False); axis.label.set_rotation(0)
+    ax.set_xticklabels([]); ax.set_yticklabels([]); ax.view_init(elev=30,azim=-127.5)
+    for axis in (ax.xaxis,ax.yaxis,ax.zaxis): axis.set_pane_color((1,1,1,0))
+    fig.atlantis_data = dict(grid=Z, surface=surface, contour=contour,
+                             preview_grid=(x, y, Z) if sy > 1 or sx > 1 else None)
+    return fig, ax
+
+
+def result_peak_landscape(labels, values, title, axis_label):
+    """Show observed weights as distinct peaks at schematic positions."""
+    values = np.asarray(values, dtype=float)
+    shown = np.arange(len(values))
+    if len(values) > 128:
+        shown = np.argsort(-values, kind='stable')[:128]
+        title += f'\nLargest {len(shown)} of {len(values)} peaks'
+    side = max(2, int(np.ceil(np.sqrt(len(shown)))))
+    heights = np.zeros((4*side+1, 4*side+1))
+    rows, columns = np.divmod(np.arange(len(shown)), side)
+    rows, columns = 4*rows+2, 4*columns+2
+    heights[rows, columns] = values[shown]
+    x, y = np.meshgrid(np.arange(len(heights)), np.arange(len(heights)))
+    figure, ax = landscape_surface(x, y, heights, axis_label, title)
+    ax.set(xlabel='Display grid', ylabel='Display grid')
+    ax.zaxis.set_major_formatter(PercentFormatter(xmax=1))
+    figure.axes[1].yaxis.set_major_formatter(PercentFormatter(xmax=1))
+    marks = []
+    if len(shown) <= 12:
+        for row, column, index in zip(rows, columns, shown, strict=True):
+            marks.append(ax.text(column, row, values[index]+.04, labels[index],
+                                 fontsize=8, ha='center', zorder=10, parse_math=False))
+    figure.subplots_adjust(top=.87)
+    figure.atlantis_data.update(peak_labels=np.asarray(labels, dtype=str), peak_heights=values,
+                                displayed_peaks=shown, annotations=marks, landscape_kind='peaks')
+    return figure
+
+
+def basin_preview_faces(x, y, heights):
+    """Merge adjacent flat grid cells into strips without changing the surface."""
+    points = np.dstack((x, y, heights))
+    faces = []
+    for row, (top, bottom) in enumerate(zip(heights[:-1], heights[1:], strict=True)):
+        flat = (top[:-1] == top[1:]) & (top[:-1] == bottom[:-1]) & (top[:-1] == bottom[1:])
+        joined = flat[:-1] & flat[1:] & (top[:-2] == top[1:-1])
+        ends = np.flatnonzero(np.r_[True, ~joined, True])
+        for left, right in zip(ends[:-1], ends[1:], strict=True):
+            faces.append(points[[row, row, row+1, row+1], [left, right, right, left]])
+    return np.asarray(faces)
+
+
+def landscape_preview(ax, grid, surface, kind):
+    style = dict(cmap=surface.get_cmap(), norm=surface.norm,
+                 edgecolor='none', antialiased=False, visible=False)
+    if kind in ('basin', 'peaks') and np.isfinite(grid[2]).all():
+        faces = basin_preview_faces(*grid)
+        preview = Poly3DCollection(faces, **style)
+        preview.set_array(faces[:, :, 2].mean(axis=1))
+        ax.add_collection3d(preview, autolim=False)
+        return preview
+    return ax.plot_surface(*grid, rstride=1, cstride=1, **style)
 
 
 def cell_fate_figure(propensities,cmap='jet',annotate=True,title='Cell Fate Landscape',legends=True):

@@ -17,6 +17,7 @@ quantum = ["qiskit==2.6.2", "qiskit-aer==0.18.2", "qiskit-ibm-runtime==0.51.0", 
 [project.scripts]
 atlantis = "atlantis.gui:main"
 atlantis-cli = "atlantis.cli:main"
+atlantis-bnet = "atlantis.bnet_cli:main"
 
 [tool.setuptools.packages.find]
 include = ["atlantis*"]

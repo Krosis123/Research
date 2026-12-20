@@ -1,0 +1,5 @@
+rank,gap,novelty_potential,feasibility,scientific_significance,decision_scope
+1,Certified support width versus reversible cost,4,4,5,Proof-aware matched held-out panel
+2,Sound period-lag portfolios,3,4,4,Finite-horizon recall and matched costs
+3,Event-specific tensor error bounds,4,2,4,Small sound projected residual pilot
+4,Adaptive censored coverage auditing,2,4,3,CPU proof and cost pilot

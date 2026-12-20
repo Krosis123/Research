@@ -1,0 +1,140 @@
+{
+  "model_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+  "target": "v_inflammation_signal_phenotype",
+  "target_value": 0,
+  "ticks": 1,
+  "candidates": [
+    "v_AREG_M1_macrophage___Secreted_components",
+    "v_CCL2_Fibroblast___secreted_components",
+    "v_CCL2_M1_macrophage___Extracellular_Space",
+    "v_CCL2_M1_macrophage___Secreted_components",
+    "v_CCL3_M1_macrophage___Secreted_components",
+    "v_CCL3_TH1___secreted_components",
+    "v_CCL4_TH1___secreted_components",
+    "v_CCL5_Fibroblast___secreted_components",
+    "v_CCL5_M1_macrophage___Secreted_components",
+    "v_CCL5_TH1___secreted_components",
+    "v_CXCL10_Fibroblast___secreted_components",
+    "v_CXCL10_TH1___secreted_components"
+  ],
+  "initially_on_sites": [
+    "v_AREG_M1_macrophage___Secreted_components",
+    "v_CCL2_Fibroblast___secreted_components",
+    "v_CCL2_M1_macrophage___Extracellular_Space",
+    "v_CCL2_M1_macrophage___Secreted_components",
+    "v_CCL3_M1_macrophage___Secreted_components",
+    "v_CCL3_TH1___secreted_components",
+    "v_CCL4_TH1___secreted_components",
+    "v_CCL5_Fibroblast___secreted_components",
+    "v_CCL5_M1_macrophage___Secreted_components",
+    "v_CCL5_TH1___secreted_components",
+    "v_CXCL10_Fibroblast___secreted_components",
+    "v_CXCL10_TH1___secreted_components"
+  ],
+  "fixed_input_count": 223,
+  "nonzero_fixed_inputs": [],
+  "case": "inflammation",
+  "search_bits": 12,
+  "strategy": "product",
+  "backend": "mpo",
+  "rounds": 1,
+  "memory_budget_bytes": 4294967296,
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "ordering": "interleaved",
+  "optimization_level": 1,
+  "symbolic_s": 0.0017262519999690085,
+  "construction_s": 0.002522994999992534,
+  "compilation_s": 2.8499999871201e-06,
+  "assembled": {
+    "width": 12,
+    "gates": 62,
+    "depth": 7,
+    "two_qubit": 0
+  },
+  "blocks": {
+    "state_preparation": {
+      "width": 12,
+      "gates": 12,
+      "depth": 1,
+      "two_qubit": 0
+    },
+    "phase_oracle": {
+      "width": 12,
+      "gates": 1,
+      "depth": 1,
+      "two_qubit": 0
+    },
+    "diffusion": {
+      "width": 12,
+      "gates": 49,
+      "depth": 5,
+      "two_qubit": 0
+    }
+  },
+  "status": "passed",
+  "gpu": {
+    "device": "GPU",
+    "cuda_device": 0,
+    "version": "26.11.0",
+    "assembly_s": 0.8087441710000007,
+    "compute_s": [
+      0.27276267600001347,
+      0.0013076950000368015
+    ],
+    "readback_s": 0.0010756019999575983,
+    "pool_precontract_bytes": 33280,
+    "pool_postcontract_bytes": 46868480,
+    "final_bonds": [
+      2,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      2
+    ],
+    "exact_mps_guard_bytes": null
+  },
+  "parity": {
+    "amplitude_error": 3.8337388819087437e-16,
+    "scratch_probability_residual": 5.88418203051333e-15,
+    "norm": 0.999999999999983
+  },
+  "measured_marked_probability": 0.002195835346356021,
+  "ideal_marked_probability": 0.0021958353463560343,
+  "marked_probability_error": 1.3444106938820255e-17,
+  "checked_amplitudes": 4096,
+  "marked": 1,
+  "truth_sha256": "29b312a8b771421af4094f3bcaa90856ad6a15edb8a1cacf2ab1b2fedea4f56b",
+  "phase_oracle_calls": 1,
+  "final_verification_calls": 1,
+  "state_preparations": 1,
+  "comparable_predicate_calls": 2,
+  "legacy_reference_call_budget": 3,
+  "classical": {
+    "draws_with_replacement_to_match": 10,
+    "draws_without_replacement_to_match": 9,
+    "uniform_success_at_quantum_budget": 0.00048822164535522466,
+    "without_replacement_success_at_quantum_budget": 0.00048828125
+  },
+  "conservative_classical": {
+    "draws_with_replacement_to_match": 10,
+    "draws_without_replacement_to_match": 9,
+    "uniform_success_at_quantum_budget": 0.0007322430756175892,
+    "without_replacement_success_at_quantum_budget": 0.0007324218750000001
+  },
+  "classical_exhaustive_s": 0.0025529060000053505,
+  "classical_exact_assignments": 4096,
+  "classical_structure": {
+    "witness": 4095,
+    "partial_evaluations": 25,
+    "search_s": 0.00014490500001329565,
+    "verification_s": 0.0018592399999874942
+  },
+  "device_peak_sample_mib": 1914,
+  "device_utilization_peak": 21
+}

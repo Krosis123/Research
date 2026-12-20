@@ -1,0 +1,99 @@
+{
+  "nodes_requested": 6,
+  "source_sha256": "9880ebd5389094125c1612290283cfc6a9ba51f2bfb0fb18e6f096ecce232bb2",
+  "boundary_state_index": 25,
+  "backend": "mps",
+  "min_essential": 4,
+  "status": "passed",
+  "block_one": [
+    "v_ASK1_M1_macrophage___Cytoplasm",
+    "v_MKK4_phosphorylated_M1_macrophage___Cytoplasm",
+    "v_JNK1_phosphorylated_M1_macrophage___Cytoplasm"
+  ],
+  "block_two": [
+    "v_TRAF2_RIP1_TRADD_TAK1_TAB1_TAB2_complex",
+    "v_TRADD_TRAF2_RIP1_complex",
+    "v_DAXX_M1_macrophage___Cytoplasm"
+  ],
+  "marked_output": "v_JNK1_phosphorylated_M1_macrophage___Cytoplasm",
+  "variable_boundary": {
+    "v_FASL_FAS_complex_M1_macrophage__Cytoplasmic_membrane_up": 0,
+    "v_MKK7_phosphorylated_M1_macrophage___Cytoplasm": 0,
+    "v_Rac1_M1_macrophage___Cytoplasm": 0,
+    "v_TAB2_phosphorylated": 0,
+    "v_TRADD_M1_macrophage___Cytoplasm": 0,
+    "v_TRAF6_TAB1_TAB2_TAK1_complex": 0,
+    "v_MEKK1_M1_macrophage___Cytoplasm": 0,
+    "v_cIAP1": 0,
+    "v_TAK1": 0,
+    "v_TAB1": 0
+  },
+  "ticks": 2,
+  "intermediate_tick_support": [
+    "v_ASK1_M1_macrophage___Cytoplasm",
+    "v_MKK4_phosphorylated_M1_macrophage___Cytoplasm"
+  ],
+  "essential_phase_inputs": [
+    "v_ASK1_M1_macrophage___Cytoplasm",
+    "v_TRAF2_RIP1_TRADD_TAK1_TAB1_TAB2_complex",
+    "v_TRADD_TRAF2_RIP1_complex",
+    "v_DAXX_M1_macrophage___Cytoplasm"
+  ],
+  "marked": 60,
+  "input_labels": 64,
+  "wires": 9,
+  "cuquantum": "26.11.0",
+  "reference_schmidt_rank": 2,
+  "verification": [
+    {
+      "task": "phase",
+      "device": "GPU",
+      "device_id": 0,
+      "driver_device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "amplitude_error": 1.4442907030925165e-15,
+      "scratch_leakage": 2.562113130630716e-29,
+      "depth": 47,
+      "gates": 127,
+      "cx": 36,
+      "stored_bonds": [
+        2,
+        4,
+        8,
+        16,
+        16,
+        8,
+        4,
+        2
+      ],
+      "reserved_pool_bytes": 46838784,
+      "compile_seconds": 0.0032431770000016513,
+      "execute_seconds": 1.2494593049999878,
+      "zero_outcome_probability": 0.015624999999999886
+    },
+    {
+      "task": "interference",
+      "device": "GPU",
+      "device_id": 0,
+      "driver_device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "amplitude_error": 2.1387153493900597e-15,
+      "scratch_leakage": 3.1049617551086307e-29,
+      "depth": 48,
+      "gates": 133,
+      "cx": 36,
+      "stored_bonds": [
+        2,
+        4,
+        8,
+        16,
+        16,
+        8,
+        4,
+        2
+      ],
+      "reserved_pool_bytes": 46841856,
+      "compile_seconds": 0.0023996600000089074,
+      "execute_seconds": 0.26798120600000175,
+      "zero_outcome_probability": 0.7656249999999963
+    }
+  ]
+}

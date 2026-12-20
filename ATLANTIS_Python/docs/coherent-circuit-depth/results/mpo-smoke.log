@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/mnt/c/Bio_research_gpu_publish/ATLANTIS_Python/tools/benchmark_coherent_depth.py", line 365, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Bio_research_gpu_publish/ATLANTIS_Python/tools/benchmark_coherent_depth.py", line 358, in main
+    result = run(args)
+  File "/mnt/c/Bio_research_gpu_publish/ATLANTIS_Python/tools/benchmark_coherent_depth.py", line 284, in run
+    actual, norm, metrics = run_circuit(search)
+                            ~~~~~~~~~~~^^^^^^^^
+  File "/mnt/c/Bio_research_gpu_publish/ATLANTIS_Python/tools/benchmark_coherent_depth.py", line 280, in <lambda>
+    lambda c: tensor(c, rails, budget, args))
+              ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Bio_research_gpu_publish/ATLANTIS_Python/tools/benchmark_coherent_depth.py", line 119, in tensor
+    state = NetworkState((2,)*circuit.num_qubits, dtype="complex128", backend="cupy",
+                         config=config, options=options)
+TypeError: NetworkState.__init__() got an unexpected keyword argument 'backend'
