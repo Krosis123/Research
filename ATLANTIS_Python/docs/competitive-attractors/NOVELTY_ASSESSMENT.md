@@ -1,0 +1,13 @@
+# Updated novelty assessment
+
+| Candidate contribution | Established work | ATLANTIS evidence | Assessment |
+|---|---|---|---|
+| Time-expansion and FVS reconstruction | Synchronous SAT encodings, periodic feedback reduction and classical structural elimination | Matched ASP, SAT, BDD and exhaustive comparisons including censored regimes | Comparative methodology. The evidence does not identify an original reduction theorem. |
+| Resource-aware coherent execution | Reversible compute–mark–uncompute, compilation portfolios, exact sparse simulation and tensor contraction | Same-input circuit feasibility and verification with explicit prepared support, width, and execution cost | Engineering and reproducibility contribution. No general cost predictor was validated. |
+| Improved discovery by amplification | Standard amplitude amplification and unknown-count search | More discoveries per fixed proposal cap under extra phase-oracle work, including failures, plus comparable CPU timings | Experimental demonstration of a known effect under an explicit GRN workload. |
+| End-to-end advantage | Depends on the workload, representation and competitor's input access | Classical solves were cheaper on matched exact and trajectory tasks. A larger warm speedup came from ordinary CUDA Boolean evaluation | Engineering benefit from GPU batching. No measured practical quantum advantage. |
+| Basin auditing | Independent binomial coverage and exact Boolean trajectory replay | Confidence sets account for finite sampling and use a frozen target baseline. Pilot compares Monte Carlo against amplified ideal shot emulation | Statistical reproducibility contribution under a stated sampling law. |
+
+The paper can make a defensible contribution as a competitive benchmarking and engineering artifact. There is insufficient evidence for a new mathematical or physical speedup claim. Count-only state-of-the-art solvers, an additional strict multiperiod biological panel and an independent host remain the highest-value external review checks.
+
+The next falsifiable question is whether a resource estimator based on the **prepared support**, **residual dependency-DAG size** and **compiled two-qubit cost** can predict a useful compiler/backend choice across held-out families. Freeze a comparison against the current portfolio before collecting the next panel, include a timed preprocessing cost, and require it to select an equally correct cheaper arm across all held-out families rather than a single favorable case. The present measurements justify testing that hypothesis. They do not justify introducing a new synthesis algorithm.

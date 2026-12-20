@@ -1,0 +1,1 @@
+{"case":"budding-yeast-taoma15","period":2,"oracle":"adaptive","seed":17,"status":"rejected_or_failed","reason":"ValueError: Pilot admission cap: 15 search and 47 total wires"}

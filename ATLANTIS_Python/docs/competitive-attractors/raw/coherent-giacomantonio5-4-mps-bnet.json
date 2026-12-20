@@ -1,0 +1,73 @@
+{
+  "task": "evolve",
+  "backend": "mps",
+  "method": "shared",
+  "layout": "paired",
+  "scope_strategy": "connected",
+  "trim_initial": false,
+  "aer_native": false,
+  "horizon": 4,
+  "rounds": null,
+  "requested_variables": 5,
+  "model": {
+    "published_model": "giacomantonio5",
+    "source_sha256": "a9ef9c92b8e65c1c65cbc6b97033ab1d9e129dc539740a9a911e404aa86365a6",
+    "source": {
+      "external_inputs": [],
+      "unspecified_rules": [],
+      "threshold_groups": [],
+      "encoding_provenance": null,
+      "source": {
+        "format": "bnet",
+        "basename": "giacomantonio5.bnet",
+        "sha256": "4d122544c1b2cde899df02fdbc605da04fa4dd0875921c593e62bfaf957afe06"
+      }
+    },
+    "dynamic_names": [
+      "Fgf8",
+      "Emx2",
+      "Pax6",
+      "Sp8",
+      "Coup_tfi"
+    ],
+    "fixed_boundary": {}
+  },
+  "writer_seconds": 0.0018348630001128186,
+  "variables": 5,
+  "terminal_readouts": 5,
+  "independent_qubits": 5,
+  "wires": 25,
+  "prepared_initial_variables": [
+    "Fgf8",
+    "Emx2",
+    "Pax6",
+    "Sp8",
+    "Coup_tfi"
+  ],
+  "scratch": 15,
+  "writer_gates": 161,
+  "writer_depth": 61,
+  "unique_nodes_per_tick": [
+    5,
+    5,
+    5,
+    5
+  ],
+  "memory_budget_mib": 4096,
+  "compile_seconds": 0.02716519499995229,
+  "gates": 921,
+  "depth": 605,
+  "cx": 396,
+  "status": "failed",
+  "reason": "AttributeError: 'NoneType' object has no attribute 'wait'",
+  "wall_seconds": 1.5265572290002183,
+  "baseline": {
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "free_mib": 6726,
+    "used_mib": 1231,
+    "utilization": 2
+  },
+  "device_peak_mib": 2644,
+  "device_peak_utilization": 21,
+  "telemetry_samples": 6
+}

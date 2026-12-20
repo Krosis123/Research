@@ -1,0 +1,1 @@
+{"status":"rejected_or_failed","reason":"ImportError: Failure finding \"libcurand.so.11 or libcurand.so.10\": No such file: libcurand.so.11 or libcurand.so.10, No such file: libcurand.so.11 or libcurand.so.10\n","case":"bbm-010","arm":"cubewalkers","starts":8,"horizon":8,"seed":9517}

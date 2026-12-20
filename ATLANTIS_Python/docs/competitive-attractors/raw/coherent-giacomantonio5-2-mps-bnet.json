@@ -1,0 +1,116 @@
+{
+  "task": "evolve",
+  "backend": "mps",
+  "method": "shared",
+  "layout": "paired",
+  "scope_strategy": "connected",
+  "trim_initial": false,
+  "aer_native": false,
+  "horizon": 2,
+  "rounds": null,
+  "requested_variables": 5,
+  "model": {
+    "published_model": "giacomantonio5",
+    "source_sha256": "a9ef9c92b8e65c1c65cbc6b97033ab1d9e129dc539740a9a911e404aa86365a6",
+    "source": {
+      "external_inputs": [],
+      "unspecified_rules": [],
+      "threshold_groups": [],
+      "encoding_provenance": null,
+      "source": {
+        "format": "bnet",
+        "basename": "giacomantonio5.bnet",
+        "sha256": "4d122544c1b2cde899df02fdbc605da04fa4dd0875921c593e62bfaf957afe06"
+      }
+    },
+    "dynamic_names": [
+      "Fgf8",
+      "Emx2",
+      "Pax6",
+      "Sp8",
+      "Coup_tfi"
+    ],
+    "fixed_boundary": {}
+  },
+  "writer_seconds": 0.0013208640000357263,
+  "variables": 5,
+  "terminal_readouts": 5,
+  "independent_qubits": 5,
+  "wires": 15,
+  "prepared_initial_variables": [
+    "Fgf8",
+    "Emx2",
+    "Pax6",
+    "Sp8",
+    "Coup_tfi"
+  ],
+  "scratch": 5,
+  "writer_gates": 69,
+  "writer_depth": 29,
+  "unique_nodes_per_tick": [
+    5,
+    5
+  ],
+  "memory_budget_mib": 4096,
+  "compile_seconds": 0.027152829999977257,
+  "gates": 399,
+  "depth": 263,
+  "cx": 168,
+  "verification": {
+    "amplitude_error": 1.3880456886694835e-14,
+    "norm_error": 5.3290705182007514e-14,
+    "off_support_weight": 0.0,
+    "amplitudes_checked": 32,
+    "verification": "full vector",
+    "input_output_schmidt_rank": 4,
+    "entanglement_entropy_bits": 1.750000000000039
+  },
+  "performance": {
+    "device": "GPU",
+    "device_id": 0,
+    "cuquantum": "26.11.0",
+    "assembly_seconds": 0.43089334399996915,
+    "run_readback_seconds": [
+      11.546943750000082,
+      0.002205178999929558
+    ],
+    "reserved_pool_bytes": 139851776,
+    "stored_bonds": [
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128,
+      128,
+      64,
+      32,
+      16,
+      8,
+      4,
+      2
+    ]
+  },
+  "causal_scope": {
+    "terminal_influential_initial_variables": 3,
+    "support_exact": true,
+    "influential_inputs": [
+      "Fgf8",
+      "Emx2",
+      "Sp8"
+    ],
+    "contrast_pairs_per_input": 32
+  },
+  "status": "passed",
+  "wall_seconds": 12.54804679699987,
+  "baseline": {
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "free_mib": 6725,
+    "used_mib": 1232,
+    "utilization": 1
+  },
+  "device_peak_mib": 1593,
+  "device_peak_utilization": 65,
+  "telemetry_samples": 49
+}

@@ -1,0 +1,1 @@
+{"status":"rejected_or_failed","reason":"ValueError: invalid literal for int() with base 10: 'argets'","case":"bbm-006","arm":"cubewalkers","starts":8,"horizon":8,"seed":9517}

@@ -1,0 +1,143 @@
+{
+  "task": "evolve",
+  "backend": "tensor",
+  "method": "shared",
+  "layout": "paired",
+  "scope_strategy": "connected",
+  "trim_initial": false,
+  "aer_native": false,
+  "horizon": 1,
+  "rounds": null,
+  "requested_variables": 15,
+  "model": {
+    "published_model": "Budding yeast Taoma 15",
+    "source_sha256": "8cf4ee90e02b0e15e6a8405e9338dcb8410847aeed0006dbb0ba802a14eef30d",
+    "source": {
+      "paper": "https://doi.org/10.1038/s41540-024-00452-3",
+      "source_code": "https://github.com/Ktaoma/A-continuous-time-Boolean-model-of-the-endocycle-events-in-budding-yeast/blob/a91ade613b100ab786eac983611d0efa7ef21324/codes/simulate-Fig2.ipynb",
+      "source_parameters": "https://github.com/Ktaoma/A-continuous-time-Boolean-model-of-the-endocycle-events-in-budding-yeast/blob/a91ade613b100ab786eac983611d0efa7ef21324/data/param_model.txt",
+      "update_convention": "Synchronous protein update, strict threshold greater than zero. Cln3, SAC and SPOC fixed off. Cell size, progress variables and stochastic timing omitted."
+    },
+    "dynamic_names": [
+      "Whi5",
+      "SBF",
+      "Cln2",
+      "MBF",
+      "Clb5",
+      "Clb2G",
+      "Clb2M",
+      "Mcm1",
+      "Cdc5",
+      "Cdc20",
+      "Cdc14",
+      "Swi5",
+      "Cdh1",
+      "Sic1",
+      "Nrm1"
+    ],
+    "fixed_boundary": {}
+  },
+  "writer_seconds": 0.0035197120000702853,
+  "variables": 15,
+  "terminal_readouts": 15,
+  "independent_qubits": 15,
+  "wires": 30,
+  "prepared_initial_variables": [
+    "Whi5",
+    "SBF",
+    "Cln2",
+    "MBF",
+    "Clb5",
+    "Clb2G",
+    "Clb2M",
+    "Mcm1",
+    "Cdc5",
+    "Cdc20",
+    "Cdc14",
+    "Swi5",
+    "Cdh1",
+    "Sic1",
+    "Nrm1"
+  ],
+  "scratch": 0,
+  "writer_gates": 115,
+  "writer_depth": 83,
+  "unique_nodes_per_tick": [
+    14
+  ],
+  "memory_budget_mib": 4096,
+  "compile_seconds": 0.04828314999997474,
+  "gates": 1499,
+  "depth": 961,
+  "cx": 686,
+  "verification": {
+    "verification": "selected complex amplitudes and full norm",
+    "amplitude_error": 3.1099462849070655e-17,
+    "norm_error": 0.0,
+    "amplitudes_checked": 7,
+    "probe_labels": [
+      0,
+      32767,
+      37,
+      139
+    ],
+    "probe_states": [
+      "010000000001000000000000010101",
+      "111011101110101111111011101010",
+      "100010000011000101000000000001",
+      "111001100101011000010001010101",
+      "110010000011000101000000000001",
+      "010001000100000101010001000000",
+      "111010101011101010101010111111"
+    ],
+    "wrong_output_amplitude": 1.936451944565967e-18,
+    "wrong_scratch_amplitude": null,
+    "sampled_entanglement_minor_abs": 3.05175781249999e-05,
+    "input_output_schmidt_rank_lower_bound": 2
+  },
+  "performance": {
+    "device": "GPU",
+    "device_id": 0,
+    "cuquantum": "26.11.0",
+    "assembly_seconds": 0.7603596089999201,
+    "run_readback_seconds": [
+      0.7923110559999031,
+      0.14067201500006377
+    ],
+    "reserved_pool_bytes": 67946496,
+    "stored_bonds": null
+  },
+  "causal_scope": {
+    "terminal_influential_initial_variables": 15,
+    "support_exact": true,
+    "influential_inputs": [
+      "Whi5",
+      "SBF",
+      "Cln2",
+      "MBF",
+      "Clb5",
+      "Clb2G",
+      "Clb2M",
+      "Mcm1",
+      "Cdc5",
+      "Cdc20",
+      "Cdc14",
+      "Swi5",
+      "Cdh1",
+      "Sic1",
+      "Nrm1"
+    ],
+    "contrast_pairs_per_input": 32768
+  },
+  "status": "passed",
+  "wall_seconds": 2.6396864280000045,
+  "baseline": {
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "free_mib": 6738,
+    "used_mib": 1219,
+    "utilization": 9
+  },
+  "device_peak_mib": 1467,
+  "device_peak_utilization": 14,
+  "telemetry_samples": 9
+}

@@ -80,9 +80,18 @@ def conditioned_scope(network, snapshot, width, strategy):
 
 def fixture(args):
     if args.model is None:
-        path = ROOT/"examples/quantum/budding-yeast-taoma15.json"
-        network = load_network(path)
-        return network, dict(published_model="Budding yeast Taoma 15", source_sha256=sha256(path.read_bytes()).hexdigest(),
+        fixture_name = getattr(args, "fixture", "budding-yeast-taoma15")
+        path = ROOT/"examples"/"quantum"/f"{fixture_name}.json"
+        if fixture_name == "budding-yeast-taoma15":
+            network = load_network(path)
+            model_name = "Budding yeast Taoma 15"
+        else:
+            from tools.attractor_benchmark_panel import source
+
+            with TemporaryDirectory() as directory:
+                network, _ = source((fixture_name, "fixture", fixture_name), None, Path(directory))
+            model_name = fixture_name
+        return network, dict(published_model=model_name, source_sha256=sha256(path.read_bytes()).hexdigest(),
                              source=network.metadata, dynamic_names=network.names, fixed_boundary={})
     identity = json.loads(args.history.read_text(encoding="utf-8"))
     with TemporaryDirectory() as directory:
@@ -394,6 +403,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--model", type=Path)
+    parser.add_argument("--fixture", choices=("budding-yeast-taoma15", "rossini4", "giacomantonio5"),
+                        default="budding-yeast-taoma15")
     parser.add_argument("--history", type=Path, default=ROOT/"docs/biological-gpu-scaling/results/ra1076-trajectory.json")
     parser.add_argument("--boundary", type=int, default=25)
     parser.add_argument("--width", type=int, choices=(8, 12, 16, 20, 32), default=8)
@@ -438,7 +449,8 @@ def main():
     row = dict(task=args.task, backend=args.backend, method=args.method, layout=args.layout,
                scope_strategy=args.scope_strategy, trim_initial=args.trim_initial, aer_native=args.aer_native,
                horizon=args.horizon, rounds=args.rounds if args.task == "grover" else None,
-               requested_variables=args.width if args.model else 15)
+               requested_variables=args.width if args.model else
+               {"rossini4": 4, "giacomantonio5": 5, "budding-yeast-taoma15": 15}[args.fixture])
     try:
         experiment(args, row)
         row.update(status="passed")

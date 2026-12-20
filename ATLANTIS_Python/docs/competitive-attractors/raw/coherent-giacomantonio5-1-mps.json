@@ -1,0 +1,37 @@
+{
+  "task": "evolve",
+  "backend": "mps",
+  "method": "shared",
+  "layout": "paired",
+  "scope_strategy": "connected",
+  "trim_initial": false,
+  "aer_native": false,
+  "horizon": 1,
+  "rounds": null,
+  "requested_variables": 5,
+  "model": {
+    "published_model": "giacomantonio5",
+    "source_sha256": "a9ef9c92b8e65c1c65cbc6b97033ab1d9e129dc539740a9a911e404aa86365a6",
+    "source": {},
+    "dynamic_names": [
+      "Fgf8",
+      "Emx2",
+      "Pax6",
+      "Sp8",
+      "Coup_tfi"
+    ],
+    "fixed_boundary": {}
+  },
+  "status": "rejected",
+  "reason": "Every dynamic variable needs a BNET or authored Boolean rule",
+  "wall_seconds": 0.004211592000046949,
+  "baseline": {
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "free_mib": 6744,
+    "used_mib": 1213,
+    "utilization": 5
+  },
+  "device_peak_mib": null,
+  "device_peak_utilization": null,
+  "telemetry_samples": 0
+}
