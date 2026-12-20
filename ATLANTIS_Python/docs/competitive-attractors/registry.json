@@ -1,0 +1,26 @@
+{
+  "base": "d63a001",
+  "bbm_repository": "https://github.com/sybila/biodivine-boolean-models",
+  "bbm_revision": "314b2fed94689c38d3aaaf8101ed622b3501c7f7",
+  "external_input_policy": "Clamp missing and explicit identity rules to zero for the BBM panel only",
+  "fixtures": ["rossini4", "giacomantonio5", "budding-yeast-taoma15"],
+  "bbm": [
+    ["003", "Mammalian cell cycle", "28db26f903d8cb62b720c8b0e2adc91431690f95b08b74a130d8b1841da4ce62"],
+    ["005", "FA-BRCA pathway", "483b1cf851e5233d276131dcc0600d3f7f8bc91f0bb343f0ca5773d2946553a9"],
+    ["006", "HGF signalling in keratinocytes", "1b4c08dd9fea0c20c9c48a4469d3fa80901e543252978ea5f1fbecf466008264"],
+    ["008", "Death receptor signalling", "4b398e08bf1a72a4c52b42006c949968e74d988a547e76d8c2b6e7c8208c73fd"],
+    ["010", "Cardiac development", "2e7c79c5139a02329a9e099f2cffb9d88b4ba16b427b44ae98ae9fe85bfccbf8"],
+    ["002", "Signal transduction in fibroblasts", "f69b521df5b1a21fef2c6c32670755f10c3b7fa03215eab01cc56f6bc48226d5"],
+    ["004", "ErbB receptor signalling", "d08ccea70763af8b70b0be4d5f84b0ebc50e9c56aaf267d8cbe40291001b6e96"]
+  ],
+  "small_synthetic": {
+    "families": ["feedforward", "modular", "dense", "affine", "shared", "rare", "rotation", "long-transient", "scale-free", "small-world"],
+    "sizes": [8, 12],
+    "seeds": [17, 41, 83]
+  },
+  "large_synthetic": {
+    "families": ["feedforward", "modular", "scale-free", "small-world"],
+    "sizes": [64, 256, 1000, 4000],
+    "seeds": [41, 83]
+  }
+}
