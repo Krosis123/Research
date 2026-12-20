@@ -310,6 +310,14 @@ def test_analysis_buttons_are_readable_in_dark_mode(qtapp, yeast, probabilistic)
         assert sample.palette().color(role.WindowText).name() == '#202020'
         assert sample.palette().color(role.Base).name() == '#ffffff'
         assert not sample.isChecked() and states_dialog.checked('AllCombinations')
+        option = W.QStyleOptionButton()
+        sample.initStyleOption(option)
+        rect = sample.style().subElementRect(W.QStyle.SubElement.SE_RadioButtonIndicator, option, sample)
+        center = rect.center() * sample.devicePixelRatioF()
+        assert sample.grab().toImage().pixelColor(center).name() == '#ffffff'
+        sample.click()
+        assert sample.grab().toImage().pixelColor(center).name() == '#245f94'
+        states_dialog.controls['AllCombinations'].click()
         states_dialog.controls['Ok'].click()
         assert window.states.shape == (2048, yeast.n)
         assert qtapp.palette().color(role.ButtonText).name() == '#f2f2f2'
@@ -326,6 +334,40 @@ def test_figure_controls(qtapp,yeast,yeast_states):
     w.toggle_contour();w.invert();assert f.axes[0].zaxis_inverted()
     w.alpha(.3);assert f.atlantis_data['surface'].get_alpha()==.3
     w.recolor('winter');w.close()
+
+
+def test_rotating_yeast_basin_preserves_matlab_peaks(qtapp, yeast, yeast_states):
+    from atlantis.plots import basin_preview_faces
+    from matplotlib.backend_bases import MouseButton
+    from scipy.io import loadmat
+    from types import SimpleNamespace
+
+    original = loadmat(ROOT / 'validation/matlab_yeast_deterministic.mat', simplify_cells=True)
+    expected = {tuple(np.asarray(row[0]).ravel()): float(row[2]) for row in original['attractorTable']}
+    result = deterministic_analysis(yeast, yeast_states, 200)
+    figure = landscape_figure(yeast_states, 'basin', result, seed=42)
+    data = figure.atlantis_data
+    np.testing.assert_array_equal(data['values'], [expected.get(tuple(state), 0.) for state in yeast_states])
+    assert sorted(np.rint(data['values'][data['values']>0]*2048).astype(int)) == [1, 7, 7, 9, 109, 151, 1764]
+    window = FigureWindow(figure)
+    surface = data['surface']
+    preview = window.preview_surface
+    assert surface.get_visible() and not preview.get_visible()
+    saved_grid = data['grid'].copy()
+    window.begin_rotation(SimpleNamespace(inaxes=figure.axes[0], button=MouseButton.LEFT))
+    window.canvas.draw()
+    assert preview.get_visible() and not surface.get_visible()
+    faces = basin_preview_faces(*data['preview_grid'])
+    assert len(preview.get_paths()) == len(faces) < 100
+    assert len(surface.get_paths()) == 180**2
+    assert faces[:, :, 2].max() == 1764/2048
+    assert set(data['values'][data['values'] > 0]).issubset(faces[:, :, 2].ravel())
+    assert not window.points.get_visible()
+    np.testing.assert_array_equal(data['grid'], saved_grid)
+    window.restore_surface()
+    assert surface.get_visible() and not preview.get_visible()
+    assert window.points.get_visible()
+    window.close()
 
 
 def test_result_reopening(qtapp,yeast,yeast_states,tmp_path,monkeypatch):

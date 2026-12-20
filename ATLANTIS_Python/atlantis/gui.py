@@ -622,7 +622,8 @@ class Application(W.QMainWindow):
             requests.append((net,states,det,prob))
         # The original menu's levels 1–10 select odd exponents 3–21.
         factor = 2*int(d.text('SelectedNoiseReductionFactor')) + 1
-        options={'mapping':method,'factor':factor,'cmap':d.text('SelectedColorSchemeAttractorLandscape'),'annotate':d.checked('AnnotateAttractors'),'group':d.checked('GroupCyclicAttractors'),'title':d.text('EditAttractorLandscapeTitle'),'tooltips':d.checked('ShowToolTip')}
+        title = d.text('EditAttractorLandscapeTitle').strip()
+        options={'mapping':method,'factor':factor,'cmap':d.text('SelectedColorSchemeAttractorLandscape'),'annotate':d.checked('AnnotateAttractors'),'group':d.checked('GroupCyclicAttractors'),'title':None if title == 'Plot 1' else title,'tooltips':d.checked('ShowToolTip')}
         tree_options=(d.text('SelectedColorSchemeTreeMap'),d.checked('AnnotateBoxes'),d.text('EditTreemapTitle'))
         def work(progress,cancel):
             output=[]

@@ -2,10 +2,19 @@
 
 ## Windows setup
 
-Install Git and Python 3.12 with the Python launcher, then run these commands in PowerShell from the directory where you want the project. The setup installs the packages in a project-local virtual environment.
+Install 64-bit Python 3.12 with the Python launcher. If you received a ZIP, extract it and open PowerShell in the extracted `ATLANTIS` folder. Run these commands to install and launch the desktop application.
 
 ```powershell
-git clone --branch local-gpu-scaling https://github.com/Krosis123/Research.git ATLANTIS
+Set-Location .\ATLANTIS_Python
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe run_atlantis.py
+```
+
+If you are downloading from GitHub, install Git and run the following from the directory where you want the project.
+
+```powershell
+git clone --branch desktop-ui https://github.com/Krosis123/Research.git ATLANTIS
 Set-Location ATLANTIS\ATLANTIS_Python
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -16,10 +25,10 @@ For subsequent launches, run the last command from the same directory. The deskt
 
 ## Try the yeast model
 
-1. Open **Generate Network** and choose the weighted network option.
-2. Browse to `examples/Case Study 1/Input Files/NetworkFile.csv` and load it.
-3. Open **Deterministic Analysis**, generate all 2,048 initial states, and set the search duration to 200.
-4. Run the analysis. The bundled model yields seven attractors under these settings. You can then visualize or export the results.
+1. In the desktop preview, click **Load Yeast Example**. The older interface can load the weighted file at `examples/Case Study 1/Input Files/NetworkFile.csv` through **Generate Network**.
+2. Open **Deterministic**, choose **Generate States → Exhaustive**, and set the search duration to 200.
+3. Click **Run**. The bundled model yields seven attractors. The largest basin contains 1,764 of 2,048 states (86.13%).
+4. Open **Visualize Results → Basin Size Landscape**. Peak heights represent basin shares. The default projection places states at random on the horizontal grid. Drag to rotate and release to restore the detailed rendering.
 
 For a command-line run with the bundled cell-fate rules, use the following command from `ATLANTIS_Python`.
 
@@ -27,15 +36,7 @@ For a command-line run with the bundled cell-fate rules, use the following comma
 .\.venv\Scripts\python.exe -m atlantis.cli "examples/Case Study 1/Input Files/NetworkFile.csv" --fates "examples/Case Study 1/Input Files/Cell Fate Determination Logic.csv" --duration 200 --output results\yeast
 ```
 
-## Review the desktop preview
-
-Clone the [desktop-ui branch](https://github.com/Krosis123/Research/tree/desktop-ui) into its own folder to test the redesigned interface.
-
-```powershell
-git clone --branch desktop-ui https://github.com/Krosis123/Research.git ATLANTIS-desktop
-```
-
-Run the same environment and launch commands from `ATLANTIS-desktop\ATLANTIS_Python`. The preview provides **Load yeast example** directly from the main window. See the branch’s [desktop testing guide](https://github.com/Krosis123/Research/blob/desktop-ui/ATLANTIS_Python/docs/DESKTOP_TESTING.md) for a short walkthrough.
+See the [desktop testing guide](../ATLANTIS_Python/docs/DESKTOP_TESTING.md) for the probabilistic analysis and result export workflows.
 
 ## Optional GPU research
 

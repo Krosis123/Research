@@ -9,6 +9,7 @@ from matplotlib import colormaps
 from matplotlib.patches import Rectangle,FancyArrowPatch,Ellipse,PathPatch,RegularPolygon,Polygon
 from matplotlib.path import Path as MplPath
 from matplotlib.ticker import PercentFormatter
+from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 from .projection import sammon_mapping,natural_neighbor,naive_grid
 from .geometry import treemap,group_cyclic
 
@@ -362,10 +363,16 @@ def landscape_figure(states,kind='basin',deterministic=None,probabilistic=None,m
     # exported grid remain unchanged; no filtering or smoothing is applied.
     draw_x,draw_y,draw_z=x,y,Z
     if min(Z.shape)>1:
+        # Integral subdivisions retain every original vertex, including narrow peaks.
+        sy, sx = (max(1, min(4, 255//(n-1))) for n in Z.shape)
+    else:
+        sy = sx = 1
+    if sy > 1 or sx > 1:
         from scipy.ndimage import map_coordinates
-        ny=max(Z.shape[0],min(256,(Z.shape[0]-1)*4+1)); nx=max(Z.shape[1],min(256,(Z.shape[1]-1)*4+1))
+        ny, nx = (Z.shape[0]-1)*sy+1, (Z.shape[1]-1)*sx+1
         rr,cc=np.meshgrid(np.linspace(0,Z.shape[0]-1,ny),np.linspace(0,Z.shape[1]-1,nx),indexing='ij')
         draw_z=map_coordinates(Z,[rr,cc],order=1,mode='nearest')
+        draw_z[::sy, ::sx] = Z
         draw_x,draw_y=np.meshgrid(np.linspace(x.min(),x.max(),nx),np.linspace(y.min(),y.max(),ny))
     surface=ax.plot_surface(draw_x,draw_y,draw_z,cmap=color_map(cmap,True),edgecolor='none',antialiased=False,rcount=draw_z.shape[0],ccount=draw_z.shape[1],vmin=np.nanmin(Z),vmax=np.nanmax(Z) if np.nanmax(Z)!=np.nanmin(Z) else 1)
     contour=None
@@ -405,8 +412,34 @@ def landscape_figure(states,kind='basin',deterministic=None,probabilistic=None,m
     has_legend=bool(ax.get_legend_handles_labels()[0])
     if has_legend: ax.legend(loc='upper center',bbox_to_anchor=(.5,-.09),fontsize=7)
     fig.subplots_adjust(left=.07,right=.92,bottom=.23 if has_legend else .10,top=.91)
-    fig.atlantis_data={'states':states,'values':z,'coordinates':coordinates,'permutation':permutation,'mapping':mapping,'grid':Z,'pointxy':pointxy,'annotations':marks,'arrows':arrows,'surface':surface,'contour':contour,'tooltips':tooltips,'deterministic':deterministic,'probabilistic':probabilistic}
+    fig.atlantis_data={'states':states,'values':z,'coordinates':coordinates,'permutation':permutation,'mapping':mapping,'grid':Z,'pointxy':pointxy,'annotations':marks,'arrows':arrows,'surface':surface,'contour':contour,'tooltips':tooltips,'deterministic':deterministic,'probabilistic':probabilistic,
+                       'landscape_kind':kind, 'preview_grid':(x, y, Z) if (sy > 1 or sx > 1) else None}
     return fig
+
+
+def basin_preview_faces(x, y, heights):
+    """Merge adjacent flat grid cells into strips without changing the surface."""
+    points = np.dstack((x, y, heights))
+    faces = []
+    for row, (top, bottom) in enumerate(zip(heights[:-1], heights[1:], strict=True)):
+        flat = (top[:-1] == top[1:]) & (top[:-1] == bottom[:-1]) & (top[:-1] == bottom[1:])
+        joined = flat[:-1] & flat[1:] & (top[:-2] == top[1:-1])
+        ends = np.flatnonzero(np.r_[True, ~joined, True])
+        for left, right in zip(ends[:-1], ends[1:], strict=True):
+            faces.append(points[[row, row, row+1, row+1], [left, right, right, left]])
+    return np.asarray(faces)
+
+
+def landscape_preview(ax, grid, surface, kind):
+    style = dict(cmap=surface.get_cmap(), norm=surface.norm,
+                 edgecolor='none', antialiased=False, visible=False)
+    if kind == 'basin' and np.isfinite(grid[2]).all():
+        faces = basin_preview_faces(*grid)
+        preview = Poly3DCollection(faces, **style)
+        preview.set_array(faces[:, :, 2].mean(axis=1))
+        ax.add_collection3d(preview, autolim=False)
+        return preview
+    return ax.plot_surface(*grid, rstride=1, cstride=1, **style)
 
 
 def cell_fate_figure(propensities,cmap='jet',annotate=True,title='Cell Fate Landscape',legends=True):
