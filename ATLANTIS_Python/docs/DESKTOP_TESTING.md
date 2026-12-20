@@ -5,7 +5,7 @@ Use the `desktop-ui` branch and run the Windows setup in the [installation guide
 ## Yeast walkthrough
 
 1. Open ATLANTIS and select **Load Yeast Example**. The Network panel should show an 11-node weighted model.
-2. Select **Deterministic** and open **Generate States**. Generate all states, then use a search duration of 200. The analysis should report seven attractors.
+2. Select **Deterministic** and open **Generate States**. Generate all states, then use a search duration of 200. The analysis should report seven attractors. To run fewer starts, type a number in **Sample Size** to select **Random Sampling** automatically.
 3. Use **Visualize Results** to inspect a basin-size figure. Use **Export Results** to save the analysis, then reopen the exported folder with **Results → Open Saved Results**.
 4. Use **Network → Sketch Network** to open a diagram. This uses the existing sketch workflow.
 
@@ -21,6 +21,6 @@ Open **BNET GPU Discovery**, choose a model, and specify any required external i
 
 - **State Grid** shows all on and off variables for the selected attractor.
 - **Regulatory Network** shows variables as circles and draws their connections. For a cycle, choose a phase to color the nodes by their state. Hover over a node to see its name. For an older JSON export, place the original BNET beside it or select the matching file when prompted.
-- **Basin Landscape** plots the discovery starts and marks the attractors. Its height shows the share of sampled starts reaching each attractor, with unresolved starts included in the denominator. Older exports show bars from their recorded counts. Independent audits report a combined coverage bound separately.
+- **Basin Landscape** draws a peak for each attractor from the recorded basin counts, including older exports. Peak heights are sampled shares and include unresolved starts in the denominator. The horizontal placement is for display. **Project Starts** shows the actual saved starts when available. Independent audits report their combined coverage bound separately.
 
 Use **Results → Open BNET Results JSON** to view a saved run. [GPU installation and sample commands](BNET_EXECUTION.md)

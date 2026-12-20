@@ -164,6 +164,10 @@ def test_bnet_results_show_named_basins_and_graph(qtapp, monkeypatch):
     assert figure.atlantis_data['attractor_names'].tolist() == ['Resting', 'Active']
     assert figure.atlantis_data['sampled_shares'].tolist() == [0.5, 0.25]
     assert figure.atlantis_data['unresolved_share'].item() == 0.25
+    assert figure.atlantis_data['peak_heights'].tolist() == [0.5, 0.25]
+    assert figure.atlantis_data['grid'].max() == 0.5
+    dialog.show_basins(project_starts=True)
+    assert 'Discovery Start Projection' in window.windows[-1].windowTitle()
     summary = bnet_basin_figure({key: value for key, value in run.items() if key != 'discovery_samples'})
     assert 'Saved basin counts' in summary.axes[0].get_title()
     assert bnet_network_figure(run, []).atlantis_data['positions'].shape == (3, 2)
@@ -248,6 +252,7 @@ def test_landscape_controls_use_upstream_energy_levels(qtapp, yeast, yeast_state
 
 
 def test_analysis_enables_random_sample_size_and_trajectory_picker(qtapp, yeast, yeast_states, tmp_path, monkeypatch):
+    from PySide6.QtTest import QTest
     from atlantis.io import save_states
 
     window = Application()
@@ -267,12 +272,48 @@ def test_analysis_enables_random_sample_size_and_trajectory_picker(qtapp, yeast,
     assert not picker.isEnabled()
     dialog.controls['GenerateStates'].click()
     states_dialog = window.dialogs[-1]
-    assert not states_dialog.controls['EditSampleSize'].isEnabled()
-    states_dialog.controls['RandomSample'].click()
-    assert states_dialog.controls['EditSampleSize'].isEnabled()
-    states_dialog.set_text('EditSampleSize', '16')
+    sample_size = states_dialog.controls['EditSampleSize']
+    assert sample_size.isEnabled() and states_dialog.checked('AllCombinations')
+    QTest.keyClicks(sample_size, '16')
+    assert states_dialog.checked('RandomSample')
+    assert sample_size.text() == '16'
     states_dialog.controls['Ok'].click()
     assert window.states.shape == (16, yeast.n)
+    window.close()
+
+
+def test_ibm_landscapes_keep_observed_shots_and_classical_basins_separate(qtapp, monkeypatch):
+    from atlantis.expressions import from_expressions
+    from atlantis.io import network_to_dict
+
+    model = from_expressions({'A': 'A', 'B': '!B'})
+    model.clamped = {'B': 1}
+    window = Application()
+    window.set_network(model)
+    window.quantum_analysis()
+    dialog = window.dialogs[-1]
+    result = dict(taxonomy='physical QPU result', cycles=[['11']],
+                  network=network_to_dict(model), parameters={'engine': 'ibm', 'seed': 3},
+                  basin_sizes=None, history=[
+                      {'kind': 'measurements', 'counts': {'11': 7, '01': 1}},
+                      {'kind': 'measurements', 'counts': {'01': 140}},
+                  ])
+    dialog.complete(result)
+    actions = {action.text(): action for action in dialog.result_menu.menu().actions()}
+    actions['Measurement Landscape…'].trigger()
+    measured = window.windows[-1].figure
+    assert measured.atlantis_data['peak_labels'].tolist() == ['11', '01']
+    assert measured.atlantis_data['peak_heights'].tolist() == [.875, .125]
+    assert measured.axes[0].get_zlabel() == 'Share of measured shots'
+    monkeypatch.setattr(window, 'start_job', lambda work, complete, *_args, **_opts: complete(work(None, None)))
+    actions['Classical Basin Landscape…'].trigger()
+    classical = window.windows[-1].figure
+    assert classical.atlantis_data['peak_heights'].tolist() == [.5, .5]
+    reference = result['classical_basin_reference']
+    assert reference['exhaustive'] and reference['starts'] == 2 and reference['unresolved'] == 0
+    assert [row['reported_in_quantum_run'] for row in reference['attractors']] == [False, True]
+    assert result['basin_sizes'] is None
+    assert classical.axes[0].get_zlabel() == 'Share of classical starts'
     window.close()
 
 

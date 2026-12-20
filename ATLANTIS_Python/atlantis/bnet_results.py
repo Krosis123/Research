@@ -63,6 +63,8 @@ class BnetResultsDialog(W.QDialog):
         actions = W.QHBoxLayout()
         self.state_grid = self.button(actions, "State Grid…", self.show_states)
         self.button(actions, "Basin Landscape…", self.show_basins).setEnabled(total > 0)
+        if result.get("discovery_samples"):
+            self.button(actions, "Project Starts…", lambda: self.show_basins(project_starts=True))
         self.button(actions, "Regulatory Network…", self.show_network)
         self.phase = W.QSpinBox()
         self.phase.setPrefix("Cycle state ")
@@ -103,9 +105,10 @@ class BnetResultsDialog(W.QDialog):
         figure = bnet_attractor_figure(self.result, index)
         self.show_figure(figure, name, "Hover over a cell to see the variable and its state.")
 
-    def show_basins(self):
-        self.application.start_job(lambda *_: bnet_basin_figure(self.result),
-                                   lambda figure: self.show_figure(figure, "Basin Landscape"), self)
+    def show_basins(self, *, project_starts=False):
+        title = "Discovery Start Projection" if project_starts else "Basin Landscape"
+        self.application.start_job(lambda *_: bnet_basin_figure(self.result, project_starts=project_starts),
+                                   lambda figure: self.show_figure(figure, title), self)
 
     def network_edges(self):
         if "regulatory_edges" in self.result:

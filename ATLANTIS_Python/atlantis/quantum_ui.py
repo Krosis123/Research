@@ -83,6 +83,8 @@ class QuantumDialog(W.QDialog):
             ('Compare with Classical…', self.compare),
             ('Export JSON…', self.export),
             ('Plot Measurements…', self.plot),
+            ('Measurement Landscape…', self.measurement_landscape),
+            ('Classical Basin Landscape…', self.classical_basin_landscape),
         ):
             menu.addAction(title).triggered.connect(lambda checked=False, method=callback: self.safe(method))
         self.result_menu.setMenu(menu)
@@ -195,6 +197,63 @@ class QuantumDialog(W.QDialog):
         ax.set_xlabel('Measured state');ax.set_ylabel('Observed frequency');ax.set_title(self.result['taxonomy']+' — first search round')
         fig.tight_layout();self.app.show_figure(fig,'Quantum measurements')
 
+    def show_measurement_landscape(self, counts, title):
+        from .plots import result_peak_landscape
+
+        total = sum(counts.values())
+        if total <= 0:
+            raise ValueError('No measurements are available for this landscape.')
+        ordered = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+        figure = result_peak_landscape(
+            [state for state, _ in ordered], [count/total for _, count in ordered],
+            f'{title}\n{total:,} shots', 'Share of measured shots')
+        self.app.show_figure(figure, 'Measurement Landscape')
+
+    def measurement_landscape(self):
+        if not self.result:
+            raise ValueError('Run or reopen a quantum result first.')
+        history = self.result.get('history', [])
+        source = self.result.get('taxonomy', 'Quantum analysis')
+        search = next((row['counts'] for row in history if row['kind'] == 'measurements' and row.get('counts')), None)
+        if search:
+            self.show_measurement_landscape(search, f'{source} · first search round')
+            return
+        phases = next((row['phase_counts'] for row in history
+                       if row['kind'] == 'qpe_measurements' and row.get('phase_counts')), None)
+        if phases:
+            self.show_measurement_landscape(phases, f'{source} · first phase-estimation round')
+            return
+        raise ValueError('This result contains no recorded measurement counts.')
+
+    def classical_basin_landscape(self):
+        from .plots import result_peak_landscape
+        from .quantum.basin_reference import basin_reference
+
+        if not self.result:
+            raise ValueError('Run or reopen a quantum result first.')
+        result = self.result
+
+        def show(reference):
+            result['classical_basin_reference'] = reference
+            attractors = reference['attractors']
+            names = [f"Attractor {i}"+(" · run match" if row['reported_in_quantum_run'] else '')
+                     for i, row in enumerate(attractors, 1)]
+            scope = 'all conditioned Boolean starts' if reference['exhaustive'] else 'sampled Boolean starts'
+            figure = result_peak_landscape(
+                names, [row['share'] for row in attractors],
+                f"Classical basin reference · {reference['starts']:,} {scope}\n"
+                f"{reference['unresolved']:,} unresolved at horizon {reference['horizon']}",
+                'Share of classical starts')
+            if self.result is result:
+                self.output.setPlainText(json.dumps(result, indent=2))
+            self.app.show_figure(figure, 'Classical Basin Landscape')
+
+        if 'classical_basin_reference' in result:
+            show(result['classical_basin_reference'])
+            return
+        self.app.start_job(lambda progress, cancel: basin_reference(result, progress, cancel),
+                           show, self, on_error=self.show_error)
+
     def history(self):
         store=JobStore();rows=store.list()
         d=W.QDialog(self);d.setWindowTitle('Persistent quantum jobs');box=W.QVBoxLayout(d)
@@ -235,8 +294,21 @@ class QuantumDialog(W.QDialog):
         layout.addRow('Existing provider job ID',job_id)
         def provider_status():status.setPlainText(account.status(job_id.text()))
         b=W.QPushButton('Retrieve provider status');b.clicked.connect(lambda:show_account_status(provider_status));layout.addRow(b)
-        def provider_result():status.setPlainText(json.dumps(account.result(job_id.text()),indent=2))
+        retrieved = {}
+        def provider_result():
+            retrieved.clear()
+            view_measurements.setEnabled(False)
+            counts = account.result(job_id.text())
+            status.setPlainText(json.dumps(counts,indent=2))
+            retrieved.update(counts)
+            view_measurements.setEnabled(bool(retrieved))
         b=W.QPushButton('Retrieve completed measurements');b.clicked.connect(lambda:show_account_status(provider_result));layout.addRow(b)
+        view_measurements = W.QPushButton('Measurement Landscape…')
+        view_measurements.setEnabled(False)
+        view_measurements.clicked.connect(lambda: show_account_status(
+            lambda: self.show_measurement_landscape(retrieved, 'Retrieved IBM job measurements')))
+        layout.addRow(view_measurements)
+        job_id.textChanged.connect(lambda: view_measurements.setEnabled(False))
         b=W.QPushButton('Cancel provider job');b.clicked.connect(lambda:show_account_status(lambda:account.cancel(job_id.text())));layout.addRow(b)
         layout.addRow(W.QLabel('Close this dialog to configure IBM execution and actual QPE counting.\nCredentials remain only in memory until Disconnect or the analysis dialog closes.'))
         d.resize(650,500);d.exec()

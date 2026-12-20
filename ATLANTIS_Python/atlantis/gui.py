@@ -356,11 +356,12 @@ class Application(W.QMainWindow):
         d=self.dialog('GenerateStates')
         d.controls['PruneStateSpace'].setVisible(parent.guide_name=='ProbabilisticAnalysisMenu')
         sample_size = d.controls['EditSampleSize']
-        def update_sample_size():
-            sample_size.setEnabled(d.checked('RandomSample'))
-        d.bind('AllCombinations', update_sample_size)
-        d.bind('RandomSample', update_sample_size)
-        update_sample_size()
+        random_sample = d.controls['RandomSample']
+        sample_size.setEnabled(True)
+        sample_size.setPlaceholderText('Count')
+        sample_size.setToolTip('Enter a sample size to select Random Sampling.')
+        sample_size.textEdited.connect(lambda text: random_sample.setChecked(True) if text.strip() else None)
+        random_sample.clicked.connect(lambda: sample_size.setFocus())
         def done():
             n=self.networks[0].n
             if d.checked('RandomSample'):

@@ -42,6 +42,13 @@ The five-gene example is `giacomantonio5.json`; use T=4. Its 25 evolution qubits
 exceed the default 22-qubit budget. Explicitly choose aer_mps and raise the qubit
 budget to 25 for the tested small circuit. This is simulation, not hardware.
 
+## Result landscapes
+
+- **Results → Measurement Landscape** plots the observed shot shares of the first search round. If the run only recorded phase-estimation measurements, it plots the first phase register instead. When there are more than 128 peaks, it shows the largest 128 and uses the original shot total as the denominator. IBM Account also offers this view for retrieved measurements from an existing provider job.
+- **Results → Classical Basin Landscape** runs a separate CPU trajectory reference on the saved model, with the original fixed inputs. It enumerates up to 4,096 starts within its work limit or samples up to 512 conditioned Boolean starts. The horizon is 256 updates and unresolved starts stay in the denominator. Peaks marked **run match** correspond to attractors reported by the quantum run. The exported reference includes its sampling settings and counts.
+
+Reading either landscape from completed quantum results requires no new hardware submission. Measurement shares describe the measured circuit distribution. Classical basin shares describe the trajectory reference.
+
 ## Model format and editing
 
 All original weighted/truth-table CSV/TXT/MAT and Python JSON formats remain.

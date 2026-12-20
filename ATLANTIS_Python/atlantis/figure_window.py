@@ -42,6 +42,8 @@ class FigureWindow(W.QMainWindow):
             self.canvas.mpl_connect('figure_leave_event', self.restore_surface)
         if data.get('landscape_kind') == 'basin' and data.get('mapping') == 'naive':
             self.statusBar().showMessage('Peak heights show basin shares. The horizontal positions are assigned at random. Drag to rotate.')
+        if 'peak_labels' in data:
+            self.statusBar().showMessage('Each peak is one reported outcome. The horizontal spacing is for display. Drag to rotate.')
         if 'pointxy' in data and len(data['states']) and data.get('tooltips',True):
             xy=data['pointxy']; ax=figure.axes[0]
             self.points=ax.scatter(xy[:,0],xy[:,1],data['values'],s=2,alpha=0.01,picker=5)
