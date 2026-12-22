@@ -73,3 +73,22 @@ def test_numeric_input_groups_preserve_assignments_and_row_membership(width):
     standard = [(x.tolist(), list(ids)) for x, ids in _direct_input_groups(inputs, False)]
     numeric = [(x.tolist(), list(ids)) for x, ids in _direct_input_groups(inputs, True)]
     assert standard == numeric
+
+
+def test_diverse_group_splitting_only_partitions_target_supports():
+    from types import SimpleNamespace
+    from atlantis.quantum.bnet_engine import _split_diverse_groups
+    from atlantis.quantum.ross.modular import Module
+
+    left = (0, 1, 2)
+    right = (2, 3, 4)
+    net = SimpleNamespace(rules=[SimpleNamespace(inputs=left, anf_terms=(7,)),
+                                 SimpleNamespace(inputs=right, anf_terms=(7,))])
+    module = Module(tuple(range(5)), (0, 1))
+    from itertools import product
+    states = np.array(list(product((0, 1), repeat=5)), dtype=np.uint8)
+    stats = {}
+    compiled = _split_diverse_groups((net, (module,), [], {}), states, stats)
+    assert compiled[1] == (Module(left, (0,)), Module(right, (1,)))
+    assert (stats["projected_instances_before"], stats["projected_instances_after"]) == (32, 16)
+    assert _split_diverse_groups((net, (module,), [], {}), states[:1], {})[1] == (module,)

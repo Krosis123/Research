@@ -40,6 +40,7 @@ class BnetSettings:
     direct_pack_width: int = 0
     direct_fusion_threshold: int = 0
     direct_packed_keys: bool = False
+    direct_split_diverse_groups: bool = False
 
 
 class ExecutionUnavailable(RuntimeError):
@@ -78,6 +79,8 @@ def _validate(network, settings, *, archived=False):
     if archived and (s.mode not in ("auto", "direct") or s.audit_samples
                      or s.allow_classical_rules):
         raise ValueError("Archived cohorts require strict direct GPU execution without a sampling audit")
+    if s.direct_split_diverse_groups and not archived:
+        raise ValueError("Input-profiled grouping requires an explicit archived cohort")
     if (type(s.direct_pack_width) is not int or s.direct_pack_width not in (0, *range(2, 13))
             or s.direct_pack_width and s.mode not in ("auto", "direct")):
         raise ValueError("Direct product packing requires a width of zero or 2–12")
@@ -358,6 +361,11 @@ def _pack_direct_circuits(queue, pack_width):
     return circuits, locations
 
 
+def _numeric_input_keys(inputs):
+    width = inputs.shape[1]
+    return inputs @ (1 << np.arange(width-1, -1, -1, dtype=np.uint32))
+
+
 def _direct_input_groups(inputs, packed_keys):
     if len(inputs) == 1:
         yield inputs[0], (0,)
@@ -366,9 +374,7 @@ def _direct_input_groups(inputs, packed_keys):
         if not inputs.shape[1]:
             yield inputs[0], np.arange(len(inputs))
             return
-        width = inputs.shape[1]
-        powers = 1 << np.arange(width-1, -1, -1, dtype=np.uint32)
-        keys = inputs @ powers
+        keys = _numeric_input_keys(inputs)
         order = np.argsort(keys, kind="stable")
         boundaries = np.flatnonzero(np.diff(keys[order]))+1
         for group in np.split(order, boundaries):
@@ -377,6 +383,36 @@ def _direct_input_groups(inputs, packed_keys):
     combinations, inverse = np.unique(inputs, axis=0, return_inverse=True)
     for index, assignment in enumerate(combinations):
         yield assignment, np.flatnonzero(inverse == index)
+
+
+def _split_diverse_groups(local, initial, stats):
+    """Split when separate target supports require fewer initial basis preparations."""
+    from .ross.modular import Module, supports
+
+    net, modules, fallback, plan = local
+    dependencies = supports(net)
+    groups = []
+    stats.update(initial_groups=len(modules), split_groups=0, projected_instances_before=0,
+                 projected_instances_after=0)
+
+    def instances(module):
+        return len(np.unique(_numeric_input_keys(initial[:, module.inputs])))
+
+    for module in modules:
+        original = instances(module)
+        separate = tuple(Module(tuple(sorted(dependencies[target])), (target,))
+                         for target in module.outputs)
+        individual = sum(map(instances, separate)) if len(separate) > 1 else original
+        if 5*individual < 4*original:
+            groups.extend(separate)
+            stats["split_groups"] += 1
+            stats["projected_instances_after"] += individual
+        else:
+            groups.append(module)
+            stats["projected_instances_after"] += original
+        stats["projected_instances_before"] += original
+    stats["executed_groups"] = len(groups)
+    return net, tuple(groups), fallback, plan
 
 
 def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_batch_size=16, *, pack_width=0, fusion_threshold=0, packed_keys=False):
@@ -497,6 +533,10 @@ def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_
 
 
 def _hybrid(network, local, mode, s, memory, initial, validate, wait, stats, verify_transitions, archived):
+    if s.direct_split_diverse_groups:
+        started = perf_counter()
+        local = _split_diverse_groups(local, initial, stats)
+        stats["group_selection_seconds"] = perf_counter()-started
     gpu_transition = _prepare_hybrid(network, local, mode, memory, validate, wait, stats,
                                      s.direct_batch_size, pack_width=s.direct_pack_width,
                                      fusion_threshold=s.direct_fusion_threshold, packed_keys=s.direct_packed_keys)

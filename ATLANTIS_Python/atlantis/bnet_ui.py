@@ -76,6 +76,8 @@ class BnetDialog(W.QDialog):
         self.prefix.setRange(0, 65536)
         self.prefix.setSpecialValueText("Full cohort")
         form.addRow("Archived starts", self.prefix)
+        self.optimize_cohort = W.QCheckBox("Split groups when it reduces distinct quantum input preparations")
+        form.addRow(self.optimize_cohort)
         self.source = self._file(form, "BNET model", "BNET (*.bnet *.bnet.txt);;All files (*)")
         self.config = self._file(form, "Input / encoding JSON", "JSON (*.json)")
         self.input_overrides = None
@@ -182,7 +184,9 @@ class BnetDialog(W.QDialog):
                                 allow_classical_rules=self.fallback.isChecked(),
                                 **{name: widget.value() for name, widget in self.options.items()})
         if archive:
-            settings = replace(settings, mode="direct", audit_samples=0, allow_classical_rules=False)
+            settings = replace(settings, mode="direct", audit_samples=0, allow_classical_rules=False,
+                               direct_split_diverse_groups=self.optimize_cohort.isChecked(),
+                               direct_packed_keys=self.optimize_cohort.isChecked())
         task = plan_bnet if planning else run_bnet
         wsl = self.wsl_distribution.text().strip() if self.wsl_distribution is not None else ""
         overrides = self.input_overrides
