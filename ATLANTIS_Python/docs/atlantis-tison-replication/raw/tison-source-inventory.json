@@ -1,0 +1,248 @@
+{
+  "status": "public_inventory_only",
+  "github_sha": "176cd756c393774e920365b4c5010004ffb43cc8",
+  "repository_files": [
+    "LICENSE",
+    "README.md"
+  ],
+  "networks_downloadable_entries": [],
+  "archive_folders": {
+    "name": "04_Supplementary_Data",
+    "size": 0,
+    "children": [
+      {
+        "name": "06_Organoids Editor",
+        "size": 0,
+        "children": [
+          {
+            "name": "CaseStudy1",
+            "size": 0,
+            "children": [
+              {
+                "name": "02_Organoid",
+                "size": 0,
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "05_Cell Lines Editor",
+        "size": 0,
+        "children": [
+          {
+            "name": "CaseStudy1",
+            "size": 0,
+            "children": [
+              {
+                "name": "02_Cell Line",
+                "size": 0,
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "04_Cell Circuits Editor",
+        "size": 0,
+        "children": [
+          {
+            "name": "CaseStudy1",
+            "size": 0,
+            "children": [
+              {
+                "name": "02_Cell Circuit",
+                "size": 0,
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "03_Environments Editor",
+        "size": 0,
+        "children": [
+          {
+            "name": "CaseStudy1-Skin",
+            "size": 0,
+            "children": [
+              {
+                "name": "04_Parameters",
+                "size": 0,
+                "children": []
+              },
+              {
+                "name": "05_Sample Results",
+                "size": 0,
+                "children": []
+              }
+            ]
+          },
+          {
+            "name": "CaseStudy2-Liver",
+            "size": 0,
+            "children": [
+              {
+                "name": "04_Parameters",
+                "size": 0,
+                "children": []
+              },
+              {
+                "name": "05_Sample Results",
+                "size": 0,
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "02_Therapeutics Editor",
+        "size": 0,
+        "children": [
+          {
+            "name": "CaseStudy1",
+            "size": 0,
+            "children": [
+              {
+                "name": "Case_Study_1_DNA_Damage_OFF",
+                "size": 0,
+                "children": [
+                  {
+                    "name": "04_Drugs Data",
+                    "size": 0,
+                    "children": []
+                  },
+                  {
+                    "name": "07_Sample Results",
+                    "size": 0,
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "Case_Study_1_DNA_Damage_ON",
+                "size": 0,
+                "children": [
+                  {
+                    "name": "04_Drugs Data",
+                    "size": 0,
+                    "children": []
+                  },
+                  {
+                    "name": "07_Sample Results",
+                    "size": 0,
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "CaseStudy2",
+            "size": 0,
+            "children": [
+              {
+                "name": "04_Drugs Data",
+                "size": 0,
+                "children": []
+              },
+              {
+                "name": "08_Sample Results",
+                "size": 0,
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "01_Networks Editor",
+        "size": 0,
+        "children": [
+          {
+            "name": "CaseStudy3",
+            "size": 0,
+            "children": [
+              {
+                "name": "06_Sample Results",
+                "size": 0,
+                "children": []
+              }
+            ]
+          },
+          {
+            "name": "CaseStudy2",
+            "size": 0,
+            "children": [
+              {
+                "name": "CaseStudy2a_DNA_Damage_OFF",
+                "size": 0,
+                "children": [
+                  {
+                    "name": "06_SampleResults",
+                    "size": 0,
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "CaseStudy2b_DNA_Damage_ON",
+                "size": 0,
+                "children": [
+                  {
+                    "name": "06_SampleResults",
+                    "size": 0,
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "CaseStudy1",
+            "size": 0,
+            "children": [
+              {
+                "name": "07_Sample Results",
+                "size": 0,
+                "children": []
+              }
+            ]
+          },
+          {
+            "name": "CaseStudy4",
+            "size": 0,
+            "children": [
+              {
+                "name": "05_SampleResults",
+                "size": 0,
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "07_Simulations Editor",
+        "size": 0,
+        "children": [
+          {
+            "name": "SimulationData",
+            "size": 0,
+            "children": [
+              {
+                "name": "04_Results",
+                "size": 0,
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

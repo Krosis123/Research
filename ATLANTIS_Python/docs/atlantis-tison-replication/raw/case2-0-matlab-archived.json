@@ -1,0 +1,10 @@
+{
+  "wall_seconds": 0.0044559,
+  "cpu_seconds": 0.015625,
+  "input_setup_seconds": 0.0667544,
+  "starts": 65536.0,
+  "status": "failed_or_censored",
+  "mode": "archived",
+  "matlab_version": "9.0.0.341360 (R2016a)",
+  "reason": "Error using replicate_atlantis_matlab (line 66)\nDense transition output alone exceeds the 4 GiB cap\n"
+}

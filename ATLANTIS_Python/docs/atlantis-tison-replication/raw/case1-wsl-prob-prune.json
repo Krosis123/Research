@@ -1,0 +1,118 @@
+{
+  "case": 1,
+  "mode": "prob-prune",
+  "condition_index": 0,
+  "replicate": 2,
+  "horizon": 200,
+  "passes": [
+    {
+      "seconds": 0.021700210000000553
+    }
+  ],
+  "condition": "Yeast",
+  "starts": 2048,
+  "variables": 11,
+  "initial_sha256": "451d9bb0193825db32e969ca13b2f8228344c34889851550f7c4b82ebe333c8d",
+  "fixed_inputs": {},
+  "input_loading_s": 0.0032183279999999925,
+  "analyzed_states": 242,
+  "iterations": 1000,
+  "historical_stop": false,
+  "flux_residual_inf": 2.6926649830205304e-05,
+  "probability_mass": 0.9999999999999813,
+  "transition_bytes": 468512,
+  "mass_by_fate": {
+    "unclassified": 0.5609076561892529,
+    "M phase": 0.0021764200615036035,
+    "Stationary G1 phase": 0.4349539537014417,
+    "Excited G1 state": 0.0015797210880163022,
+    "S phase": 0.00019144051828982468,
+    "G2 phase": 0.00019080844147681533
+  },
+  "top_states": [
+    {
+      "bits": "00001000100",
+      "probability": 0.4349539537014417,
+      "fate": "Stationary G1 phase"
+    },
+    {
+      "bits": "00001000000",
+      "probability": 0.15957627813559652,
+      "fate": ""
+    },
+    {
+      "bits": "00000000100",
+      "probability": 0.14802363184188536,
+      "fate": ""
+    },
+    {
+      "bits": "01001000100",
+      "probability": 0.1244772961776212,
+      "fate": ""
+    },
+    {
+      "bits": "00000000000",
+      "probability": 0.05884557637208795,
+      "fate": ""
+    },
+    {
+      "bits": "01000000100",
+      "probability": 0.05350625679288996,
+      "fate": ""
+    },
+    {
+      "bits": "00110000000",
+      "probability": 0.014104217481797802,
+      "fate": ""
+    },
+    {
+      "bits": "00001100100",
+      "probability": 0.001139635432904237,
+      "fate": "Excited G1 state"
+    },
+    {
+      "bits": "00001110100",
+      "probability": 0.000542373132687771,
+      "fate": "M phase"
+    },
+    {
+      "bits": "00000110011",
+      "probability": 0.0004822737267716699,
+      "fate": "M phase"
+    },
+    {
+      "bits": "00000110101",
+      "probability": 0.0004804995139475307,
+      "fate": "M phase"
+    },
+    {
+      "bits": "00000110111",
+      "probability": 0.0004800373786363749,
+      "fate": "M phase"
+    },
+    {
+      "bits": "01110000000",
+      "probability": 0.00019155841229259306,
+      "fate": "Excited G1 state"
+    },
+    {
+      "bits": "01110001000",
+      "probability": 0.00019144051828982468,
+      "fate": "S phase"
+    },
+    {
+      "bits": "00010011011",
+      "probability": 0.00019123630946025685,
+      "fate": "M phase"
+    },
+    {
+      "bits": "01110001011",
+      "probability": 0.00019080844147681533,
+      "fate": "G2 phase"
+    }
+  ],
+  "trajectory_status": "one_or_both_bounds_absent_in_analyzed_space",
+  "status": "complete",
+  "process_wall_s": 0.03223383000000002,
+  "cpu_s": 0.020226207999999996
+}

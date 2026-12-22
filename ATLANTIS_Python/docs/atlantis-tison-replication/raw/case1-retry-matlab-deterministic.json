@@ -1,0 +1,68 @@
+{
+  "wall_seconds": 4.3580034,
+  "cpu_seconds": 4.5625,
+  "input_setup_seconds": 0.358103,
+  "starts": 2048.0,
+  "resolved": 2048.0,
+  "status": "complete",
+  "mode": "deterministic",
+  "matlab_version": "9.0.0.341360 (R2016a)",
+  "attractors": [
+    {
+      "states": [
+        "00001000100"
+      ],
+      "period": 1,
+      "basin": 0.861328125,
+      "fate": "Stationary G1 phase"
+    },
+    {
+      "states": [
+        "00110000000"
+      ],
+      "period": 1,
+      "basin": 0.07373046875,
+      "fate": "unclassified"
+    },
+    {
+      "states": [
+        "01001000100"
+      ],
+      "period": 1,
+      "basin": 0.05322265625,
+      "fate": "unclassified"
+    },
+    {
+      "states": [
+        "00000000100"
+      ],
+      "period": 1,
+      "basin": 0.00439453125,
+      "fate": "unclassified"
+    },
+    {
+      "states": [
+        "01000000100"
+      ],
+      "period": 1,
+      "basin": 0.00341796875,
+      "fate": "unclassified"
+    },
+    {
+      "states": [
+        "00000000000"
+      ],
+      "period": 1,
+      "basin": 0.00341796875,
+      "fate": "unclassified"
+    },
+    {
+      "states": [
+        "00001000000"
+      ],
+      "period": 1,
+      "basin": 0.00048828125,
+      "fate": "unclassified"
+    }
+  ]
+}

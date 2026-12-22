@@ -1,0 +1,142 @@
+{
+  "case": 2,
+  "mode": "prob-prune",
+  "condition_index": 7,
+  "replicate": 2,
+  "horizon": 200,
+  "passes": [
+    {
+      "seconds": 0.46647650900001736
+    }
+  ],
+  "condition": "Etoposide + Nutlin + Wip KD",
+  "starts": 65536,
+  "variables": 16,
+  "initial_sha256": "0ffb43de6642f158fac83915385241ff8c0db1e46b845aa3bf8f7aad2138a837",
+  "fixed_inputs": {},
+  "input_loading_s": 0.016779764999910185,
+  "analyzed_states": 1974,
+  "iterations": 11,
+  "historical_stop": true,
+  "flux_residual_inf": 0.0006548809831894431,
+  "probability_mass": 0.9999999999999998,
+  "transition_bytes": 31173408,
+  "mass_by_fate": {
+    "unclassified": 0.0011578505231293044,
+    "Proliferation": 2.93627124333261e-10,
+    "Senescence": 0.3986980309065532,
+    "Apoptosis": 0.6001441182766901
+  },
+  "top_states": [
+    {
+      "bits": "1110010110010011",
+      "probability": 0.4151047496791401,
+      "fate": "Apoptosis"
+    },
+    {
+      "bits": "1110010110110100",
+      "probability": 0.2354510302231921,
+      "fate": "Senescence"
+    },
+    {
+      "bits": "1110010011010011",
+      "probability": 0.18413781540937016,
+      "fate": "Apoptosis"
+    },
+    {
+      "bits": "1110010011010100",
+      "probability": 0.14068912118440247,
+      "fate": "Senescence"
+    },
+    {
+      "bits": "1110010110110110",
+      "probability": 0.01898113330804737,
+      "fate": "Senescence"
+    },
+    {
+      "bits": "1101010110110100",
+      "probability": 0.0007193475306664776,
+      "fate": "Senescence"
+    },
+    {
+      "bits": "1111010110110100",
+      "probability": 0.00063063861152226,
+      "fate": "Senescence"
+    },
+    {
+      "bits": "1101010111110100",
+      "probability": 0.0005137437670244573,
+      "fate": ""
+    },
+    {
+      "bits": "1100010011110100",
+      "probability": 0.00037898633741741665,
+      "fate": "Senescence"
+    },
+    {
+      "bits": "1110010011110100",
+      "probability": 0.0003770672872476005,
+      "fate": "Senescence"
+    },
+    {
+      "bits": "1110010110110011",
+      "probability": 0.00027544354970613066,
+      "fate": "Apoptosis"
+    },
+    {
+      "bits": "1110010110110010",
+      "probability": 0.00025566684892688657,
+      "fate": "Senescence"
+    },
+    {
+      "bits": "1110010010110100",
+      "probability": 0.00023600623339601663,
+      "fate": ""
+    },
+    {
+      "bits": "1110010110110000",
+      "probability": 0.00023597812004938146,
+      "fate": "Senescence"
+    },
+    {
+      "bits": "1100010110110100",
+      "probability": 0.0002351327047934772,
+      "fate": "Senescence"
+    },
+    {
+      "bits": "1110010111010011",
+      "probability": 0.0002033699452928629,
+      "fate": ""
+    }
+  ],
+  "point_fates": [
+    {
+      "bits": "1110010011010011",
+      "fate": "Apoptosis",
+      "probability": 0.18413781540937016
+    },
+    {
+      "bits": "1110010011010100",
+      "fate": "Senescence",
+      "probability": 0.14068912118440247
+    },
+    {
+      "bits": "1110010110010011",
+      "fate": "Apoptosis",
+      "probability": 0.4151047496791401
+    },
+    {
+      "bits": "1110010110110100",
+      "fate": "Senescence",
+      "probability": 0.2354510302231921
+    },
+    {
+      "bits": "1110010110110110",
+      "fate": "Senescence",
+      "probability": 0.01898113330804737
+    }
+  ],
+  "status": "complete",
+  "process_wall_s": 0.5042895409999346,
+  "cpu_s": 0.48876502
+}

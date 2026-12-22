@@ -1,0 +1,24 @@
+{
+  "status": "environment",
+  "cpu": {
+    "Name": "13th Gen Intel(R) Core(TM) i7-13650HX",
+    "NumberOfCores": 14,
+    "NumberOfLogicalProcessors": 20
+  },
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 616.56, 8188 MiB",
+  "wsl_kernel": "6.6.114.1-microsoft-standard-WSL2",
+  "aer": {
+    "python": "3.14.4",
+    "numpy": "2.5.5",
+    "qiskit": "2.6.2",
+    "aer": "0.18.2"
+  },
+  "native_cuda": {
+    "python": "3.14.4",
+    "cupy": "14.2.0"
+  },
+  "matlab": "R2016a 9.0.0.341360",
+  "threads": 1,
+  "gpu_working_memory_mib": 4096,
+  "legacy_full_timeout_seconds": 125
+}

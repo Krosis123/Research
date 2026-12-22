@@ -1,0 +1,1418 @@
+{
+  "yeast": {
+    "attractor_sets_agree": true,
+    "shared_attractors": 7,
+    "compared_attractors": 7,
+    "max_basin_difference": 1.875000000040039e-06,
+    "state_sets_agree": true,
+    "max_error": 3.549686920054085e-06,
+    "forward_ids": [
+      1093,
+      837,
+      965,
+      897,
+      905,
+      908,
+      156,
+      52,
+      56,
+      54,
+      117,
+      101,
+      69
+    ],
+    "forward_agrees_with_table_s2": true,
+    "mapped_trajectory_agrees": true
+  },
+  "mcf7": [
+    {
+      "case": 2,
+      "condition_index": 0,
+      "condition": "Control",
+      "reproduced_apoptosis": 0.0,
+      "attractor_sets_agree": true,
+      "shared_attractors": 1,
+      "compared_attractors": 1,
+      "max_basin_difference": 0.0
+    },
+    {
+      "case": 2,
+      "condition_index": 1,
+      "condition": "Nutlin",
+      "reproduced_apoptosis": 0.2459716796875,
+      "attractor_sets_agree": true,
+      "shared_attractors": 5,
+      "compared_attractors": 5,
+      "max_basin_difference": 3.1054687500420286e-06,
+      "published_atlantis": 0.2459716796875,
+      "choi_predicted": 0.2947,
+      "choi_experimental": 0.09999999999999998
+    },
+    {
+      "case": 2,
+      "condition_index": 2,
+      "condition": "Wip1 KD",
+      "reproduced_apoptosis": 0.0,
+      "attractor_sets_agree": true,
+      "shared_attractors": 1,
+      "compared_attractors": 1,
+      "max_basin_difference": 0.0,
+      "published_atlantis": 0.0,
+      "choi_predicted": 0.0,
+      "choi_experimental": 0.050000000000000044
+    },
+    {
+      "case": 2,
+      "condition_index": 3,
+      "condition": "Nutlin + Wip KD",
+      "reproduced_apoptosis": 0.5680389404296875,
+      "attractor_sets_agree": true,
+      "shared_attractors": 5,
+      "compared_attractors": 5,
+      "max_basin_difference": 4.155273437500551e-06,
+      "published_atlantis": 0.56804,
+      "choi_predicted": 0.5857,
+      "choi_experimental": 0.9
+    },
+    {
+      "case": 2,
+      "condition_index": 4,
+      "condition": "Etoposide + Control",
+      "reproduced_apoptosis": 0.0,
+      "attractor_sets_agree": true,
+      "shared_attractors": 1,
+      "compared_attractors": 1,
+      "max_basin_difference": 0.0,
+      "published_atlantis": 0.0,
+      "choi_predicted": 0.0,
+      "choi_experimental": 0.050000000000000044
+    },
+    {
+      "case": 2,
+      "condition_index": 5,
+      "condition": "Etoposide + Nutlin",
+      "reproduced_apoptosis": 0.32550048828125,
+      "attractor_sets_agree": true,
+      "shared_attractors": 6,
+      "compared_attractors": 6,
+      "max_basin_difference": 4.85351562498626e-06,
+      "published_atlantis": 0.3255,
+      "choi_predicted": 0.4265,
+      "choi_experimental": 0.30000000000000004
+    },
+    {
+      "case": 2,
+      "condition_index": 6,
+      "condition": "Etoposide + Wip1 KD",
+      "reproduced_apoptosis": 0.0450439453125,
+      "attractor_sets_agree": true,
+      "shared_attractors": 6,
+      "compared_attractors": 6,
+      "max_basin_difference": 2.5781250000134204e-07,
+      "published_atlantis": 0.045,
+      "choi_predicted": 0.0448,
+      "choi_experimental": 0.12
+    },
+    {
+      "case": 2,
+      "condition_index": 7,
+      "condition": "Etoposide + Nutlin + Wip KD",
+      "reproduced_apoptosis": 0.7188262939453125,
+      "attractor_sets_agree": true,
+      "shared_attractors": 5,
+      "compared_attractors": 5,
+      "max_basin_difference": 3.544921874987228e-06,
+      "published_atlantis": 0.7188,
+      "choi_predicted": 0.7137,
+      "choi_experimental": 0.95
+    }
+  ],
+  "colorectal": [
+    {
+      "condition": "Control",
+      "published_text": 0.79,
+      "archived_per_replicate": [
+        0.7308,
+        0.79,
+        0.7866
+      ],
+      "workbook_pooled_mean": 0.7691333333333333,
+      "independently_replayed": [
+        0.7306653326663332,
+        0.78997899789979,
+        0.7865146058423369
+      ],
+      "replay_fate_metrics": {
+        "Abnormal Proliferation": [
+          0.1263631815907954,
+          0.13871387138713873,
+          0.14135654261704683
+        ],
+        "Metastasis": [
+          0.184192096048024,
+          0.20952095209520954,
+          0.21258503401360546
+        ],
+        "Tumor Progression": [
+          0.11795897948974488,
+          0.13861386138613863,
+          0.14135654261704683
+        ]
+      },
+      "replay_mean": 0.7690529788028201,
+      "unresolved": [
+        5,
+        1,
+        4
+      ]
+    },
+    {
+      "condition": "APC",
+      "published_text": 0.79,
+      "archived_per_replicate": [
+        0.7304,
+        0.7898,
+        0.7862
+      ],
+      "workbook_pooled_mean": 0.7688,
+      "independently_replayed": [
+        0.7302651325662831,
+        0.7897789778977897,
+        0.7861144457783114
+      ],
+      "replay_fate_metrics": {
+        "Abnormal Proliferation": [
+          0.12646323161580791,
+          0.13881388138813883,
+          0.14135654261704683
+        ],
+        "Metastasis": [
+          0.18459229614807404,
+          0.20972097209720975,
+          0.21298519407763106
+        ],
+        "Tumor Progression": [
+          0.11815907953976988,
+          0.13871387138713873,
+          0.14135654261704683
+        ]
+      },
+      "replay_mean": 0.7687195187474615,
+      "unresolved": [
+        5,
+        1,
+        4
+      ]
+    },
+    {
+      "condition": "APC + KRAS",
+      "published_text": 0.39,
+      "archived_per_replicate": [
+        0.3239,
+        0.3918,
+        0.3907
+      ],
+      "workbook_pooled_mean": 0.3688,
+      "independently_replayed": [
+        0.32415932746196957,
+        0.3919959979989995,
+        0.390973681577104
+      ],
+      "replay_fate_metrics": {
+        "Abnormal Proliferation": [
+          0.4507606084867894,
+          0.456128064032016,
+          0.4602221555088562
+        ],
+        "Metastasis": [
+          0.5918734987990392,
+          0.6071035517758879,
+          0.6078254778344842
+        ],
+        "Tumor Progression": [
+          0.4419535628502802,
+          0.455927963981991,
+          0.46012208545982186
+        ]
+      },
+      "replay_mean": 0.36904300234602433,
+      "unresolved": [
+        8,
+        5,
+        7
+      ]
+    },
+    {
+      "condition": "APC + KRAS + PTEN",
+      "published_text": 0.41,
+      "archived_per_replicate": [
+        0.323,
+        0.4076,
+        0.4068
+      ],
+      "workbook_pooled_mean": 0.3791333333333333,
+      "independently_replayed": [
+        0.32335569126038644,
+        0.40776310524209686,
+        0.40724797277004704
+      ],
+      "replay_fate_metrics": {
+        "Abnormal Proliferation": [
+          0.43067374111522677,
+          0.4272709083633453,
+          0.43367704474922414
+        ],
+        "Metastasis": [
+          0.5735308839723696,
+          0.5914365746298519,
+          0.5918510361397538
+        ],
+        "Tumor Progression": [
+          0.4210631694864351,
+          0.4271708683473389,
+          0.4335769346280909
+        ]
+      },
+      "replay_mean": 0.3794555897575101,
+      "unresolved": [
+        11,
+        4,
+        11
+      ]
+    },
+    {
+      "condition": "APC + KRAS + PTEN + TP53",
+      "published_text": 0.013,
+      "archived_per_replicate": [
+        0.0661,
+        0.0135,
+        0.0117
+      ],
+      "workbook_pooled_mean": 0.030433333333333337,
+      "independently_replayed": [
+        0.06625238047509271,
+        0.013524343818873973,
+        0.011729323308270676
+      ],
+      "replay_fate_metrics": {
+        "Abnormal Proliferation": [
+          0.4336975042597976,
+          0.42005610098176716,
+          0.4260651629072682
+        ],
+        "Metastasis": [
+          0.8309110955196953,
+          0.985674213584452,
+          0.987468671679198
+        ],
+        "Tumor Progression": [
+          0.42106845745213994,
+          0.4199559206571829,
+          0.42596491228070177
+        ]
+      },
+      "replay_mean": 0.030502015867412455,
+      "unresolved": [
+        23,
+        18,
+        25
+      ]
+    }
+  ],
+  "hct116": [
+    {
+      "drug": "VX-11e",
+      "target": "ERK",
+      "condition_index": 5,
+      "experimental_concentration": 0.458,
+      "published_ratio": {
+        "Normal Proliferation": 0.0,
+        "Abnormal Proliferation": 0.0,
+        "Metastasis": 0.0,
+        "Cell Cycle Arrest": 1.0578847864768683,
+        "Apoptosis": 2.410157367208363
+      },
+      "equal_weight_workbook_ratio": {
+        "Normal Proliferation": 0.0,
+        "Abnormal Proliferation": 0.0,
+        "Metastasis": 0.0,
+        "Cell Cycle Arrest": 1.0527893807963042,
+        "Apoptosis": 2.4117054535895424
+      },
+      "formula": "=AVERAGE('Simulation 1'!Q4,'Simulation 3'!Q4, 'Simulation 3'!Q4)/AVERAGE('Simulation 1'!$Q$20,'Simulation 3'!$Q$20, 'Simulation 3'!$Q$20)",
+      "independently_replayed_fates": {
+        "Normal Proliferation": [
+          0,
+          0,
+          0
+        ],
+        "Abnormal Proliferation": [
+          0,
+          0,
+          0
+        ],
+        "Metastasis": [
+          0,
+          0,
+          0
+        ],
+        "Cell Cycle Arrest": [
+          0.1106,
+          0.0231,
+          0.0208
+        ],
+        "Apoptosis": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "independently_replayed_ratios": {
+        "Normal Proliferation": 0.0,
+        "Abnormal Proliferation": 0.0,
+        "Metastasis": 0.0,
+        "Cell Cycle Arrest": 1.0567715458276337,
+        "Apoptosis": 2.4224806201550386
+      }
+    },
+    {
+      "drug": "Pelitinib",
+      "target": "EGFR",
+      "condition_index": 4,
+      "experimental_concentration": 0.854,
+      "published_ratio": {
+        "Normal Proliferation": 0.026628335178177684,
+        "Abnormal Proliferation": 0.0,
+        "Metastasis": 0.0,
+        "Cell Cycle Arrest": 19.1267237544484,
+        "Apoptosis": 2.4050156981583184
+      },
+      "equal_weight_workbook_ratio": {
+        "Normal Proliferation": 0.0322096746750386,
+        "Abnormal Proliferation": 0.0,
+        "Metastasis": 0.0,
+        "Cell Cycle Arrest": 18.74714656599865,
+        "Apoptosis": 2.4052742390466366
+      },
+      "formula": "=AVERAGE('Simulation 1'!Q5,'Simulation 3'!Q5, 'Simulation 3'!Q5)/AVERAGE('Simulation 1'!$Q$20,'Simulation 3'!$Q$20, 'Simulation 3'!$Q$20)",
+      "independently_replayed_fates": {
+        "Normal Proliferation": [
+          0.002,
+          0.0038,
+          0.0022
+        ],
+        "Abnormal Proliferation": [
+          0,
+          0,
+          0
+        ],
+        "Metastasis": [
+          0,
+          0,
+          0
+        ],
+        "Cell Cycle Arrest": [
+          0.9324,
+          0.9091,
+          0.9097
+        ],
+        "Apoptosis": [
+          0.998,
+          0.9962,
+          0.9977999999999999
+        ]
+      },
+      "independently_replayed_ratios": {
+        "Normal Proliferation": 0.03236245954692557,
+        "Abnormal Proliferation": 0.0,
+        "Metastasis": 0.0,
+        "Cell Cycle Arrest": 18.818057455540355,
+        "Apoptosis": 2.4160206718346253
+      }
+    },
+    {
+      "drug": "Selumetinib",
+      "target": "MEK",
+      "condition_index": 8,
+      "experimental_concentration": 0.897,
+      "published_ratio": {
+        "Normal Proliferation": 0.0,
+        "Abnormal Proliferation": 0.012147714579531605,
+        "Metastasis": 0.012290236065568224,
+        "Cell Cycle Arrest": 1.3074121441281141,
+        "Apoptosis": 2.3947323600582293
+      },
+      "equal_weight_workbook_ratio": {
+        "Normal Proliferation": 0.0,
+        "Abnormal Proliferation": 0.012706460389024947,
+        "Metastasis": 0.012673534696203229,
+        "Cell Cycle Arrest": 1.2994623619278654,
+        "Apoptosis": 2.3958685877776373
+      },
+      "formula": "=AVERAGE('Simulation 1'!Q6,'Simulation 3'!Q6, 'Simulation 3'!Q6)/AVERAGE('Simulation 1'!$Q$20,'Simulation 3'!$Q$20, 'Simulation 3'!$Q$20)",
+      "independently_replayed_fates": {
+        "Normal Proliferation": [
+          0,
+          0,
+          0
+        ],
+        "Abnormal Proliferation": [
+          0.0057,
+          0.0058,
+          0.0052
+        ],
+        "Metastasis": [
+          0.0064,
+          0.0066,
+          0.0060999999999999995
+        ],
+        "Cell Cycle Arrest": [
+          0.1187,
+          0.0373,
+          0.0347
+        ],
+        "Apoptosis": [
+          0.993,
+          0.9934,
+          0.9939
+        ]
+      },
+      "independently_replayed_ratios": {
+        "Normal Proliferation": 0.0,
+        "Abnormal Proliferation": 0.012762705387848683,
+        "Metastasis": 0.012729938683017862,
+        "Cell Cycle Arrest": 1.3043775649794804,
+        "Apoptosis": 2.4065729974160206
+      }
+    },
+    {
+      "drug": "AKT inhibitor VIII",
+      "target": "AKT",
+      "condition_index": 0,
+      "experimental_concentration": 2.69,
+      "published_ratio": {
+        "Normal Proliferation": 0.1664595481471089,
+        "Abnormal Proliferation": 0.15848014072757624,
+        "Metastasis": 0.23428758074024333,
+        "Cell Cycle Arrest": 8.594028024911033,
+        "Apoptosis": 2.001145628135213
+      },
+      "equal_weight_workbook_ratio": {
+        "Normal Proliferation": 0.16591928142792572,
+        "Abnormal Proliferation": 0.1593618392551196,
+        "Metastasis": 0.23395079634851973,
+        "Cell Cycle Arrest": 8.429674350779882,
+        "Apoptosis": 2.003620773787656
+      },
+      "formula": "=AVERAGE('Simulation 1'!Q7,'Simulation 3'!Q7, 'Simulation 3'!Q7)/AVERAGE('Simulation 1'!$Q$20,'Simulation 3'!$Q$20, 'Simulation 3'!$Q$20)",
+      "independently_replayed_fates": {
+        "Normal Proliferation": [
+          0.0088,
+          0.0168,
+          0.0156
+        ],
+        "Abnormal Proliferation": [
+          0.071,
+          0.0689,
+          0.0695
+        ],
+        "Metastasis": [
+          0.10110000000000001,
+          0.1247,
+          0.1267
+        ],
+        "Cell Cycle Arrest": [
+          0.408,
+          0.4147,
+          0.4141
+        ],
+        "Apoptosis": [
+          0.8452,
+          0.8240000000000001,
+          0.8226
+        ]
+      },
+      "independently_replayed_ratios": {
+        "Normal Proliferation": 0.16666666666666669,
+        "Abnormal Proliferation": 0.1600305693542224,
+        "Metastasis": 0.23493735003998936,
+        "Cell Cycle Arrest": 8.459644322845419,
+        "Apoptosis": 2.012112403100775
+      }
+    },
+    {
+      "drug": "Nutlin-3a (-)",
+      "target": "P53-MDM2",
+      "condition_index": 6,
+      "experimental_concentration": 3.13,
+      "published_ratio": {
+        "Normal Proliferation": 0.003744942488620963,
+        "Abnormal Proliferation": 0.0,
+        "Metastasis": 0.296577946315826,
+        "Cell Cycle Arrest": 7.528775578291815,
+        "Apoptosis": 2.0490193873058615
+      },
+      "equal_weight_workbook_ratio": {
+        "Normal Proliferation": 0.003221128515877235,
+        "Abnormal Proliferation": 0.00015217317831167602,
+        "Metastasis": 0.29442413309605464,
+        "Cell Cycle Arrest": 7.343222966481094,
+        "Apoptosis": 2.0544434467129657
+      },
+      "formula": "=AVERAGE('Simulation 1'!Q8,'Simulation 3'!Q8, 'Simulation 3'!Q8)/AVERAGE('Simulation 1'!$Q$20,'Simulation 3'!$Q$20, 'Simulation 3'!$Q$20)",
+      "independently_replayed_fates": {
+        "Normal Proliferation": [
+          0.0001,
+          0.0003,
+          0.0003
+        ],
+        "Abnormal Proliferation": [
+          0,
+          0.0002,
+          0.0001
+        ],
+        "Metastasis": [
+          0.134,
+          0.15230000000000002,
+          0.15739999999999998
+        ],
+        "Cell Cycle Arrest": [
+          0.3655,
+          0.3533,
+          0.3588
+        ],
+        "Apoptosis": [
+          0.8658999999999999,
+          0.8473999999999999,
+          0.8422000000000001
+        ]
+      },
+      "independently_replayed_ratios": {
+        "Normal Proliferation": 0.0028317152103559872,
+        "Abnormal Proliferation": 0.0002292701566679404,
+        "Metastasis": 0.29572114102905894,
+        "Cell Cycle Arrest": 7.370725034199726,
+        "Apoptosis": 2.0635497416020674
+      }
+    },
+    {
+      "drug": "AS605240",
+      "target": "PI3K",
+      "condition_index": 10,
+      "experimental_concentration": 3.39,
+      "published_ratio": {
+        "Normal Proliferation": 0.062478811750485176,
+        "Abnormal Proliferation": 0.19378321013513555,
+        "Metastasis": 0.08333903353601033,
+        "Cell Cycle Arrest": 10.997761899466196,
+        "Apoptosis": 2.127582483618964
+      },
+      "equal_weight_workbook_ratio": {
+        "Normal Proliferation": 0.051574131089671814,
+        "Abnormal Proliferation": 0.19542459991731215,
+        "Metastasis": 0.08325848759557554,
+        "Cell Cycle Arrest": 10.786287162783726,
+        "Apoptosis": 2.1313768506824724
+      },
+      "formula": "=AVERAGE('Simulation 1'!Q9,'Simulation 3'!Q9, 'Simulation 3'!Q9)/AVERAGE('Simulation 1'!$Q$20,'Simulation 3'!$Q$20, 'Simulation 3'!$Q$20)",
+      "independently_replayed_fates": {
+        "Normal Proliferation": [
+          0.0026,
+          0.004,
+          0.0062
+        ],
+        "Abnormal Proliferation": [
+          0.0872,
+          0.0848,
+          0.0847
+        ],
+        "Metastasis": [
+          0.0332,
+          0.0458,
+          0.0464
+        ],
+        "Cell Cycle Arrest": [
+          0.487,
+          0.5481,
+          0.5469
+        ],
+        "Apoptosis": [
+          0.8885000000000001,
+          0.8826,
+          0.8787
+        ]
+      },
+      "independently_replayed_ratios": {
+        "Normal Proliferation": 0.05177993527508091,
+        "Abnormal Proliferation": 0.196178830722201,
+        "Metastasis": 0.08357771260997068,
+        "Cell Cycle Arrest": 10.82079343365253,
+        "Apoptosis": 2.1396963824289403
+      }
+    },
+    {
+      "drug": "Dabrafenib",
+      "target": "RAF",
+      "condition_index": 13,
+      "experimental_concentration": 3.81,
+      "published_ratio": {
+        "Normal Proliferation": 0.0,
+        "Abnormal Proliferation": 0.15022422191209583,
+        "Metastasis": 0.14589699587513247,
+        "Cell Cycle Arrest": 1.5979481761565837,
+        "Apoptosis": 2.230038273298992
+      },
+      "equal_weight_workbook_ratio": {
+        "Normal Proliferation": 0.0,
+        "Abnormal Proliferation": 0.1487492817996633,
+        "Metastasis": 0.14352280391564182,
+        "Cell Cycle Arrest": 1.5815690309567776,
+        "Apoptosis": 2.2350882242050014
+      },
+      "formula": "=AVERAGE('Simulation 1'!Q10,'Simulation 3'!Q10, 'Simulation 3'!Q10)/AVERAGE('Simulation 1'!$Q$20,'Simulation 3'!$Q$20, 'Simulation 3'!$Q$20)",
+      "independently_replayed_fates": {
+        "Normal Proliferation": [
+          0,
+          0,
+          0
+        ],
+        "Abnormal Proliferation": [
+          0.0707,
+          0.0606,
+          0.0642
+        ],
+        "Metastasis": [
+          0.0766,
+          0.06760000000000001,
+          0.0721
+        ],
+        "Cell Cycle Arrest": [
+          0.1137,
+          0.0603,
+          0.0581
+        ],
+        "Apoptosis": [
+          0.92,
+          0.9324,
+          0.9279000000000001
+        ]
+      },
+      "independently_replayed_ratios": {
+        "Normal Proliferation": 0.0,
+        "Abnormal Proliferation": 0.14940771876194114,
+        "Metastasis": 0.14416155691815516,
+        "Cell Cycle Arrest": 1.587551299589603,
+        "Apoptosis": 2.2450742894056845
+      }
+    },
+    {
+      "drug": "VX-702",
+      "target": "p38",
+      "condition_index": 16,
+      "experimental_concentration": 11,
+      "published_ratio": {
+        "Normal Proliferation": 0.9992435888538448,
+        "Abnormal Proliferation": 1.0000003923485452,
+        "Metastasis": 1.0001435182405076,
+        "Cell Cycle Arrest": 1.000041703736655,
+        "Apoptosis": 0.9998280754411392
+      },
+      "equal_weight_workbook_ratio": {
+        "Normal Proliferation": 0.9996340175715047,
+        "Abnormal Proliferation": 1.0001145179253383,
+        "Metastasis": 1.0000392149686148,
+        "Cell Cycle Arrest": 1.0000204425122485,
+        "Apoptosis": 0.9998737874145955
+      },
+      "formula": "=AVERAGE('Simulation 1'!Q11,'Simulation 3'!Q11, 'Simulation 3'!Q11)/AVERAGE('Simulation 1'!$Q$20,'Simulation 3'!$Q$20, 'Simulation 3'!$Q$20)",
+      "independently_replayed_fates": {
+        "Normal Proliferation": [
+          0.0553,
+          0.1,
+          0.0918
+        ],
+        "Abnormal Proliferation": [
+          0.4681,
+          0.41509999999999997,
+          0.4254
+        ],
+        "Metastasis": [
+          0.5208,
+          0.4869,
+          0.4927
+        ],
+        "Cell Cycle Arrest": [
+          0.0889,
+          0.0301,
+          0.0272
+        ],
+        "Apoptosis": [
+          0.41759999999999997,
+          0.4102,
+          0.4104
+        ]
+      },
+      "independently_replayed_ratios": {
+        "Normal Proliferation": 0.9995954692556634,
+        "Abnormal Proliferation": 1.000076423385556,
+        "Metastasis": 1.0,
+        "Cell Cycle Arrest": 1.0,
+        "Apoptosis": 0.9998385012919897
+      }
+    },
+    {
+      "drug": "Embelin",
+      "target": "XIAP",
+      "condition_index": 15,
+      "experimental_concentration": 18.5,
+      "published_ratio": {
+        "Normal Proliferation": 1.0535471688504399,
+        "Abnormal Proliferation": 1.1041669694163856,
+        "Metastasis": 0.9733448699444577,
+        "Cell Cycle Arrest": 1.026474922153025,
+        "Apoptosis": 1.019095676820392
+      },
+      "equal_weight_workbook_ratio": {
+        "Normal Proliferation": 1.0558923211249807,
+        "Abnormal Proliferation": 1.1063544506234024,
+        "Metastasis": 0.9710940030041453,
+        "Cell Cycle Arrest": 1.026139158995046,
+        "Apoptosis": 1.0204078515482746
+      },
+      "formula": "=AVERAGE('Simulation 1'!Q12,'Simulation 3'!Q12, 'Simulation 3'!Q12)/AVERAGE('Simulation 1'!$Q$20,'Simulation 3'!$Q$20, 'Simulation 3'!$Q$20)",
+      "independently_replayed_fates": {
+        "Normal Proliferation": [
+          0.0573,
+          0.1026,
+          0.09390000000000001
+        ],
+        "Abnormal Proliferation": [
+          0.5083,
+          0.4462,
+          0.45530000000000004
+        ],
+        "Metastasis": [
+          0.5003,
+          0.4546,
+          0.46390000000000003
+        ],
+        "Cell Cycle Arrest": [
+          0.0891,
+          0.0301,
+          0.0273
+        ],
+        "Apoptosis": [
+          0.4089,
+          0.41100000000000003,
+          0.4103
+        ]
+      },
+      "independently_replayed_ratios": {
+        "Normal Proliferation": 1.026699029126214,
+        "Abnormal Proliferation": 1.077416889568208,
+        "Metastasis": 0.9456145027992536,
+        "Cell Cycle Arrest": 1.0020519835841313,
+        "Apoptosis": 0.9933785529715762
+      }
+    },
+    {
+      "drug": "Navitoclax",
+      "target": "BCL2",
+      "condition_index": 1,
+      "experimental_concentration": 20.6,
+      "published_ratio": {
+        "Normal Proliferation": 1.0,
+        "Abnormal Proliferation": 1.000392348545426,
+        "Metastasis": 1.0000779703148244,
+        "Cell Cycle Arrest": 1.0,
+        "Apoptosis": 0.999919661421093
+      },
+      "equal_weight_workbook_ratio": {
+        "Normal Proliferation": 1.0,
+        "Abnormal Proliferation": 1.000235868426383,
+        "Metastasis": 1.0000723254074286,
+        "Cell Cycle Arrest": 1.0,
+        "Apoptosis": 0.9999196098182137
+      },
+      "formula": "=AVERAGE('Simulation 1'!Q13,'Simulation 3'!Q13, 'Simulation 3'!Q13)/AVERAGE('Simulation 1'!$Q$20,'Simulation 3'!$Q$20, 'Simulation 3'!$Q$20)",
+      "independently_replayed_fates": {
+        "Normal Proliferation": [
+          0.0553,
+          0.1,
+          0.0919
+        ],
+        "Abnormal Proliferation": [
+          0.4681,
+          0.415,
+          0.42569999999999997
+        ],
+        "Metastasis": [
+          0.5208,
+          0.487,
+          0.49269999999999997
+        ],
+        "Cell Cycle Arrest": [
+          0.0889,
+          0.0301,
+          0.0272
+        ],
+        "Apoptosis": [
+          0.41780000000000006,
+          0.4101,
+          0.4104
+        ]
+      },
+      "independently_replayed_ratios": {
+        "Normal Proliferation": 1.0,
+        "Abnormal Proliferation": 1.000229270156668,
+        "Metastasis": 1.0000666488936283,
+        "Cell Cycle Arrest": 1.0,
+        "Apoptosis": 0.999919250645995
+      }
+    },
+    {
+      "drug": "EHT-1864",
+      "target": "RAC",
+      "condition_index": 12,
+      "experimental_concentration": 31.1,
+      "published_ratio": {
+        "Normal Proliferation": 0.8555695742645129,
+        "Abnormal Proliferation": 0.7378968660239423,
+        "Metastasis": 0.7350765610344224,
+        "Cell Cycle Arrest": 1.1421124332740213,
+        "Apoptosis": 1.3494615708441657
+      },
+      "equal_weight_workbook_ratio": {
+        "Normal Proliferation": 0.8444362900284724,
+        "Abnormal Proliferation": 0.7366423715593321,
+        "Metastasis": 0.7350350338301762,
+        "Cell Cycle Arrest": 1.134007481959483,
+        "Apoptosis": 1.3515350103261188
+      },
+      "formula": "=AVERAGE('Simulation 1'!Q14,'Simulation 3'!Q14, 'Simulation 3'!Q14)/AVERAGE('Simulation 1'!$Q$20,'Simulation 3'!$Q$20, 'Simulation 3'!$Q$20)",
+      "independently_replayed_fates": {
+        "Normal Proliferation": [
+          0.0467,
+          0.0835,
+          0.0794
+        ],
+        "Abnormal Proliferation": [
+          0.39030000000000004,
+          0.2837,
+          0.2935
+        ],
+        "Metastasis": [
+          0.4313,
+          0.3355,
+          0.3402
+        ],
+        "Cell Cycle Arrest": [
+          0.0922,
+          0.0381,
+          0.036
+        ],
+        "Apoptosis": [
+          0.518,
+          0.5818,
+          0.5803
+        ]
+      },
+      "independently_replayed_ratios": {
+        "Normal Proliferation": 0.8478964401294501,
+        "Abnormal Proliferation": 0.7393962552541078,
+        "Metastasis": 0.7378032524660091,
+        "Cell Cycle Arrest": 1.137482900136799,
+        "Apoptosis": 1.356669896640827
+      }
+    },
+    {
+      "drug": "XMD15-27",
+      "target": "CAMK",
+      "condition_index": 2,
+      "experimental_concentration": 47.4,
+      "published_ratio": {
+        "Normal Proliferation": 0.7538591530824711,
+        "Abnormal Proliferation": 1.0252976986086821,
+        "Metastasis": 1.0104355733667358,
+        "Cell Cycle Arrest": 0.5149341080960855,
+        "Apoptosis": 1.0356804516956264
+      },
+      "equal_weight_workbook_ratio": {
+        "Normal Proliferation": 0.7510613289115892,
+        "Abnormal Proliferation": 1.0272453749739612,
+        "Metastasis": 1.010805322974813,
+        "Cell Cycle Arrest": 0.5075562339441103,
+        "Apoptosis": 1.0370457251314984
+      },
+      "formula": "=AVERAGE('Simulation 1'!Q15,'Simulation 3'!Q15, 'Simulation 3'!Q15)/AVERAGE('Simulation 1'!$Q$20,'Simulation 3'!$Q$20, 'Simulation 3'!$Q$20)",
+      "independently_replayed_fates": {
+        "Normal Proliferation": [
+          0.044500000000000005,
+          0.0733,
+          0.0679
+        ],
+        "Abnormal Proliferation": [
+          0.4733,
+          0.4314,
+          0.4397
+        ],
+        "Metastasis": [
+          0.5226,
+          0.4945,
+          0.49979999999999997
+        ],
+        "Cell Cycle Arrest": [
+          0.0717,
+          0.0015,
+          0.0011
+        ],
+        "Apoptosis": [
+          0.42719999999999997,
+          0.4293,
+          0.428
+        ]
+      },
+      "independently_replayed_ratios": {
+        "Normal Proliferation": 0.75121359223301,
+        "Abnormal Proliferation": 1.0274359954145968,
+        "Metastasis": 1.0109970674486803,
+        "Cell Cycle Arrest": 0.5082079343365254,
+        "Apoptosis": 1.0372254521963824
+      }
+    },
+    {
+      "drug": "CCT007093",
+      "target": "WIP1",
+      "condition_index": 11,
+      "experimental_concentration": 60.5,
+      "published_ratio": {
+        "Normal Proliferation": 0.9350488305417682,
+        "Abnormal Proliferation": 1.056045661765162,
+        "Metastasis": 1.0130939117817956,
+        "Cell Cycle Arrest": 0.9966150467081852,
+        "Apoptosis": 0.9967969008589802
+      },
+      "equal_weight_workbook_ratio": {
+        "Normal Proliferation": 0.9262530509607784,
+        "Abnormal Proliferation": 1.0597510875931182,
+        "Metastasis": 1.0148209224902676,
+        "Cell Cycle Arrest": 0.9968654814552343,
+        "Apoptosis": 0.9970979144375139
+      },
+      "formula": "=AVERAGE('Simulation 1'!Q16,'Simulation 3'!Q16, 'Simulation 3'!Q16)/AVERAGE('Simulation 1'!$Q$20,'Simulation 3'!$Q$20, 'Simulation 3'!$Q$20)",
+      "independently_replayed_fates": {
+        "Normal Proliferation": [
+          0.0522,
+          0.0915,
+          0.0862
+        ],
+        "Abnormal Proliferation": [
+          0.4838,
+          0.4506,
+          0.45749999999999996
+        ],
+        "Metastasis": [
+          0.5259,
+          0.4993,
+          0.5032
+        ],
+        "Cell Cycle Arrest": [
+          0.0889,
+          0.0301,
+          0.0272
+        ],
+        "Apoptosis": [
+          0.41800000000000004,
+          0.41050000000000003,
+          0.411
+        ]
+      },
+      "independently_replayed_ratios": {
+        "Normal Proliferation": 0.9300161812297736,
+        "Abnormal Proliferation": 1.0637371035536873,
+        "Metastasis": 1.0186616902159424,
+        "Cell Cycle Arrest": 1.0,
+        "Apoptosis": 1.0008882428940569
+      }
+    },
+    {
+      "drug": "NSC-207895",
+      "target": "MDM4",
+      "condition_index": 7,
+      "experimental_concentration": 110,
+      "published_ratio": {
+        "Normal Proliferation": 0.6381667755932002,
+        "Abnormal Proliferation": 0.8307050281533471,
+        "Metastasis": 1.0835855122380091,
+        "Cell Cycle Arrest": 1.02747581183274,
+        "Apoptosis": 0.9944911836443509
+      },
+      "equal_weight_workbook_ratio": {
+        "Normal Proliferation": 0.6344118179228962,
+        "Abnormal Proliferation": 0.835572817810373,
+        "Metastasis": 1.0857062182558646,
+        "Cell Cycle Arrest": 1.028694473026105,
+        "Apoptosis": 0.9973398888846907
+      },
+      "formula": "=AVERAGE('Simulation 1'!Q17,'Simulation 3'!Q17, 'Simulation 3'!Q17)/AVERAGE('Simulation 1'!$Q$20,'Simulation 3'!$Q$20, 'Simulation 3'!$Q$20)",
+      "independently_replayed_fates": {
+        "Normal Proliferation": [
+          0.036199999999999996,
+          0.0596,
+          0.0558
+        ],
+        "Abnormal Proliferation": [
+          0.3874,
+          0.3341,
+          0.338
+        ],
+        "Metastasis": [
+          0.5349,
+          0.5187,
+          0.5241
+        ],
+        "Cell Cycle Arrest": [
+          0.0889,
+          0.0302,
+          0.0273
+        ],
+        "Apoptosis": [
+          0.41359999999999997,
+          0.392,
+          0.3908
+        ]
+      },
+      "independently_replayed_ratios": {
+        "Normal Proliferation": 0.6132686084142397,
+        "Abnormal Proliferation": 0.8097057699656095,
+        "Metastasis": 1.051519594774727,
+        "Cell Cycle Arrest": 1.0013679890560876,
+        "Apoptosis": 0.9660852713178294
+      }
+    },
+    {
+      "drug": "FMK",
+      "target": "p90RSK",
+      "condition_index": 14,
+      "experimental_concentration": 122,
+      "published_ratio": {
+        "Normal Proliferation": 1.2321436625311197,
+        "Abnormal Proliferation": 0.9387344879155062,
+        "Metastasis": 0.9668095435242454,
+        "Cell Cycle Arrest": 0.9969625778469752,
+        "Apoptosis": 0.9957123300437364
+      },
+      "equal_weight_workbook_ratio": {
+        "Normal Proliferation": 1.2302028669992477,
+        "Abnormal Proliferation": 0.9343536778271336,
+        "Metastasis": 0.9649779674912288,
+        "Cell Cycle Arrest": 0.9947939735473893,
+        "Apoptosis": 0.9962425629033076
+      },
+      "formula": "=AVERAGE('Simulation 1'!Q18,'Simulation 3'!Q18, 'Simulation 3'!Q18)/AVERAGE('Simulation 1'!$Q$20,'Simulation 3'!$Q$20, 'Simulation 3'!$Q$20)",
+      "independently_replayed_fates": {
+        "Normal Proliferation": [
+          0.067,
+          0.12380000000000001,
+          0.11420000000000001
+        ],
+        "Abnormal Proliferation": [
+          0.44580000000000003,
+          0.38239999999999996,
+          0.3978
+        ],
+        "Metastasis": [
+          0.5111,
+          0.4664,
+          0.4744
+        ],
+        "Cell Cycle Arrest": [
+          0.089,
+          0.0297,
+          0.0271
+        ],
+        "Apoptosis": [
+          0.41779999999999995,
+          0.41000000000000003,
+          0.4094
+        ]
+      },
+      "independently_replayed_ratios": {
+        "Normal Proliferation": 1.2338187702265375,
+        "Abnormal Proliferation": 0.9369507069163164,
+        "Metastasis": 0.9676752865902426,
+        "Cell Cycle Arrest": 0.9972640218878249,
+        "Apoptosis": 0.9990310077519381
+      }
+    },
+    {
+      "drug": "IPA-3",
+      "target": "PAK",
+      "condition_index": 9,
+      "experimental_concentration": 215,
+      "published_ratio": {
+        "Normal Proliferation": 0.7734526981743112,
+        "Abnormal Proliferation": 0.6862194167892793,
+        "Metastasis": 0.6826022616360254,
+        "Cell Cycle Arrest": 1.1801740435943062,
+        "Apoptosis": 1.4288569748347437
+      },
+      "equal_weight_workbook_ratio": {
+        "Normal Proliferation": 0.7637035054352618,
+        "Abnormal Proliferation": 0.6838148135810849,
+        "Metastasis": 0.6819098257702166,
+        "Cell Cycle Arrest": 1.1767187042172904,
+        "Apoptosis": 1.4316020235816562
+      },
+      "formula": "=AVERAGE('Simulation 1'!Q19,'Simulation 3'!Q19, 'Simulation 3'!Q19)/AVERAGE('Simulation 1'!$Q$20,'Simulation 3'!$Q$20, 'Simulation 3'!$Q$20)",
+      "independently_replayed_fates": {
+        "Normal Proliferation": [
+          0.043000000000000003,
+          0.0752,
+          0.0714
+        ],
+        "Abnormal Proliferation": [
+          0.3768,
+          0.2554,
+          0.2661
+        ],
+        "Metastasis": [
+          0.4159,
+          0.30300000000000005,
+          0.3083
+        ],
+        "Cell Cycle Arrest": [
+          0.0939,
+          0.0408,
+          0.0379
+        ],
+        "Apoptosis": [
+          0.5372,
+          0.6226,
+          0.6202000000000001
+        ]
+      },
+      "independently_replayed_ratios": {
+        "Normal Proliferation": 0.7669902912621359,
+        "Abnormal Proliferation": 0.6865112724493696,
+        "Metastasis": 0.6846174353505733,
+        "Cell Cycle Arrest": 1.1805745554035567,
+        "Apoptosis": 1.4373385012919897
+      }
+    }
+  ],
+  "hct_apoptosis_concentration_spearman": {
+    "archived": -0.8088235294117646,
+    "equal_weight": -0.8088235294117646
+  },
+  "published_timing": [
+    [
+      "Case Study 1",
+      "Deterministic Analysis",
+      2,
+      2,
+      2
+    ],
+    [
+      null,
+      "Exhaustive Probabilisitc Analysis",
+      7,
+      4,
+      6
+    ],
+    [
+      "Case Study 2",
+      "Deterministic Analysis",
+      "≤ 12",
+      "≤ 4",
+      "≤ 8"
+    ],
+    [
+      null,
+      "*Heuristic Probabilisitc Analysis",
+      2,
+      2,
+      2
+    ],
+    [
+      null,
+      " Exhaustive Probabilisitc Analysis",
+      "FTC",
+      "FTC",
+      "≤ 206"
+    ],
+    [
+      "Case Study 3",
+      "Deterministic Analysis",
+      "≤ 3515",
+      "≤ 1410",
+      "≤ 2074"
+    ],
+    [
+      "Case Study 4",
+      "Deterministic Analysis",
+      "≤ 2662",
+      "≤ 1095",
+      "≤ 1598"
+    ]
+  ],
+  "workbook_sha256": {
+    "1_Overall runtimes for case studies 1 to 4.xlsx": "0821d89ed48c80800e8285dd29ed8518d68390eb8b04bcca26b1719ffa0d25d7",
+    "Case Study 2 - Results.xlsx": "2842652a5255d5cb2e44e6388127639472710a883f198e36ed8fa99acf7c8dd5",
+    "Case Study 3 - Results.xlsx": "75a98f59816eba1f1d74fd4c63ca6c74b997bd7662e125a291b12139e1ef92f2",
+    "CS-4 Results.xlsx": "917bdc2944fc9ce6132af70951c0658f09cda1963ad0ad63919887128bf4e515"
+  },
+  "same_host_matlab": {
+    "case1-retry-matlab-deterministic": {
+      "attractor_sets_agree": true,
+      "shared_attractors": 7,
+      "compared_attractors": 7,
+      "max_basin_difference": 0.0
+    },
+    "case2-0-matlab-deterministic": {
+      "attractor_sets_agree": true,
+      "shared_attractors": 1,
+      "compared_attractors": 1,
+      "max_basin_difference": 0.0
+    },
+    "case2-7-matlab-deterministic": {
+      "attractor_sets_agree": true,
+      "shared_attractors": 5,
+      "compared_attractors": 5,
+      "max_basin_difference": 0.0
+    },
+    "case3-128-matlab-deterministic": {
+      "attractor_sets_agree": true,
+      "shared_attractors": 98,
+      "compared_attractors": 98,
+      "max_basin_difference": 0.0
+    },
+    "case4-128-matlab-deterministic": {
+      "attractor_sets_agree": true,
+      "shared_attractors": 90,
+      "compared_attractors": 90,
+      "max_basin_difference": 0.0
+    },
+    "boolnet-yeast": {
+      "attractor_sets_agree": true,
+      "shared_attractors": 7,
+      "compared_attractors": 7,
+      "max_basin_difference": 0.0
+    },
+    "boolnet-mcf7": {
+      "attractor_sets_agree": true,
+      "shared_attractors": 5,
+      "compared_attractors": 5,
+      "max_basin_difference": 0.0
+    }
+  },
+  "paired_trajectories": [
+    {
+      "case": 1,
+      "condition": "Yeast",
+      "start_hash": "451d9bb0193825db32e969ca13b2f8228344c34889851550f7c4b82ebe333c8d",
+      "horizon": 200,
+      "runs": [
+        "case1-cpu",
+        "case1-cuda",
+        "case1-direct",
+        "case1-wsl-cpu"
+      ]
+    },
+    {
+      "case": 2,
+      "condition": "Control",
+      "start_hash": "0ffb43de6642f158fac83915385241ff8c0db1e46b845aa3bf8f7aad2138a837",
+      "horizon": 200,
+      "runs": [
+        "case2-cpu-0",
+        "case2-cuda-0",
+        "case2-direct-0"
+      ]
+    },
+    {
+      "case": 2,
+      "condition": "Etoposide + Nutlin + Wip KD",
+      "start_hash": "0ffb43de6642f158fac83915385241ff8c0db1e46b845aa3bf8f7aad2138a837",
+      "horizon": 200,
+      "runs": [
+        "case2-cpu-7",
+        "case2-cuda-7",
+        "case2-direct-7"
+      ]
+    },
+    {
+      "case": 3,
+      "condition": "APC+RAS+PTEN+P53",
+      "start_hash": "9ebef31ed1a13f3b2ac95c33f768493829822ca4588208142e80c35c709b749c",
+      "horizon": 200,
+      "runs": [
+        "case3-cpu-0-pilot",
+        "retry-3-0-128-cuda"
+      ]
+    },
+    {
+      "case": 3,
+      "condition": "Control",
+      "start_hash": "04358b1c24a12d38dce8e1b887ecbe288c9704c8fe8775ee159f0efc1b98607e",
+      "horizon": 200,
+      "runs": [
+        "case3-cpu-4-rep2",
+        "case3-cuda-4-full",
+        "retry-3-4-10000-cuda"
+      ]
+    },
+    {
+      "case": 3,
+      "condition": "APC+RAS+PTEN+P53",
+      "start_hash": "ab774d54b216686b5ccbf98b15d9bb38b98cf2685de3594236484c83c986c791",
+      "horizon": 200,
+      "runs": [
+        "case3-cpu-8",
+        "case3-cuda-8",
+        "case3-direct-anf-8"
+      ]
+    },
+    {
+      "case": 4,
+      "condition": "HCT-116 AKT inhibition",
+      "start_hash": "b402c7fff5b67a5acaf45e493870fd4cbf51922645c5b55f21afdf21576e5466",
+      "horizon": 200,
+      "runs": [
+        "case4-cpu-0-pilot",
+        "retry-4-0-128-cuda"
+      ]
+    },
+    {
+      "case": 4,
+      "condition": "HCT-116 AKT inhibition",
+      "start_hash": "beafe0c4650b8a616548fafd139cadd2ac308a4aff4f99a9d6b96d00ac644a4c",
+      "horizon": 200,
+      "runs": [
+        "case4-cpu-0-rep2",
+        "case4-cuda-0-full"
+      ]
+    },
+    {
+      "case": 4,
+      "condition": "HCT-116 Control",
+      "start_hash": "beafe0c4650b8a616548fafd139cadd2ac308a4aff4f99a9d6b96d00ac644a4c",
+      "horizon": 200,
+      "runs": [
+        "case4-cpu-3-rep2",
+        "retry-4-3-10000-cuda"
+      ]
+    },
+    {
+      "case": 4,
+      "condition": "HCT-116 AKT inhibition",
+      "start_hash": "627af69b086cb0e7ace53beb598df150e26c73a9a15e3f38de094e850d8b6800",
+      "horizon": 200,
+      "runs": [
+        "case4-cpu-8",
+        "case4-cuda-8",
+        "case4-direct-anf-8"
+      ]
+    }
+  ]
+}

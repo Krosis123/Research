@@ -1,5 +1,7 @@
 # What determines the cost of synchronous Boolean attractor search?
 
+The same-host original ATLANTIS comparison and the four original case-study replications are incorporated in the [replication addendum](../atlantis-tison-replication/MANUSCRIPT_UPDATE.md).
+
 ## Abstract
 
 We compare complete fixed-point and bounded-period enumeration, trajectory simulation, rare-basin sampling, statistical estimation and coherent evolution as different operational tasks. The same-host study pairs original regulatory equations and fixed inputs across vector enumeration, Z3, feedback reduction, clingo, AEON, native CUDA, CubeWalkers and simulated quantum circuits. Independent solvers agree on 165 complete model-period witness sets. Synthetic controls with identical node counts show markedly different enumeration costs. Coherent amplification increases discovery probability on rare synthetic basins at a fixed proposal cap, with substantial added phase-oracle work and cold GPU latency. Exact sparse circuit simulation supports a 16-step biological coherent evolution with complete occupied-support verification. Across these workloads, the evidence supports quantum resource and proposal gains under stated assumptions. It establishes no practical quantum advantage.

@@ -1,0 +1,68 @@
+{
+  "case": 2,
+  "mode": "cuda",
+  "condition_index": 0,
+  "replicate": 2,
+  "horizon": 200,
+  "passes": [
+    {
+      "seconds": 0.320742752000001,
+      "circuits": 0
+    },
+    {
+      "seconds": 0.31652658699999847,
+      "circuits": 0
+    }
+  ],
+  "condition": "Control",
+  "starts": 65536,
+  "variables": 16,
+  "initial_sha256": "0ffb43de6642f158fac83915385241ff8c0db1e46b845aa3bf8f7aad2138a837",
+  "fixed_inputs": {},
+  "input_loading_s": 0.011803469999996707,
+  "circuits": 0,
+  "budget": 40000,
+  "gpu_seconds": 0.0,
+  "max_output_probability_error": 0.0,
+  "cpu_rss_first_bytes": 120893440,
+  "cpu_rss_peak_bytes": 506785792,
+  "gpu_used_first_mib": 1768,
+  "gpu_used_peak_mib": 1999,
+  "preparation_s": 0.518406290999998,
+  "translation_s": 0.009900504999997395,
+  "peak_process_rss_mib": 499.56640625,
+  "gpu_pool_reserved_bytes": 141387776,
+  "attractors": [
+    {
+      "states": [
+        "0010010011010100"
+      ],
+      "period": 1,
+      "count": 65536,
+      "fate": "Proliferation"
+    }
+  ],
+  "attractor_count": 1,
+  "unresolved": 0,
+  "fate_counts": {
+    "Proliferation": 65536
+  },
+  "fate_fractions_all": {
+    "Proliferation": 1.0
+  },
+  "fate_fractions_resolved": {
+    "Proliferation": 1.0
+  },
+  "transients": {
+    "0": 1,
+    "1": 341,
+    "2": 6425,
+    "3": 15284,
+    "4": 18204,
+    "5": 23899,
+    "6": 1382
+  },
+  "status": "complete",
+  "process_wall_s": 1.8681167100000025,
+  "cpu_s": 1.465369248
+}

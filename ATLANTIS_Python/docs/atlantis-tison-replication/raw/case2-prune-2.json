@@ -1,0 +1,115 @@
+{
+  "case": 2,
+  "mode": "prob-prune",
+  "condition_index": 2,
+  "replicate": 2,
+  "horizon": 200,
+  "passes": [
+    {
+      "seconds": 0.3501415340000005
+    }
+  ],
+  "condition": "Wip1 KD",
+  "starts": 65536,
+  "variables": 16,
+  "initial_sha256": "0ffb43de6642f158fac83915385241ff8c0db1e46b845aa3bf8f7aad2138a837",
+  "fixed_inputs": {},
+  "input_loading_s": 0.021350574000001288,
+  "analyzed_states": 1686,
+  "iterations": 11,
+  "historical_stop": true,
+  "flux_residual_inf": 4.2299497238218464e-14,
+  "probability_mass": 0.9999999999999994,
+  "transition_bytes": 22740768,
+  "mass_by_fate": {
+    "unclassified": 6.615848386956011e-08,
+    "Proliferation": 0.9999544513431442,
+    "Senescence": 4.548249808831634e-05,
+    "Apoptosis": 2.8317866540434386e-13
+  },
+  "top_states": [
+    {
+      "bits": "0010010011010100",
+      "probability": 0.9998180782674454,
+      "fate": "Proliferation"
+    },
+    {
+      "bits": "0111010011010100",
+      "probability": 4.547011645825392e-05,
+      "fate": "Senescence"
+    },
+    {
+      "bits": "0000010011010100",
+      "probability": 4.5434954353591073e-05,
+      "fate": "Proliferation"
+    },
+    {
+      "bits": "0011010011010100",
+      "probability": 4.539373692582774e-05,
+      "fate": "Proliferation"
+    },
+    {
+      "bits": "0010010001010100",
+      "probability": 4.539167062213299e-05,
+      "fate": "Proliferation"
+    },
+    {
+      "bits": "0010010011010000",
+      "probability": 9.279526005418839e-08,
+      "fate": "Proliferation"
+    },
+    {
+      "bits": "0010010011010101",
+      "probability": 5.1608819690300605e-08,
+      "fate": ""
+    },
+    {
+      "bits": "0010010011010110",
+      "probability": 4.7446176807144144e-08,
+      "fate": "Proliferation"
+    },
+    {
+      "bits": "0010010010010100",
+      "probability": 8.293200999588611e-09,
+      "fate": ""
+    },
+    {
+      "bits": "0101010011010100",
+      "probability": 4.122394061532452e-09,
+      "fate": "Senescence"
+    },
+    {
+      "bits": "0011010111010100",
+      "probability": 4.115748702720721e-09,
+      "fate": ""
+    },
+    {
+      "bits": "0010010111010000",
+      "probability": 2.1058315602886565e-09,
+      "fate": ""
+    },
+    {
+      "bits": "0111010011000100",
+      "probability": 2.064340089341888e-09,
+      "fate": "Senescence"
+    },
+    {
+      "bits": "0111010011110100",
+      "probability": 2.0643400785038965e-09,
+      "fate": "Senescence"
+    },
+    {
+      "bits": "0000010001010100",
+      "probability": 2.0627437576548913e-09,
+      "fate": "Proliferation"
+    },
+    {
+      "bits": "0110010011010100",
+      "probability": 2.0626523604259387e-09,
+      "fate": "Senescence"
+    }
+  ],
+  "status": "complete",
+  "process_wall_s": 0.3741151770000002,
+  "cpu_s": 0.353498063
+}

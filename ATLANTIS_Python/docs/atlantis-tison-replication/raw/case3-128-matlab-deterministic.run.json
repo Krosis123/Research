@@ -1,0 +1,7 @@
+{
+  "mode": "deterministic",
+  "timeout_s": 125,
+  "status": "matlab_returned",
+  "max_rss_mib": 9,
+  "process_wall_s": 72.5914866
+}

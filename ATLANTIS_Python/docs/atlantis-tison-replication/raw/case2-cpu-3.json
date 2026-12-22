@@ -1,0 +1,88 @@
+{
+  "case": 2,
+  "mode": "cpu",
+  "condition_index": 3,
+  "replicate": 2,
+  "horizon": 200,
+  "passes": [
+    {
+      "seconds": 0.2595207169999991
+    }
+  ],
+  "condition": "Nutlin + Wip KD",
+  "starts": 65536,
+  "variables": 16,
+  "initial_sha256": "0ffb43de6642f158fac83915385241ff8c0db1e46b845aa3bf8f7aad2138a837",
+  "fixed_inputs": {},
+  "input_loading_s": 0.02059536400000006,
+  "attractors": [
+    {
+      "states": [
+        "0110010011010011"
+      ],
+      "period": 1,
+      "count": 29651,
+      "fate": "Apoptosis"
+    },
+    {
+      "states": [
+        "0110010011010100"
+      ],
+      "period": 1,
+      "count": 28057,
+      "fate": "Senescence"
+    },
+    {
+      "states": [
+        "0110010110010011"
+      ],
+      "period": 1,
+      "count": 7576,
+      "fate": "Apoptosis"
+    },
+    {
+      "states": [
+        "0110010110010100"
+      ],
+      "period": 1,
+      "count": 130,
+      "fate": "Senescence"
+    },
+    {
+      "states": [
+        "0110010110010110"
+      ],
+      "period": 1,
+      "count": 122,
+      "fate": "Senescence"
+    }
+  ],
+  "attractor_count": 5,
+  "unresolved": 0,
+  "fate_counts": {
+    "Apoptosis": 37227,
+    "Senescence": 28309
+  },
+  "fate_fractions_all": {
+    "Apoptosis": 0.5680389404296875,
+    "Senescence": 0.4319610595703125
+  },
+  "fate_fractions_resolved": {
+    "Apoptosis": 0.5680389404296875,
+    "Senescence": 0.4319610595703125
+  },
+  "transients": {
+    "0": 5,
+    "1": 921,
+    "2": 6219,
+    "3": 10807,
+    "4": 13190,
+    "5": 9698,
+    "6": 3584,
+    "7": 19466,
+    "8": 1646
+  },
+  "status": "complete",
+  "process_wall_s": 0.2879746359999995,
+  "cpu_s": 0.267513866
+}

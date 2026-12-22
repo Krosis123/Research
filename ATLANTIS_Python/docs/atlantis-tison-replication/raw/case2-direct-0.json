@@ -1,0 +1,267 @@
+{
+  "case": 2,
+  "mode": "direct-packed",
+  "condition_index": 0,
+  "replicate": 2,
+  "horizon": 200,
+  "passes": [
+    {
+      "seconds": 66.982927896,
+      "circuits": 3439
+    }
+  ],
+  "condition": "Control",
+  "starts": 65536,
+  "variables": 16,
+  "initial_sha256": "0ffb43de6642f158fac83915385241ff8c0db1e46b845aa3bf8f7aad2138a837",
+  "fixed_inputs": {},
+  "input_loading_s": 0.012099839000001111,
+  "circuits": 3439,
+  "budget": 40000,
+  "gpu_seconds": 59.80345858599984,
+  "max_output_probability_error": 0.0,
+  "compilation_seconds": 0.07623237800000027,
+  "max_wires": 14,
+  "compiled_gates": 1446,
+  "compiled_cx": 17,
+  "compiled_mcx": 328,
+  "compiled_gate_types": {
+    "mcx": 328,
+    "ccx": 21,
+    "cx": 17,
+    "x": 1080
+  },
+  "compiled_max_depth": 662,
+  "gpu_rules": [
+    "v1",
+    "v3",
+    "v7",
+    "v11",
+    "v4",
+    "v13",
+    "v14",
+    "v15",
+    "v0",
+    "v10",
+    "v9",
+    "v5",
+    "v6",
+    "v8",
+    "v12",
+    "v2"
+  ],
+  "direct_prepare_seconds": 6.789814367999853,
+  "gpu_submit_seconds": 0.0218612339998856,
+  "gpu_experiments_by_width": {
+    "14": {
+      "circuits": 1338,
+      "reported_seconds": 4.727931350999989,
+      "timed": 1338,
+      "reported_memory_mib": 1
+    },
+    "11": {
+      "circuits": 1645,
+      "reported_seconds": 36.704882705000024,
+      "timed": 1645,
+      "reported_memory_mib": 1
+    },
+    "10": {
+      "circuits": 444,
+      "reported_seconds": 1.3409729579999998,
+      "timed": 444,
+      "reported_memory_mib": 1
+    },
+    "12": {
+      "circuits": 5,
+      "reported_seconds": 0.013700664999999997,
+      "timed": 5,
+      "reported_memory_mib": 1
+    },
+    "7": {
+      "circuits": 2,
+      "reported_seconds": 0.005506816,
+      "timed": 2,
+      "reported_memory_mib": 1
+    },
+    "3": {
+      "circuits": 1,
+      "reported_seconds": 0.001911221,
+      "timed": 1,
+      "reported_memory_mib": 1
+    },
+    "4": {
+      "circuits": 1,
+      "reported_seconds": 0.002826262,
+      "timed": 1,
+      "reported_memory_mib": 1
+    },
+    "9": {
+      "circuits": 1,
+      "reported_seconds": 0.003293533,
+      "timed": 1,
+      "reported_memory_mib": 1
+    },
+    "5": {
+      "circuits": 2,
+      "reported_seconds": 0.004788814,
+      "timed": 2,
+      "reported_memory_mib": 1
+    }
+  },
+  "metadata": {
+    "time_taken": 0.004209776,
+    "num_bind_params": 1,
+    "parallel_state_update": 1,
+    "parallel_shots": 1,
+    "required_memory_mb": 1,
+    "input_qubit_map": [
+      [
+        13,
+        13
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        5,
+        5
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        7,
+        7
+      ],
+      [
+        8,
+        8
+      ],
+      [
+        9,
+        9
+      ],
+      [
+        10,
+        10
+      ],
+      [
+        11,
+        11
+      ],
+      [
+        12,
+        12
+      ]
+    ],
+    "max_gpu_memory_mb": 8187,
+    "method": "statevector",
+    "device": "GPU",
+    "num_qubits": 14,
+    "active_input_qubits": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "num_clbits": 0,
+    "remapped_qubits": false,
+    "cuStateVec_enable": true,
+    "runtime_parameter_bind": false,
+    "max_memory_mb": 4096,
+    "target_gpus": [
+      0
+    ],
+    "noise": "ideal",
+    "measure_sampling": true,
+    "batched_shots_optimization": false,
+    "result_subtypes": {
+      "group_0": "average"
+    },
+    "result_types": {
+      "group_0": "save_probabilities"
+    },
+    "fusion": {
+      "applied": false,
+      "max_fused_qubits": 5,
+      "threshold": 14,
+      "enabled": true
+    }
+  },
+  "gpu_jobs": 220,
+  "largest_gpu_batch": 16,
+  "local_group_instances": 3472,
+  "max_submitted_wires": 14,
+  "direct_decode_seconds": 0.1553139080000676,
+  "host_probability_bytes": 247424,
+  "classical_fallback_rules": 0,
+  "cpu_rss_first_bytes": 120983552,
+  "cpu_rss_peak_bytes": 669933568,
+  "gpu_used_first_mib": 1768,
+  "gpu_used_peak_mib": 1977,
+  "preparation_s": 0.472264636999995,
+  "translation_s": 0.010808456999995997,
+  "peak_process_rss_mib": 637.3828125,
+  "gpu_pool_reserved_bytes": null,
+  "attractors": [
+    {
+      "states": [
+        "0010010011010100"
+      ],
+      "period": 1,
+      "count": 65536,
+      "fate": "Proliferation"
+    }
+  ],
+  "attractor_count": 1,
+  "unresolved": 0,
+  "fate_counts": {
+    "Proliferation": 65536
+  },
+  "fate_fractions_all": {
+    "Proliferation": 1.0
+  },
+  "fate_fractions_resolved": {
+    "Proliferation": 1.0
+  },
+  "transients": {
+    "0": 1,
+    "1": 341,
+    "2": 6425,
+    "3": 15284,
+    "4": 18204,
+    "5": 23899,
+    "6": 1382
+  },
+  "status": "complete",
+  "process_wall_s": 68.246515821,
+  "cpu_s": 63.280390505999996
+}

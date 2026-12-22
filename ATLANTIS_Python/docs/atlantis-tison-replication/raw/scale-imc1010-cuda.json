@@ -1,0 +1,58 @@
+{
+  "mode": "cuda",
+  "model": "imc1010v1.bnet",
+  "starts": 8,
+  "horizon": 8,
+  "passes": [
+    {
+      "seconds": 0.0010222380000186604,
+      "circuits": 0
+    },
+    {
+      "seconds": 0.0007590669999899546,
+      "circuits": 0
+    }
+  ],
+  "model_sha256": "bb897e2752da0ec9c7b875018d5c32fe4ffafe098cf69adaadb8a98241c676d1",
+  "n": 720,
+  "fixed_inputs": 137,
+  "rules": 583,
+  "start_hash": "bcfc40684b6a4306bf2f16ac47ac71cad96b981c4107d1cf4f2afecb59445158",
+  "preparation_s": 0.5087863309998966,
+  "circuits": 0,
+  "budget": 50000,
+  "gpu_seconds": 0.0,
+  "max_output_probability_error": 0.0,
+  "cpu_rss_first_bytes": 116629504,
+  "cpu_rss_peak_bytes": 299687936,
+  "gpu_used_first_mib": 1672,
+  "gpu_used_peak_mib": 1674,
+  "status": "complete",
+  "trace_hash": "8de33acac3688dea82f817ff927a2a9655ebb05f625ab2bd5a7103092ab38a1f",
+  "result": {
+    "cycles": [
+      {
+        "orbit": [
+          "ff007fdf3fd0c10011f5eff001007ffe40f067fc40fe8008c0c0df8083800880c1fffff11ffef039e1807e407bdb1209e07d401087e00341a4000407ffae048c799c0210101f1e036043807000230e8000002000000000010200"
+        ],
+        "period": 1,
+        "starts": 8
+      }
+    ],
+    "transient_lengths": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      3,
+      4
+    ],
+    "unresolved": 0
+  },
+  "gpu_pool_reserved_bytes": 71680,
+  "wall_s": 0.6274573159998909,
+  "cpu_s": 0.21824152799999996,
+  "peak_process_rss_mib": 432.1796875
+}

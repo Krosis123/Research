@@ -1,0 +1,10 @@
+{
+  "wall_seconds": 0.0632331,
+  "cpu_seconds": 0.0625,
+  "input_setup_seconds": 0.0235234,
+  "starts": 2048.0,
+  "status": "failed_or_censored",
+  "mode": "prune",
+  "matlab_version": "9.0.0.341360 (R2016a)",
+  "reason": "Error using replicate_atlantis_matlab (line 74)\nTransition stage failed\n"
+}

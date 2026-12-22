@@ -1,0 +1,10 @@
+{
+  "wall_seconds": 3.1151731,
+  "cpu_seconds": 2.21875,
+  "input_setup_seconds": 0.3012827,
+  "starts": 2048.0,
+  "status": "failed_or_censored",
+  "mode": "deterministic",
+  "matlab_version": "9.0.0.341360 (R2016a)",
+  "reason": "Error using replicate_atlantis_matlab (line 49)\nThe historical deterministic kernel returned failure\n"
+}

@@ -1,0 +1,18 @@
+{
+  "case": 2,
+  "mode": "prob-archived",
+  "condition_index": 4,
+  "replicate": 2,
+  "horizon": 200,
+  "passes": [],
+  "condition": "Etoposide + Control",
+  "starts": 65536,
+  "variables": 16,
+  "initial_sha256": "0ffb43de6642f158fac83915385241ff8c0db1e46b845aa3bf8f7aad2138a837",
+  "fixed_inputs": {},
+  "input_loading_s": 0.025921922999998515,
+  "status": "failed_or_censored",
+  "reason": "MemoryError: Exact transition matrix exceeds configured memory limit. Choose fewer states or pruning explicitly.",
+  "process_wall_s": 0.26973035499999654,
+  "cpu_s": 0.171216941
+}

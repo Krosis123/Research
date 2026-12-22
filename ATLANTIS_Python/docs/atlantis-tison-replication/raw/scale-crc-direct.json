@@ -1,0 +1,17 @@
+{
+  "mode": "direct",
+  "model": "crc.bnet",
+  "starts": 8,
+  "horizon": 8,
+  "passes": [],
+  "model_sha256": "9d678c7e3a2ccdd747394b9309c97897b70550e63e5252aa8e4c98ddbfe3067a",
+  "n": 201,
+  "fixed_inputs": 17,
+  "rules": 184,
+  "start_hash": "72a54413c1371bf6f6dd66c0a1b361981ccc9458644fa83aa4c219f970d098d3",
+  "status": "failed_or_censored",
+  "reason": "ValueError: Strict quantum plan rejected: ['Partial classical regulatory evaluation is prohibited'], 2 fallback rules",
+  "wall_s": 1.0225775160000694,
+  "cpu_s": 0.6361284229999999,
+  "peak_process_rss_mib": 195.62890625
+}

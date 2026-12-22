@@ -1,0 +1,7 @@
+{
+  "case": 2,
+  "condition": 7,
+  "horizon": 16,
+  "status": "failed_or_censored",
+  "reason": "ValueError: Sparse statevector exceeds the bounded gate/application work limit"
+}

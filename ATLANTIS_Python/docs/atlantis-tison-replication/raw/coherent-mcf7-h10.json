@@ -1,0 +1,77 @@
+{
+  "case": 2,
+  "condition": "Etoposide + Nutlin + Wip KD",
+  "horizon": 10,
+  "status": "complete",
+  "wires": 176,
+  "independent_initial_wires": 16,
+  "logical_writer_gates": 10089,
+  "logical_writer_depth": 8887,
+  "profile": {
+    "slice_widths": [
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16
+    ],
+    "step_gates": [
+      531,
+      531,
+      531,
+      531,
+      531,
+      531,
+      531,
+      531,
+      531,
+      531
+    ],
+    "midpoint_peak": 144,
+    "rule_scratch": 0,
+    "root_split": 1,
+    "initial_dependencies": 16
+  },
+  "execution": {
+    "device": "GPU",
+    "device_id": 0,
+    "method": "exact sparse statevector",
+    "support": 65536,
+    "index_words": 3,
+    "memory_estimate_bytes": 11253132,
+    "pool_reserved_bytes": 5500416,
+    "norm": 1.0,
+    "terminal_sample_indices": [],
+    "preparation_seconds": 0.23146131800000092,
+    "gate_execution_seconds": [
+      0.11565619600000332,
+      0.013402304000003085
+    ],
+    "readback_seconds": 0.0015295460000004368
+  },
+  "setup_s": 0.3460960959999966,
+  "amplitudes_checked": 65536,
+  "max_amplitude_error": 1.9135106236677394e-18,
+  "terminal_basin_counts": [
+    11838,
+    6240,
+    35271,
+    11797,
+    390
+  ],
+  "reference_basin_counts": [
+    11838,
+    6240,
+    35271,
+    11797,
+    390
+  ],
+  "terminal_states_not_on_attractor": 0,
+  "all_basin_counts_match": true
+}

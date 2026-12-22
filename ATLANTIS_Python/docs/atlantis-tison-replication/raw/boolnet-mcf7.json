@@ -1,0 +1,41 @@
+{
+  "status": "complete",
+  "mode": "BoolNet",
+  "version": "2.1.9",
+  "starts": 65536,
+  "variables": 16,
+  "preparation_s": 0.263,
+  "passes": [
+    {
+      "seconds": 0.006
+    }
+  ],
+  "attractors": [
+    {
+      "states": "1110010011010011",
+      "period": 1,
+      "count": 11838
+    },
+    {
+      "states": "1110010110010011",
+      "period": 1,
+      "count": 35271
+    },
+    {
+      "states": "1110010011010100",
+      "period": 1,
+      "count": 6240
+    },
+    {
+      "states": "1110010110110100",
+      "period": 1,
+      "count": 11797
+    },
+    {
+      "states": "1110010110110110",
+      "period": 1,
+      "count": 390
+    }
+  ],
+  "unresolved": 0
+}

@@ -1,0 +1,115 @@
+{
+  "case": 1,
+  "mode": "cpu",
+  "condition_index": 0,
+  "replicate": 2,
+  "horizon": 200,
+  "passes": [
+    {
+      "seconds": 0.011931799992453307
+    },
+    {
+      "seconds": 0.010052799989352934
+    }
+  ],
+  "condition": "Yeast",
+  "starts": 2048,
+  "variables": 11,
+  "initial_sha256": "451d9bb0193825db32e969ca13b2f8228344c34889851550f7c4b82ebe333c8d",
+  "fixed_inputs": {},
+  "input_loading_s": 0.0005960999988019466,
+  "attractors": [
+    {
+      "states": [
+        "00000000000"
+      ],
+      "period": 1,
+      "count": 7,
+      "fate": "unclassified"
+    },
+    {
+      "states": [
+        "00000000100"
+      ],
+      "period": 1,
+      "count": 9,
+      "fate": "unclassified"
+    },
+    {
+      "states": [
+        "00001000000"
+      ],
+      "period": 1,
+      "count": 1,
+      "fate": "unclassified"
+    },
+    {
+      "states": [
+        "00001000100"
+      ],
+      "period": 1,
+      "count": 1764,
+      "fate": "Stationary G1 phase"
+    },
+    {
+      "states": [
+        "00110000000"
+      ],
+      "period": 1,
+      "count": 151,
+      "fate": "unclassified"
+    },
+    {
+      "states": [
+        "01000000100"
+      ],
+      "period": 1,
+      "count": 7,
+      "fate": "unclassified"
+    },
+    {
+      "states": [
+        "01001000100"
+      ],
+      "period": 1,
+      "count": 109,
+      "fate": "unclassified"
+    }
+  ],
+  "attractor_count": 7,
+  "unresolved": 0,
+  "fate_counts": {
+    "unclassified": 284,
+    "Stationary G1 phase": 1764
+  },
+  "fate_fractions_all": {
+    "unclassified": 0.138671875,
+    "Stationary G1 phase": 0.861328125
+  },
+  "fate_fractions_resolved": {
+    "unclassified": 0.138671875,
+    "Stationary G1 phase": 0.861328125
+  },
+  "transients": {
+    "0": 7,
+    "1": 22,
+    "2": 41,
+    "3": 66,
+    "4": 417,
+    "5": 146,
+    "6": 95,
+    "7": 313,
+    "8": 320,
+    "9": 169,
+    "10": 53,
+    "11": 29,
+    "12": 84,
+    "13": 128,
+    "14": 146,
+    "15": 9,
+    "16": 3
+  },
+  "status": "complete",
+  "process_wall_s": 0.02480650000507012,
+  "cpu_s": 0.015625
+}

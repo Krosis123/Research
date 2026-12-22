@@ -1,0 +1,58 @@
+{
+  "mode": "vector",
+  "model": "ecoli-924-aerobic-glucose.bnet",
+  "starts": 8,
+  "horizon": 8,
+  "passes": [
+    {
+      "seconds": 0.024742678999928103,
+      "circuits": 0
+    },
+    {
+      "seconds": 0.026125521000039953,
+      "circuits": 0
+    }
+  ],
+  "model_sha256": "367856fad5b0b9a361b51791b544371469a2eeaa9ecf7c7ff2668ff1b0e7308a",
+  "n": 1087,
+  "fixed_inputs": 152,
+  "rules": 935,
+  "start_hash": "7ec443e682847f27aec037fab173ed4a169f397e24990f387b3e418faba3cb4f",
+  "preparation_s": 6.33600006949564e-06,
+  "circuits": 0,
+  "budget": 50000,
+  "gpu_seconds": 0.0,
+  "max_output_probability_error": 0.0,
+  "cpu_rss_first_bytes": 116895744,
+  "cpu_rss_peak_bytes": 117051392,
+  "gpu_used_first_mib": null,
+  "gpu_used_peak_mib": null,
+  "status": "complete",
+  "trace_hash": "d0c10504709bca784d3159ec90b0381e63e8fc7cc84e1be8a64b69f9f2606976",
+  "result": {
+    "cycles": [
+      {
+        "orbit": [
+          "e7087fdf3fd0c10011f5ee00011fff1f40b067fc40ff801dc0c0df8083800880c1fffff11ffef03ee1807e407bdb1271e07da10843f001a0d2000203ffd702463cce01c8080f8f010a0c0627f04008174d8c1000080841fffefd0300803066007ff8000133e6b43b141fdf7c970d80002c0200010c028043002308801000200600418008401c6094"
+        ],
+        "period": 1,
+        "starts": 8
+      }
+    ],
+    "transient_lengths": [
+      4,
+      4,
+      4,
+      4,
+      3,
+      3,
+      4,
+      3
+    ],
+    "unresolved": 0
+  },
+  "gpu_pool_reserved_bytes": null,
+  "wall_s": 0.18581669099989995,
+  "cpu_s": 0.129497462,
+  "peak_process_rss_mib": 111.8515625
+}

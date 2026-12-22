@@ -1,0 +1,50 @@
+{
+  "mode": "vector",
+  "model": "big_model.bnet",
+  "starts": 8,
+  "horizon": 8,
+  "passes": [
+    {
+      "seconds": 0.03540114800000538,
+      "circuits": 0
+    },
+    {
+      "seconds": 0.03487742100003288,
+      "circuits": 0
+    }
+  ],
+  "model_sha256": "9daed797b2040d48640a3e0985c3bbdba5ce610d2e3287039a47baa1eef79323",
+  "n": 760,
+  "fixed_inputs": 65,
+  "rules": 695,
+  "start_hash": "39d90e5a1c3793107d6af6e609c70f8b06725469177713cd91d70d02a302db7e",
+  "preparation_s": 5.2430000323511194e-06,
+  "circuits": 0,
+  "budget": 50000,
+  "gpu_seconds": 0.0,
+  "max_output_probability_error": 0.0,
+  "cpu_rss_first_bytes": 118591488,
+  "cpu_rss_peak_bytes": 118706176,
+  "gpu_used_first_mib": null,
+  "gpu_used_peak_mib": null,
+  "status": "complete",
+  "trace_hash": "8f865a474f6e294c360353d6ba4eb808846fd0a2605ccfb407638a771e5fe929",
+  "result": {
+    "cycles": [],
+    "transient_lengths": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "unresolved": 8
+  },
+  "gpu_pool_reserved_bytes": null,
+  "wall_s": 0.15328465700008564,
+  "cpu_s": 0.14697615099999994,
+  "peak_process_rss_mib": 113.09375
+}

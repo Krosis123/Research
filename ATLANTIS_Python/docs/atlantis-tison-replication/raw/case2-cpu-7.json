@@ -1,0 +1,90 @@
+{
+  "case": 2,
+  "mode": "cpu",
+  "condition_index": 7,
+  "replicate": 2,
+  "horizon": 200,
+  "passes": [
+    {
+      "seconds": 0.2793827400000026
+    }
+  ],
+  "condition": "Etoposide + Nutlin + Wip KD",
+  "starts": 65536,
+  "variables": 16,
+  "initial_sha256": "0ffb43de6642f158fac83915385241ff8c0db1e46b845aa3bf8f7aad2138a837",
+  "fixed_inputs": {},
+  "input_loading_s": 0.020821297000001238,
+  "attractors": [
+    {
+      "states": [
+        "1110010011010011"
+      ],
+      "period": 1,
+      "count": 11838,
+      "fate": "Apoptosis"
+    },
+    {
+      "states": [
+        "1110010011010100"
+      ],
+      "period": 1,
+      "count": 6240,
+      "fate": "Senescence"
+    },
+    {
+      "states": [
+        "1110010110010011"
+      ],
+      "period": 1,
+      "count": 35271,
+      "fate": "Apoptosis"
+    },
+    {
+      "states": [
+        "1110010110110100"
+      ],
+      "period": 1,
+      "count": 11797,
+      "fate": "Senescence"
+    },
+    {
+      "states": [
+        "1110010110110110"
+      ],
+      "period": 1,
+      "count": 390,
+      "fate": "Senescence"
+    }
+  ],
+  "attractor_count": 5,
+  "unresolved": 0,
+  "fate_counts": {
+    "Apoptosis": 47109,
+    "Senescence": 18427
+  },
+  "fate_fractions_all": {
+    "Apoptosis": 0.7188262939453125,
+    "Senescence": 0.2811737060546875
+  },
+  "fate_fractions_resolved": {
+    "Apoptosis": 0.7188262939453125,
+    "Senescence": 0.2811737060546875
+  },
+  "transients": {
+    "0": 5,
+    "1": 568,
+    "2": 5217,
+    "3": 10979,
+    "4": 13560,
+    "5": 16569,
+    "6": 6154,
+    "7": 8113,
+    "8": 2604,
+    "9": 981,
+    "10": 786
+  },
+  "status": "complete",
+  "process_wall_s": 0.30652576600000003,
+  "cpu_s": 0.29131669899999996
+}

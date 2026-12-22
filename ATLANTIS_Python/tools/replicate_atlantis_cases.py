@@ -147,13 +147,25 @@ def table(model, index):
     return sources, values
 
 
-def write_bnet(model, path):
+def write_bnet(model, path, anf=False):
     names = [f"v{i}" for i in range(model.n)]
     fixed = {names[model.index(k)]: v for k, v in model.clamped.items()}
+    compiled = None
+    if anf:
+        from atlantis.quantum.adapter import QuantumNetwork
+        compiled = QuantumNetwork(model).rules
     lines = ["targets,factors"]
     for i, name in enumerate(names):
         if name in fixed:
             lines.append(f"{name}, {fixed[name]}")
+            continue
+        if compiled:
+            rule = compiled[i]
+            monomials = []
+            for mask in rule.anf_terms:
+                factors = [names[g] for j,g in enumerate(rule.inputs) if mask & (1<<j)]
+                monomials.append("(" + " & ".join(factors) + ")" if factors else "1")
+            lines.append(f"{name}, " + (" ^ ".join(monomials) if monomials else "0"))
             continue
         sources, values = table(model, i)
         if np.all(values == values[0]):
@@ -168,7 +180,7 @@ def write_bnet(model, path):
     return fixed
 
 
-def accelerated(spec, output, arm, horizon, repeat):
+def accelerated(spec, output, arm, horizon, repeat, anf):
     import resource
     from benchmark_attractor_trajectories import build
     from benchmark_bnet_competitive import Monitor
@@ -177,7 +189,7 @@ def accelerated(spec, output, arm, horizon, repeat):
     with TemporaryDirectory() as tmp:
         path = Path(tmp) / "network.bnet"
         clock = perf_counter()
-        fixed = write_bnet(spec.model, path)
+        fixed = write_bnet(spec.model, path, anf)
         bnet = load_bnet(path)
         # Preserve even unreferenced archival coordinates in the comparison.
         # The executor treats these known constant targets as clamps.
@@ -319,6 +331,7 @@ def main():
     parser.add_argument("--starts", type=int, default=0)
     parser.add_argument("--repeat", type=int, choices=(1,2), default=1)
     parser.add_argument("--horizon", type=int, default=200)
+    parser.add_argument("--anf-export",action="store_true",help="Reuse the truth-table ANF adapter")
     args = parser.parse_args()
     record = dict(case=args.case, mode=args.mode, condition_index=args.condition, replicate=args.replicate,
                   horizon=args.horizon, passes=[])
@@ -330,9 +343,10 @@ def main():
             matlab_input(spec,args.output)
             return
         if args.mode == "boolnet-input":
-            write_bnet(spec.model,args.output)
+            write_bnet(spec.model,args.output,args.anf_export)
             return
         record.update(condition=spec.condition, starts=len(spec.states), variables=spec.model.n,
+                      bnet_export="ANF" if args.anf_export else "DNF",
                       initial_sha256=sha256(spec.states.tobytes()).hexdigest(),
                       fixed_inputs=spec.model.clamped, input_loading_s=perf_counter()-before)
         if args.mode.startswith("prob-"):
@@ -344,7 +358,7 @@ def main():
                     cycles, transients = signatures(spec.model,spec.states,spec.model.step,args.horizon)
                     record["passes"].append(dict(seconds=perf_counter()-clock))
             else:
-                cycles, transients = accelerated(spec,record,args.mode,args.horizon,args.repeat)
+                cycles, transients = accelerated(spec,record,args.mode,args.horizon,args.repeat,args.anf_export)
             record.update(check_cycles(spec.model,cycles,load_fate_logic(spec.fate_path,spec.model),len(spec.states)),
                           transients=dict(transients))
         record["status"] = "complete"
@@ -352,6 +366,12 @@ def main():
         record.update(status="failed_or_censored", reason=f"{type(error).__name__}: {error}")
         if args.mode in ("matlab-input", "boolnet-input"):
             raise
+    try:
+        import resource
+    except ImportError:
+        pass
+    else:
+        record.setdefault("peak_process_rss_mib",resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024)
     record.update(process_wall_s=perf_counter()-before,cpu_s=process_time()-cpu)
     with args.output.open("x", encoding="utf-8") as out:
         json.dump(record,out,indent=2)

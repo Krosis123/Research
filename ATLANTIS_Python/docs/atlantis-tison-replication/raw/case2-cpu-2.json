@@ -1,0 +1,51 @@
+{
+  "case": 2,
+  "mode": "cpu",
+  "condition_index": 2,
+  "replicate": 2,
+  "horizon": 200,
+  "passes": [
+    {
+      "seconds": 0.23137226400000088
+    }
+  ],
+  "condition": "Wip1 KD",
+  "starts": 65536,
+  "variables": 16,
+  "initial_sha256": "0ffb43de6642f158fac83915385241ff8c0db1e46b845aa3bf8f7aad2138a837",
+  "fixed_inputs": {},
+  "input_loading_s": 0.03707092299999992,
+  "attractors": [
+    {
+      "states": [
+        "0010010011010100"
+      ],
+      "period": 1,
+      "count": 65536,
+      "fate": "Proliferation"
+    }
+  ],
+  "attractor_count": 1,
+  "unresolved": 0,
+  "fate_counts": {
+    "Proliferation": 65536
+  },
+  "fate_fractions_all": {
+    "Proliferation": 1.0
+  },
+  "fate_fractions_resolved": {
+    "Proliferation": 1.0
+  },
+  "transients": {
+    "0": 1,
+    "1": 395,
+    "2": 6966,
+    "3": 20450,
+    "4": 12988,
+    "5": 23296,
+    "6": 1440
+  },
+  "status": "complete",
+  "process_wall_s": 0.2767731280000003,
+  "cpu_s": 0.242854529
+}

@@ -1,0 +1,103 @@
+{
+  "case": 2,
+  "mode": "cpu",
+  "condition_index": 5,
+  "replicate": 2,
+  "horizon": 200,
+  "passes": [
+    {
+      "seconds": 0.38414977200000067
+    }
+  ],
+  "condition": "Etoposide + Nutlin",
+  "starts": 65536,
+  "variables": 16,
+  "initial_sha256": "0ffb43de6642f158fac83915385241ff8c0db1e46b845aa3bf8f7aad2138a837",
+  "fixed_inputs": {},
+  "input_loading_s": 0.019983827000000787,
+  "attractors": [
+    {
+      "states": [
+        "0011010010010100",
+        "1010010011010100",
+        "1100010011010100",
+        "1101110111110100",
+        "0111110110110100",
+        "0011110110010100"
+      ],
+      "period": 6,
+      "count": 35016,
+      "fate": "Cell Cycle Arrest"
+    },
+    {
+      "states": [
+        "0110110011010011"
+      ],
+      "period": 1,
+      "count": 7866,
+      "fate": "Apoptosis"
+    },
+    {
+      "states": [
+        "0110110011010100"
+      ],
+      "period": 1,
+      "count": 7549,
+      "fate": "Senescence"
+    },
+    {
+      "states": [
+        "0110110110010011"
+      ],
+      "period": 1,
+      "count": 13466,
+      "fate": "Apoptosis"
+    },
+    {
+      "states": [
+        "0110110110010100"
+      ],
+      "period": 1,
+      "count": 1471,
+      "fate": "Senescence"
+    },
+    {
+      "states": [
+        "0110110110010110"
+      ],
+      "period": 1,
+      "count": 168,
+      "fate": "Senescence"
+    }
+  ],
+  "attractor_count": 6,
+  "unresolved": 0,
+  "fate_counts": {
+    "Cell Cycle Arrest": 35016,
+    "Apoptosis": 21332,
+    "Senescence": 9188
+  },
+  "fate_fractions_all": {
+    "Cell Cycle Arrest": 0.5343017578125,
+    "Apoptosis": 0.32550048828125,
+    "Senescence": 0.14019775390625
+  },
+  "fate_fractions_resolved": {
+    "Cell Cycle Arrest": 0.5343017578125,
+    "Apoptosis": 0.32550048828125,
+    "Senescence": 0.14019775390625
+  },
+  "transients": {
+    "0": 11,
+    "1": 689,
+    "2": 7516,
+    "3": 10380,
+    "4": 12567,
+    "5": 16790,
+    "6": 14056,
+    "7": 3527
+  },
+  "status": "complete",
+  "process_wall_s": 0.41395833300000007,
+  "cpu_s": 0.393005362
+}

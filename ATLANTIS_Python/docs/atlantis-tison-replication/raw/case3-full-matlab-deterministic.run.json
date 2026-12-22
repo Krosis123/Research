@@ -1,0 +1,7 @@
+{
+  "mode": "deterministic",
+  "timeout_s": 125,
+  "status": "worker_timeout",
+  "max_rss_mib": 9,
+  "process_wall_s": 125.0989347
+}

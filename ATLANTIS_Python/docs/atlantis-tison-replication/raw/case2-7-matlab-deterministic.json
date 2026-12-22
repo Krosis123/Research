@@ -1,0 +1,52 @@
+{
+  "wall_seconds": 6.7359203,
+  "cpu_seconds": 7.171875,
+  "input_setup_seconds": 0.3326247,
+  "starts": 65536.0,
+  "resolved": 65536.0,
+  "status": "complete",
+  "mode": "deterministic",
+  "matlab_version": "9.0.0.341360 (R2016a)",
+  "attractors": [
+    {
+      "states": [
+        "1110010110010011"
+      ],
+      "period": 1,
+      "basin": 0.5381927490234375,
+      "fate": "Apoptosis"
+    },
+    {
+      "states": [
+        "1110010011010011"
+      ],
+      "period": 1,
+      "basin": 0.180633544921875,
+      "fate": "Apoptosis"
+    },
+    {
+      "states": [
+        "1110010110110100"
+      ],
+      "period": 1,
+      "basin": 0.1800079345703125,
+      "fate": "Senescence"
+    },
+    {
+      "states": [
+        "1110010011010100"
+      ],
+      "period": 1,
+      "basin": 0.09521484375,
+      "fate": "Senescence"
+    },
+    {
+      "states": [
+        "1110010110110110"
+      ],
+      "period": 1,
+      "basin": 0.005950927734375,
+      "fate": "Senescence"
+    }
+  ]
+}

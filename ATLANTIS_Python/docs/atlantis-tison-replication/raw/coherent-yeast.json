@@ -1,0 +1,93 @@
+{
+  "case": 1,
+  "condition": "Yeast",
+  "horizon": 16,
+  "status": "complete",
+  "wires": 187,
+  "independent_initial_wires": 11,
+  "logical_writer_gates": 4092,
+  "logical_writer_depth": 3507,
+  "profile": {
+    "slice_widths": [
+      11,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11
+    ],
+    "step_gates": [
+      132,
+      132,
+      132,
+      132,
+      132,
+      132,
+      132,
+      132,
+      132,
+      132,
+      132,
+      132,
+      132,
+      132,
+      132,
+      132
+    ],
+    "midpoint_peak": 165,
+    "rule_scratch": 0,
+    "root_split": 1,
+    "initial_dependencies": 11
+  },
+  "execution": {
+    "device": "GPU",
+    "device_id": 0,
+    "method": "exact sparse statevector",
+    "support": 2048,
+    "index_words": 3,
+    "memory_estimate_bytes": 639128,
+    "pool_reserved_bytes": 474624,
+    "norm": 0.9999999999999999,
+    "terminal_sample_indices": [],
+    "preparation_seconds": 0.38451227799998833,
+    "gate_execution_seconds": [
+      0.02783449899993684,
+      0.0015048690000867282
+    ],
+    "readback_seconds": 0.000274018000027354
+  },
+  "setup_s": 0.12900620799996432,
+  "amplitudes_checked": 2048,
+  "max_amplitude_error": 8.118338027207749e-18,
+  "terminal_basin_counts": [
+    7,
+    9,
+    1,
+    1764,
+    151,
+    7,
+    109
+  ],
+  "reference_basin_counts": [
+    7,
+    9,
+    1,
+    1764,
+    151,
+    7,
+    109
+  ],
+  "terminal_states_not_on_attractor": 0,
+  "all_basin_counts_match": true
+}
