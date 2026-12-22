@@ -72,31 +72,31 @@ def run_archive(path, settings, *, planning=False, prefix=0):
     if planning:
         return {**plan_bnet(network, settings, archived=True), **context}
     result = run_bnet(network, settings, initial_states=states, verify_transitions=True, archived=True)
+
+    def cycle_key(states, observed):
+        cycle = tuple("".join(map(str, state)) if observed else state for state in states)
+        at = cycle.index(min(cycle))
+        return cycle[at:]+cycle[:at]
+
+    expected = {cycle_key(row["states"], False): row for row in reference["attractors"]}
     for row in result["attractors"]:
         row["fate"] = fate.associate(Attractor(np.asarray(row["states"]), 0).stratified) or "unclassified"
+        original = expected.get(cycle_key(row["states"], True))
+        row["reference_full_cohort_basin_count"] = original["count"] if original else None
     result.update(context)
     if not prefix:
-        def signature(rows, observed):
-            found = {}
-            for row in rows:
-                cycle = (tuple("".join(map(str, state)) for state in row["states"])
-                         if observed else tuple(row["states"]))
-                at = cycle.index(min(cycle))
-                found[cycle[at:]+cycle[:at]] = (
-                    row["sampled_starts" if observed else "count"], row["fate"], row["period"])
-            return found
-
-        observed = signature(result["attractors"], True)
-        expected = signature(reference["attractors"], False)
+        observed = {cycle_key(row["states"], True): (row["sampled_starts"], row["fate"], row["period"])
+                    for row in result["attractors"]}
+        expected = {key: (row["count"], row["fate"], row["period"]) for key, row in expected.items()}
         result["reference_fate_counts"] = reference["fate_counts"]
         result["reference_unresolved"] = reference["unresolved"]
         result["reference_attractors"] = len(expected)
-        result["reference_agreement"] = (
-            all(key in expected and value[0] <= expected[key][0] and value[1:] == expected[key][1:]
-                for key, value in observed.items()))
+        consistent = all(key in expected and value[0] <= expected[key][0] and value[1:] == expected[key][1:]
+                         for key, value in observed.items())
         if result["status"] == "complete":
-            result["reference_agreement"] &= (observed == expected and
-                                              result["unresolved_trajectories"] == reference["unresolved"])
-        if not result["reference_agreement"]:
+            consistent &= (observed == expected and result["unresolved_trajectories"] == reference["unresolved"])
+        result["reference_agreement"] = consistent if result["status"] == "complete" else None
+        result["reference_partial_agreement"] = consistent if observed else None
+        if not consistent:
             raise RuntimeError("Quantum cycle or basin evidence disagrees with the original-rule reference")
     return result

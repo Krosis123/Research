@@ -51,6 +51,10 @@ def save(pdf, out, name, fig):
 def publish(records_dir, previous, out, profile_path=None):
     out.mkdir(parents=True, exist_ok=True)
     records = [dict(load(path), record=path.stem) for path in sorted(records_dir.glob("*.json"))]
+    for row in records:
+        if row["status"] == "censored" and isinstance(row.get("reference_agreement"), bool):
+            row["reference_partial_agreement"] = row["reference_agreement"] if row.get("attractors") else None
+            row["reference_agreement"] = None
     profiles = load(profile_path) if profile_path else []
     full = [r for r in records if r["record"].startswith("full-")]
     extra = [r for r in records if r["record"].startswith("extra-")]
@@ -131,7 +135,7 @@ def publish(records_dir, previous, out, profile_path=None):
               "completed_cohort_updates", "verified_transition_rows", "unresolved_trajectories", "circuits", "gpu_jobs",
               "local_group_instances", "max_wires", "max_submitted_wires", "compiled_gates", "compiled_max_depth",
               "submitted_max_depth", "sampled_gpu_baseline_mib", "sampled_gpu_peak_mib", "sampled_gpu_utilization",
-              "reference_agreement", "oracle_queries", "stop_reason")
+              "reference_agreement", "reference_partial_agreement", "oracle_queries", "stop_reason")
     with (out/"quantum-benchmark.csv").open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fields, extrasaction="ignore")
         writer.writeheader()
@@ -144,7 +148,7 @@ def publish(records_dir, previous, out, profile_path=None):
     with PdfPages(out/"ATLANTIS-Quantum-Case-Study-Benchmarks.pdf") as pdf:
         fig = page("Quantum execution against original ATLANTIS",
                    "Same laptop · deterministic trajectories · one cold measurement per arm")
-        ax = fig.add_axes([.10,.20,.81,.58])
+        ax = fig.add_axes([.22,.20,.69,.58])
         ypos = 0
         ticks, names = [], []
         for key, (case, index, label) in MATLAB.items():
@@ -270,6 +274,37 @@ def publish(records_dir, previous, out, profile_path=None):
         caption(fig,"Bar lengths divide observed basin counts by all starts in the displayed run. Attractor IDs are local to each panel.\n"
                 "Biological fate labels use the original archived rules. A 201-variable prefix cannot establish full-cohort fate agreement.")
         save(pdf,out,"03-verified-basin-counts",fig)
+
+        fig = page("MCF-7 biological predictions",
+                   "Apoptosis and senescence under the eight original deterministic treatment conditions")
+        ax = fig.add_axes([.26,.22,.66,.52])
+        conditions = [r for r in full if r["case"]==2]
+        ax.set_yticks(range(len(conditions)),[r["condition"] for r in conditions],fontsize=9)
+        for j,row in enumerate(conditions):
+            paired = next((r for r in retries if r["condition_index"]==row["condition_index"]
+                           and r["status"]=="complete"),row)
+            for i,(fate,color) in enumerate((("apoptosis",BLUE),("senescence",GREEN))):
+                y=j+(.15 if i else -.15)
+                expected = sum(count for name,count in row.get("reference_fate_counts",{}).items()
+                               if fate in name.lower())/row["starts"]
+                ax.scatter(expected,y,s=82,facecolors="none",edgecolors=color,linewidth=1.5,
+                           label=f"{fate.title()} reference" if j==0 else None)
+                if paired["status"]=="complete":
+                    actual = sum(attractor["sampled_starts"] for attractor in paired["attractors"]
+                                 if fate in attractor["fate"].lower())/row["starts"]
+                    ax.scatter(actual,y,s=27,color=color,label=f"{fate.title()} quantum" if j==0 else None)
+            if paired["status"]!="complete":
+                ax.text(.97,j,"quantum censored",ha="right",va="center",fontsize=7,color=AMBER)
+        ax.set_xlim(-.035,1.035)
+        ax.xaxis.set_major_formatter(PercentFormatter(1))
+        ax.set_xlabel("Fraction of all 65,536 initial states")
+        ax.invert_yaxis()
+        ax.grid(axis="x",alpha=.2)
+        if conditions:
+            ax.legend(loc="upper center",bbox_to_anchor=(.5,-.15),ncol=4,fontsize=8)
+        caption(fig,"A filled mark overlapping a reference ring indicates agreement. Labels come from the original fate criteria.\n"
+                "These are deterministic model predictions, separate from stochastic analysis and drug-sensitivity experiments.")
+        save(pdf,out,"03b-mcf7-fate-agreement",fig)
 
         fig = page("Runtime, starts and network size",
                    "Direct quantum circuits on RTX 4060 · complete trials and censored attempts kept separate")

@@ -72,6 +72,11 @@ class BnetDialog(W.QDialog):
         self.archive_status = W.QLabel("Choose a cohort manifest from case-studies, or load your own BNET.")
         self.archive_status.setWordWrap(True)
         form.addRow(self.archive_status)
+        self.catalog_path = Path(__file__).resolve().parents[1]/"case-studies"/"CATALOG.json"
+        if self.catalog_path.is_file():
+            choose_case = W.QPushButton("Choose an original case study…")
+            choose_case.clicked.connect(self._choose_case)
+            form.addRow(choose_case)
         self.prefix = W.QSpinBox()
         self.prefix.setRange(0, 65536)
         self.prefix.setSpecialValueText("Full cohort")
@@ -113,7 +118,8 @@ class BnetDialog(W.QDialog):
         controls = (("starts", "Starts / proposals", 1, 256), ("horizon", "Horizon", 1, 4096),
                     ("seed", "Seed", 0, 2**31-1), ("memory_mib", "GPU memory (MiB)", 1, 4096),
                     ("period", "Coherent search period", 1, 4), ("audit_samples", "Independent audit starts", 0, 10000),
-                    ("timeout", "Run limit (seconds)", 1, 295), ("direct_batch_size", "GPU batch", 1, 128),
+                    ("timeout", "Run limit (seconds)", 1, 295), ("circuit_budget", "Circuit limit", 1, 50000),
+                    ("direct_batch_size", "GPU batch", 1, 128),
                     ("direct_pack_width", "Packed width (0 or 2–12)", 0, 12))
         defaults = BnetSettings()
         for name, label, minimum, maximum in controls:
@@ -140,6 +146,15 @@ class BnetDialog(W.QDialog):
         self.output.setReadOnly(True)
         layout.addWidget(self.output, 1)
 
+    def _choose_case(self):
+        cases = json.loads(self.catalog_path.read_text(encoding="utf-8"))
+        labels = [f"Case {case['case']} · {case['condition']} · cohort {case['replicate']}" for case in cases]
+        label, choose = W.QInputDialog.getItem(
+            self, "Original case studies", "Condition and cohort", labels, 0, False)
+        if choose:
+            selected = cases[labels.index(label)]
+            self.archive.setText(str(self.catalog_path.parent/selected["manifest"]))
+
     def _archive_changed(self, text):
         if not text.strip():
             self.archive_status.setText("Choose a cohort manifest from case-studies, or load your own BNET.")
@@ -153,6 +168,7 @@ class BnetDialog(W.QDialog):
                                     f"{case['starts']:,} archived starts · {case['horizon']} updates")
         self.options["direct_pack_width"].setValue(12)
         self.options["direct_batch_size"].setValue(128)
+        self.options["circuit_budget"].setValue(50000)
         self.fallback.setChecked(False)
 
     def _file(self, form, label, filters):
@@ -286,11 +302,15 @@ class BnetDialog(W.QDialog):
         content.addWidget(NavigationToolbar2QT(canvas, dialog))
         content.addWidget(canvas)
         rows = self.result["attractors"]
-        table = W.QTableWidget(len(rows), 4)
-        table.setHorizontalHeaderLabels(("Attractor", "Biological fate", "Period", "Starts in basin"))
+        archived = "original_cohort_starts" in self.result
+        table = W.QTableWidget(len(rows), 5 if archived else 4)
+        headers = ("Attractor", "Biological fate", "Period", "Starts in basin")
+        table.setHorizontalHeaderLabels((*headers, "Full-cohort reference") if archived else headers)
         table.setEditTriggers(W.QAbstractItemView.EditTrigger.NoEditTriggers)
         for i, row in enumerate(rows):
             values = (f"A{i+1}", row.get("fate", "Unclassified"), row["period"], row["sampled_starts"])
+            if archived:
+                values += (row.get("reference_full_cohort_basin_count") or "—",)
             for j, value in enumerate(values):
                 table.setItem(i, j, W.QTableWidgetItem(str(value)))
         table.horizontalHeader().setStretchLastSection(True)

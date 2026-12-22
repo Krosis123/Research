@@ -40,6 +40,16 @@ python tools/run_quantum_cases.py profile case-studies first-update-profile.json
 python tools/plot_quantum_cases.py runs docs/atlantis-tison-replication report --preflight first-update-profile.json
 ```
 
+Run the coherent comparison as a separate workload. Use the statevector environment for `dense` and the existing `requirements-gpu-tensornet.txt` environment for `tensor` or `mps`.
+
+```bash
+python tools/run_quantum_cases.py worker case-studies/case1-00-r2.json runs/yeast-period-1.json --mode dense --pack 0 --period 1 --seconds 45
+python tools/run_quantum_cases.py worker case-studies/case1-00-r2.json runs/yeast-fused.json --prefix 128 --fusion 1 --seconds 50
+python tools/run_quantum_cases.py worker case-studies/case2-00-r2.json runs/mcf7-numeric-keys.json --packed-keys --seconds 110
+```
+
+The run host reported RTX 4060 Laptop GPU, 8,188 MiB device memory, NVIDIA driver 616.56 and WSL2 kernel 6.6.114.1. The direct quantum workers used Python 3.14.4, Qiskit 2.6.2 and Aer GPU 0.18.2. The desktop smoke test used Windows Python 3.12 in an isolated Qt environment.
+
 The suite runs GPU workers sequentially. The full sweep allows 120 seconds per small-model condition and 10 seconds per 201-variable cohort, followed by representative 120-second retries. Censored records can include verified GPU circuit executions within an incomplete synchronous update. The 4 GiB simulator limit and the separate packed-history admission limit apply independently.
 
 ## Interpret the results
