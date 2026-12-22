@@ -69,21 +69,22 @@ def qiga(network, fixed, period):
                 extraction_s=extract, compiled_gates=compiled.size(), oracle_simulations=1)
 
 
-def external(arm, file, period):
+def external(arm, file, period, boolnet_loading):
     tools = Path(__file__).parent
     base = Path.home()/".local"/"atlantis-competitor-tools"
     if arm == "boolnet":
         prefix = Path(os.environ.get("ATLANTIS_BOOLNET_PREFIX",base/"boolnet"))
-        argv = [prefix/"bin"/"Rscript",tools/"benchmark_boolnet_worker.R",file,str(period)]
+        argv = [prefix/"bin"/"Rscript",tools/"benchmark_boolnet_worker.R",file,str(period),boolnet_loading]
     else:
         if period != 1:
             return dict(status="unsupported_period",cycles=[])
         prefix = Path(os.environ.get("ATLANTIS_FASP_PREFIX",base/"fasp"))
-        argv = [prefix/"bin"/"python",tools/"benchmark_fasp_worker.py",file]
+        argv = [prefix/"bin"/"python","-I",tools/"benchmark_fasp_worker.py",file]
     env = dict(os.environ,PATH=str(prefix/"bin")+os.pathsep+os.environ["PATH"])
     env.pop("PYTHONPATH", None)
     start = perf_counter()
-    result = subprocess.run(argv,env=env,text=True,capture_output=True,timeout=24)
+    result = subprocess.run(["prlimit","--as=1610612736","--",*argv],
+                            env=env,text=True,capture_output=True,timeout=12)
     wall = perf_counter()-start
     if result.returncode:
         return dict(status="worker_failed",returncode=result.returncode,detail=result.stderr[-2500:],
@@ -91,6 +92,7 @@ def external(arm, file, period):
     parsed = json.loads(result.stdout)
     parsed.setdefault("status","complete" if parsed["complete_count"]<=256 else "count_complete_witness_cap")
     parsed["process_wall_s"] = wall
+    parsed["external_process_address_space_limit_mib"] = 1536
     parsed["external_child_peak_rss_mib"] = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss/1024
     return parsed
 
@@ -108,7 +110,10 @@ def run(case, args):
             normalization = perf_counter()
             bnet.write_text(normalized_bnet(net,fixed),encoding="utf-8")
             normalize_s = perf_counter()-normalization
-            result = external(args.arm,bnet,args.period)
+            if args.arm == "boolnet" and args.boolnet_loading == "truth" and max(
+                    (len(rule.sources) for rule in net.rules if rule is not None), default=0) > 12:
+                raise ValueError("Truth-table loading guard exceeds twelve inputs per rule")
+            result = external(args.arm,bnet,args.period,args.boolnet_loading)
             result.update(normalization_s=normalize_s, normalized_bnet_sha256=sha256(bnet.read_bytes()).hexdigest())
         witnesses = set()
         started = perf_counter()
@@ -153,6 +158,7 @@ def main():
     parser.add_argument("output",type=Path)
     parser.add_argument("--bbm",type=Path,required=True)
     parser.add_argument("--repetition",type=int,default=0)
+    parser.add_argument("--boolnet-loading", choices=("symbolic","truth"), default="symbolic")
     args = parser.parse_args()
     registry = json.loads((DOCS/"registry.json").read_bytes())
     options = {case[0]:case for stage in ("pilot","expansion") for case in cases(registry,stage)}
@@ -161,7 +167,7 @@ def main():
             result = run(options[args.case],args)
         except subprocess.TimeoutExpired:
             result = dict(case=args.case,arm=args.arm,period=args.period,status="hard_timeout",
-                          repetition=args.repetition,timeout_s=24)
+                          repetition=args.repetition,timeout_s=12)
         except (ValueError, RuntimeError, FileNotFoundError, TimeoutError, AssertionError) as error:
             result = dict(case=args.case,arm=args.arm,period=args.period,status="rejected_or_failed",
                           repetition=args.repetition,reason=f"{type(error).__name__}: {error}")

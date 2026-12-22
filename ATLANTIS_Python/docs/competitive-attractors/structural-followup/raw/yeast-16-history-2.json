@@ -1,0 +1,69 @@
+{
+  "model": "yeast",
+  "source": {
+    "paper": "https://doi.org/10.1038/s41540-024-00452-3",
+    "source_code": "https://github.com/Ktaoma/A-continuous-time-Boolean-model-of-the-endocycle-events-in-budding-yeast/blob/a91ade613b100ab786eac983611d0efa7ef21324/codes/simulate-Fig2.ipynb",
+    "source_parameters": "https://github.com/Ktaoma/A-continuous-time-Boolean-model-of-the-endocycle-events-in-budding-yeast/blob/a91ade613b100ab786eac983611d0efa7ef21324/data/param_model.txt",
+    "update_convention": "Synchronous protein update, strict threshold greater than zero. Cln3, SAC and SPOC fixed off. Cell size, progress variables and stochastic timing omitted."
+  },
+  "method": "history",
+  "horizon": 16,
+  "target": null,
+  "wire_budget": 256,
+  "trim": false,
+  "factor_idle": false,
+  "baseline_device": {
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "free_mib": 7051,
+    "used_mib": 906,
+    "utilization": 9
+  },
+  "synthesis_seconds": 0.030389112000023033,
+  "status": "rejected_or_failed",
+  "input_genes": [
+    "Whi5",
+    "SBF",
+    "Cln2",
+    "MBF",
+    "Clb5",
+    "Clb2G",
+    "Clb2M",
+    "Mcm1",
+    "Cdc5",
+    "Cdc20",
+    "Cdc14",
+    "Swi5",
+    "Cdh1",
+    "Sic1",
+    "Nrm1"
+  ],
+  "output_genes": [
+    "Whi5",
+    "SBF",
+    "Cln2",
+    "MBF",
+    "Clb5",
+    "Clb2G",
+    "Clb2M",
+    "Mcm1",
+    "Cdc5",
+    "Cdc20",
+    "Cdc14",
+    "Swi5",
+    "Cdh1",
+    "Sic1",
+    "Nrm1"
+  ],
+  "wires": 255,
+  "scratch": 225,
+  "native_gates": 3565,
+  "native_depth": 2004,
+  "reason": "ValueError: Unsupported exact readout or GPU working memory",
+  "wall_seconds": 0.11276963899996417,
+  "final_device": {
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "free_mib": 7051,
+    "used_mib": 906,
+    "utilization": 9
+  }
+}

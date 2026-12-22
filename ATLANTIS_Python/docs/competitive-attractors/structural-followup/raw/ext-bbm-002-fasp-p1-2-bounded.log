@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/mnt/c/Bio_research_attractor_benchmarks/ATLANTIS_Python/tools/benchmark_external_attractors.py", line 175, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Bio_research_attractor_benchmarks/ATLANTIS_Python/tools/benchmark_external_attractors.py", line 163, in main
+    result = run(options[args.case],args)
+  File "/mnt/c/Bio_research_attractor_benchmarks/ATLANTIS_Python/tools/benchmark_external_attractors.py", line 113, in run
+    result = external(args.arm,bnet,args.period)
+  File "/mnt/c/Bio_research_attractor_benchmarks/ATLANTIS_Python/tools/benchmark_external_attractors.py", line 93, in external
+    parsed.setdefault("status","complete" if parsed["complete_count"]<=256 else "count_complete_witness_cap")
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: '<=' not supported between instances of 'NoneType' and 'int'

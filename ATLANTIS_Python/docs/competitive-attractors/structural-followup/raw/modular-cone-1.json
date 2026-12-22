@@ -1,0 +1,91 @@
+{
+  "model": "modular",
+  "source": {
+    "external_inputs": [],
+    "unspecified_rules": [],
+    "threshold_groups": [],
+    "encoding_provenance": null,
+    "source": {
+      "format": "bnet",
+      "basename": "modular.bnet",
+      "sha256": "c4f02e11cde39dce58016c4d67d9d36fed9bf358860e2ffc9babdc12b94f50ef"
+    }
+  },
+  "method": "cone",
+  "horizon": 16,
+  "target": "x0",
+  "wire_budget": 256,
+  "trim": true,
+  "factor_idle": false,
+  "baseline_device": {
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "free_mib": 7132,
+    "used_mib": 825,
+    "utilization": 5
+  },
+  "slice_widths": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    3,
+    1
+  ],
+  "step_gates": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    9,
+    3
+  ],
+  "midpoint_peak": 73,
+  "rule_scratch": 0,
+  "root_split": 1,
+  "initial_dependencies": 5,
+  "synthesis_seconds": 0.00952109700000392,
+  "status": "rejected_or_failed",
+  "input_genes": [
+    "x0",
+    "x1",
+    "x2",
+    "x3",
+    "x4"
+  ],
+  "output_genes": [
+    "x0"
+  ],
+  "wires": 79,
+  "scratch": 73,
+  "native_gates": 441,
+  "native_depth": 303,
+  "reason": "ValueError: Unsupported exact readout or GPU working memory",
+  "wall_seconds": 0.06699943299997813,
+  "final_device": {
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "free_mib": 7132,
+    "used_mib": 825,
+    "utilization": 15
+  }
+}

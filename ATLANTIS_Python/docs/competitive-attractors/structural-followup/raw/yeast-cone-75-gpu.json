@@ -1,0 +1,30 @@
+{
+  "model": "yeast",
+  "source": {
+    "paper": "https://doi.org/10.1038/s41540-024-00452-3",
+    "source_code": "https://github.com/Ktaoma/A-continuous-time-Boolean-model-of-the-endocycle-events-in-budding-yeast/blob/a91ade613b100ab786eac983611d0efa7ef21324/codes/simulate-Fig2.ipynb",
+    "source_parameters": "https://github.com/Ktaoma/A-continuous-time-Boolean-model-of-the-endocycle-events-in-budding-yeast/blob/a91ade613b100ab786eac983611d0efa7ef21324/data/param_model.txt",
+    "update_convention": "Synchronous protein update, strict threshold greater than zero. Cln3, SAC and SPOC fixed off. Cell size, progress variables and stochastic timing omitted."
+  },
+  "method": "cone",
+  "horizon": 16,
+  "target": null,
+  "wire_budget": 75,
+  "trim": false,
+  "factor_idle": false,
+  "baseline_device": {
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "free_mib": 7137,
+    "used_mib": 820,
+    "utilization": 0
+  },
+  "status": "rejected_or_failed",
+  "reason": "ValueError: No recursive checkpoint schedule within the native gate and width budgets",
+  "wall_seconds": 0.058294403999980204,
+  "final_device": {
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "free_mib": 7137,
+    "used_mib": 820,
+    "utilization": 0
+  }
+}

@@ -91,6 +91,52 @@ def profile_budget(p, elapsed, per, rounds, peak):
                 draws_for_goal={str(q): iid_cost(p,q) for q in CONFIDENCE_TARGETS})
 
 
+def scored_blocks(flags, unit_cost):
+    """Partition actual independent outcomes into full budget-sized trials."""
+    result = {}
+    for budget in CALL_LIMITS:
+        draws = budget//unit_cost
+        trials = len(flags)//draws
+        complete = np.asarray(flags[:trials*draws]).reshape(trials,draws)
+        hits = int(np.any(complete,axis=1).sum())
+        result[str(budget)] = dict(completed_trials=trials, hits=hits, draws_per_trial=draws,
+                                   interval_95=binomial_interval(hits,trials) if trials else None)
+    return result
+
+
+def classical_draw(rng, count, guided, importance):
+    shape = (count,len(guided))
+    if not importance:
+        return rng.integers(0,2,size=shape,dtype=np.uint8)
+    states = (rng.random(shape) < .9).astype(np.uint8) ^ (guided^1)
+    uniform_rows = rng.random(count) < .05
+    states[uniform_rows] = rng.integers(0,2,size=(sum(uniform_rows),len(guided)),dtype=np.uint8)
+    return states
+
+
+def deadline_trials(network, guided, importance, seed, setup_s, known):
+    output = {}
+    for limit in (.001,.01,.1):
+        records = []
+        for index in range(6):
+            rng = np.random.default_rng([seed,index,901,int(importance)])
+            begun = perf_counter()
+            evaluated = 0
+            found = False
+            while perf_counter()-begun+setup_s < limit:
+                batch = classical_draw(rng,128,guided,importance)
+                hits = np.flatnonzero(network.rules[0].evaluate(batch))
+                evaluated += len(batch)
+                if len(hits):
+                    found = replay(network,batch[hits[0]])[0] != known
+                    break
+            charged = perf_counter()-begun+setup_s
+            records.append(dict(evaluated=evaluated, elapsed_s=charged,
+                                verified_within_budget=found and charged <= limit))
+        output[str(limit)] = records
+    return output
+
+
 def cpu(network, flip, seed):
     width = network.n
     tick = perf_counter()
@@ -141,16 +187,13 @@ def cpu(network, flip, seed):
     for arm in ("uniform", "importance"):
         init = boot + (structural_setup if arm == "importance" else 0)
         runs = []
+        all_flags = []
         for block in range(12):
             rng = np.random.default_rng([seed,block,arm=="importance"])
             tick = perf_counter()
-            if arm == "uniform":
-                states = rng.integers(0,2,size=(4096,width),dtype=np.uint8)
-            else:
-                states = (rng.random((4096,width)) < .9).astype(np.uint8) ^ (guided^1)
-                uniform_rows = rng.random(4096) < .05
-                states[uniform_rows] = rng.integers(0,2,size=(sum(uniform_rows),width),dtype=np.uint8)
+            states = classical_draw(rng,4096,guided,arm=="importance")
             flags = network.rules[0].evaluate(states)
+            all_flags.extend(flags.tolist())
             hits = np.flatnonzero(flags)
             verification = 0.
             if len(hits):
@@ -169,6 +212,8 @@ def cpu(network, flip, seed):
                              budgets=profile_budget(p,init,per,0,peak),
                              actual_batch_hits_within_s={str(b): sum(r["wall_s"]+init <= b and r["hits"] > 0
                                                                     for r in runs) for b in TIME_LIMITS},
+                             observed_predicate_budgets=scored_blocks(all_flags,1),
+                             observed_soft_deadlines=deadline_trials(network,guided,arm=="importance",seed,init,known),
                              analytical=True)
     result["proposals"] = observed
     return result
@@ -217,7 +262,7 @@ def gpu(network, flip, seed, rounds, memory, lowering):
         first = backend.run(compiled, shots=1, seed_simulator=seed+1).result(timeout=95)
         first_s = perf_counter()-tick
         tick = perf_counter()
-        result = backend.run(compiled, shots=SHOTS, seed_simulator=seed+2).result(timeout=95)
+        result = backend.run(compiled, shots=SHOTS, memory=True, seed_simulator=seed+2).result(timeout=95)
         batch_s = perf_counter()-tick
     for job in (first,result):
         meta = job.results[0].metadata
@@ -239,6 +284,10 @@ def gpu(network, flip, seed, rounds, memory, lowering):
                 count += multiplicity
         hit_counts.append(count)
     verification = perf_counter()-tick
+    observed_flags = [int(word.replace(" ",""),2) == sum(bit << i for i,bit in enumerate(oracle_witness))
+                      for word in result.get_memory()]
+    if sum(observed_flags) != hit_counts[-1]:
+        raise AssertionError("GPU measurement ordering and reported counts disagree")
     theta = asin(sqrt(2.**-width))
     target = sin((2*rounds+1)*theta)**2
     ci = binomial_interval(hit_counts[1],SHOTS,alpha=.0001)
@@ -251,6 +300,8 @@ def gpu(network, flip, seed, rounds, memory, lowering):
                 construction_s=construction, compilation_s=compile_s,
                 first_gpu_s=first_s, batch_gpu_s=batch_s, all_distinct_proposals_verification_s=verification,
                 analytical_marked_probability=target,
+                observed_predicate_budgets=scored_blocks(observed_flags,rounds+1),
+                observed_restricted_update_budgets=scored_blocks(observed_flags,2*rounds+1),
                 predicted_not_measured_budgets=profile_budget(target,construction+compile_s,
                                                              first_s,rounds,footprint/(1<<20)),
                 observed_first_batch_within_time={str(t): bool(hit_counts[0] and construction+compile_s+

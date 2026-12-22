@@ -1,0 +1,2595 @@
+{
+  "external_statuses": {
+    "boolnet:complete": 18,
+    "fasp:complete": 12,
+    "qiga:one_verified_witness": 12,
+    "qiga:zero_numerical_residual": 5,
+    "boolnet:worker_failed": 3,
+    "boolnet:rejected_or_failed": 2,
+    "interrupted_before_result": 3,
+    "fasp:worker_failed": 5,
+    "qiga:width_rejected": 2
+  },
+  "complete_independent_contexts": 26,
+  "external_records": [
+    {
+      "file": "ext-affine-12-17-boolnet-p1-2-bounded.json",
+      "version": "2.1.9",
+      "parse_s": 0.023,
+      "solve_s": 0.002,
+      "complete_count": 1,
+      "shorter_count": 0,
+      "status": "complete",
+      "process_wall_s": 0.342281579999991,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 100.3515625,
+      "normalization_s": 5.903999999645748e-05,
+      "normalized_bnet_sha256": "d29938994ca3231a5648f56e05ff14cb6f6c58e4a72431ebec84617f87bba952",
+      "independent_exact_witness_count": 1,
+      "cycles_packed_hex": [
+        [
+          "4407"
+        ]
+      ],
+      "case": "affine-12-17",
+      "model_sha256": "f5daae3a1510fe22ca717e1779655aa0afd8e117d91327e694fe636b872d557a",
+      "arm": "boolnet",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.34274198599999295,
+      "verify_s": 0.0002636080000115726,
+      "variables": 12,
+      "fixed_inputs": {},
+      "witnesses": 1,
+      "python_peak_rss_mib": 52.390625,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-affine-12-17-fasp-p1-2-bounded.json",
+      "status": "complete",
+      "version": "0.3.0",
+      "clingo_version": "5.8.0",
+      "complete_count": 1,
+      "first_model_s": 0.00565935000000195,
+      "parse_s": 0.005286166000004755,
+      "solve_s": 0.0011630449999984194,
+      "process_wall_s": 0.13106860299998857,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 50.83984375,
+      "normalization_s": 5.639799999812567e-05,
+      "normalized_bnet_sha256": "d29938994ca3231a5648f56e05ff14cb6f6c58e4a72431ebec84617f87bba952",
+      "independent_exact_witness_count": 1,
+      "cycles_packed_hex": [
+        [
+          "4407"
+        ]
+      ],
+      "case": "affine-12-17",
+      "model_sha256": "f5daae3a1510fe22ca717e1779655aa0afd8e117d91327e694fe636b872d557a",
+      "arm": "fasp",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.13147049500000207,
+      "verify_s": 0.00020569199999442844,
+      "variables": 12,
+      "fixed_inputs": {},
+      "witnesses": 1,
+      "python_peak_rss_mib": 52.55859375,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-affine-12-17-qiga-p1-2-bounded.json",
+      "status": "one_verified_witness",
+      "residual_squared_norm": 0.24999999999863876,
+      "width": 9,
+      "search_wires": 4,
+      "measured_bond": 2,
+      "compile_s": 0.037440865999997186,
+      "synthesis_s": 0.0019072389999905681,
+      "solve_s": 0.0057337410000002365,
+      "extraction_s": 0.00031380500000466327,
+      "compiled_gates": 157,
+      "oracle_simulations": 1,
+      "independent_exact_witness_count": 1,
+      "cycles_packed_hex": [
+        [
+          "4407"
+        ]
+      ],
+      "case": "affine-12-17",
+      "model_sha256": "f5daae3a1510fe22ca717e1779655aa0afd8e117d91327e694fe636b872d557a",
+      "arm": "qiga",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.8311208350000072,
+      "verify_s": 5.168200000582601e-05,
+      "variables": 12,
+      "fixed_inputs": {},
+      "witnesses": 1,
+      "python_peak_rss_mib": 370.0546875,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-affine-12-17-qiga-p2-2-bounded.json",
+      "status": "zero_numerical_residual",
+      "residual_squared_norm": 3.360073661371495e-16,
+      "width": 16,
+      "search_wires": 8,
+      "measured_bond": 1,
+      "compile_s": 0.05709608799999444,
+      "synthesis_s": 0.0032273110000033967,
+      "solve_s": 0.1947916320000047,
+      "extraction_s": 0.0003585649999990892,
+      "compiled_gates": 687,
+      "oracle_simulations": 1,
+      "independent_exact_witness_count": 0,
+      "cycles_packed_hex": [],
+      "case": "affine-12-17",
+      "model_sha256": "f5daae3a1510fe22ca717e1779655aa0afd8e117d91327e694fe636b872d557a",
+      "arm": "qiga",
+      "period": 2,
+      "repetition": 2,
+      "method_wall_s": 1.3158540929999987,
+      "verify_s": 1.8679999982396112e-06,
+      "variables": 12,
+      "fixed_inputs": {},
+      "witnesses": 0,
+      "python_peak_rss_mib": 377.46484375
+    },
+    {
+      "file": "ext-bbm-002-boolnet-p1-2-bounded.json",
+      "status": "worker_failed",
+      "returncode": -11,
+      "detail": "\n *** caught segfault ***\naddress (nil), cause 'memory not mapped'\nError in simulateSymbolicModel(network, method = method, startStates = startStates,  : \n  could not allocate memory (0 Mb) in C function 'R_AllocStringBuffer'\nCalls: getAttractors -> simulateSymbolicModel\nExecution halted\n",
+      "process_wall_s": 1.629938684999999,
+      "normalization_s": 0.000425821999996856,
+      "normalized_bnet_sha256": "10c8c7990b39eb482e2fad5efcce294a1820a33043346a7d0d981d2407939506",
+      "cycles_packed_hex": [],
+      "case": "bbm-002",
+      "model_sha256": "f69b521df5b1a21fef2c6c32670755f10c3b7fa03215eab01cc56f6bc48226d5",
+      "arm": "boolnet",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 1.6305246080000018,
+      "verify_s": 2.3169999963101873e-06,
+      "variables": 139,
+      "fixed_inputs": {
+        "v_ECM": 0,
+        "v_ExtPump": 0,
+        "v_EGF": 0,
+        "v_alpha_sL": 0,
+        "v_IL1_TNF": 0,
+        "v_Stress": 0,
+        "v_alpha_1213L": 0,
+        "v_alpha_iL": 0,
+        "v_alpha_qL": 0
+      },
+      "witnesses": 0,
+      "python_peak_rss_mib": 48.29296875
+    },
+    {
+      "file": "ext-bbm-002-boolnet-p1-truth.json",
+      "case": "bbm-002",
+      "arm": "boolnet",
+      "period": 1,
+      "status": "rejected_or_failed",
+      "repetition": 0,
+      "reason": "ValueError: Truth-table loading guard exceeds twelve inputs per rule"
+    },
+    {
+      "file": "ext-bbm-002-fasp-p1-2-bounded.json",
+      "status": "interrupted_before_result"
+    },
+    {
+      "file": "ext-bbm-003-boolnet-p1-2-bounded.json",
+      "version": "2.1.9",
+      "parse_s": 0.019,
+      "solve_s": 0.002,
+      "complete_count": 2,
+      "shorter_count": 0,
+      "status": "complete",
+      "process_wall_s": 0.34695939200000225,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 99.07421875,
+      "normalization_s": 8.057299999109091e-05,
+      "normalized_bnet_sha256": "f11558734ae5724f09e0fbb9738e63e97beae6938d46b04edd33e5875156992d",
+      "cycles_packed_hex": [
+        [
+          "000000"
+        ],
+        [
+          "7fe004"
+        ]
+      ],
+      "case": "bbm-003",
+      "model_sha256": "28db26f903d8cb62b720c8b0e2adc91431690f95b08b74a130d8b1841da4ce62",
+      "arm": "boolnet",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.34749538100000166,
+      "verify_s": 0.00031932000000267635,
+      "variables": 20,
+      "fixed_inputs": {
+        "v_EGF": 0
+      },
+      "witnesses": 2,
+      "python_peak_rss_mib": 48.26953125,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-bbm-003-fasp-p1-2-bounded.json",
+      "status": "complete",
+      "version": "0.3.0",
+      "clingo_version": "5.8.0",
+      "complete_count": 2,
+      "first_model_s": 0.004345260999997436,
+      "parse_s": 0.004070736000002739,
+      "solve_s": 0.0011715909999878704,
+      "process_wall_s": 0.14066235800000015,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 47.97265625,
+      "normalization_s": 9.8715999996557e-05,
+      "normalized_bnet_sha256": "f11558734ae5724f09e0fbb9738e63e97beae6938d46b04edd33e5875156992d",
+      "cycles_packed_hex": [
+        [
+          "000000"
+        ],
+        [
+          "7fe004"
+        ]
+      ],
+      "case": "bbm-003",
+      "model_sha256": "28db26f903d8cb62b720c8b0e2adc91431690f95b08b74a130d8b1841da4ce62",
+      "arm": "fasp",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.14128853299999378,
+      "verify_s": 0.00037528799998653994,
+      "variables": 20,
+      "fixed_inputs": {
+        "v_EGF": 0
+      },
+      "witnesses": 2,
+      "python_peak_rss_mib": 48.28515625,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-bbm-004-boolnet-p1-2-bounded.json",
+      "status": "worker_failed",
+      "returncode": -11,
+      "detail": "\n *** caught segfault ***\naddress (nil), cause 'memory not mapped'\nError in simulateSymbolicModel(network, method = method, startStates = startStates,  : \n  could not allocate memory (0 Mb) in C function 'R_AllocStringBuffer'\nCalls: getAttractors -> simulateSymbolicModel\nExecution halted\n",
+      "process_wall_s": 1.9523127209999984,
+      "normalization_s": 0.0006191810000046871,
+      "normalized_bnet_sha256": "bc6bf3b5b13b65122a5df66bd45d35d1e5f0884924922b3e7824c470119e74c7",
+      "cycles_packed_hex": [],
+      "case": "bbm-004",
+      "model_sha256": "d08ccea70763af8b70b0be4d5f84b0ebc50e9c56aaf267d8cbe40291001b6e96",
+      "arm": "boolnet",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 1.9530850050000055,
+      "verify_s": 2.5880000009692594e-06,
+      "variables": 247,
+      "fixed_inputs": {
+        "v_ECM": 0,
+        "v_AG": 0,
+        "v_ExtPump": 0,
+        "v_Trastuzumab": 0,
+        "v_EGF": 0,
+        "v_TGFa": 0,
+        "v_NRG": 0,
+        "v_Pertuzumab": 0,
+        "v_ErbB2Deg_Contr": 0,
+        "v_EGFR_Contr": 0,
+        "v_ExtE_cadherin": 0,
+        "v_ErbB2_Contr": 0,
+        "v_ErbB3_Contr": 0,
+        "v_ErbB4_Contr": 0,
+        "v_alpha_sL": 0,
+        "v_IL1_TNF": 0,
+        "v_PI3K_I": 0,
+        "v_Stress": 0,
+        "v_PTEN_I": 0,
+        "v_alpha_1213L": 0,
+        "v_alpha_iL": 0,
+        "v_alpha_qL": 0
+      },
+      "witnesses": 0,
+      "python_peak_rss_mib": 48.48046875
+    },
+    {
+      "file": "ext-bbm-004-boolnet-p1-truth.json",
+      "case": "bbm-004",
+      "arm": "boolnet",
+      "period": 1,
+      "status": "rejected_or_failed",
+      "repetition": 0,
+      "reason": "ValueError: Truth-table loading guard exceeds twelve inputs per rule"
+    },
+    {
+      "file": "ext-bbm-004-fasp-p1-2-bounded.json",
+      "status": "interrupted_before_result"
+    },
+    {
+      "file": "ext-bbm-005-boolnet-p1-2-bounded.json",
+      "version": "2.1.9",
+      "parse_s": 0.031,
+      "solve_s": 0.002,
+      "complete_count": 0,
+      "shorter_count": 0,
+      "status": "complete",
+      "process_wall_s": 0.35458211399999584,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 106.91015625,
+      "normalization_s": 0.0001341780000103654,
+      "normalized_bnet_sha256": "ef1c48baa29b92d879de2a27b2721c3892463cddb931c130a96ea452765abfcf",
+      "cycles_packed_hex": [],
+      "case": "bbm-005",
+      "model_sha256": "483b1cf851e5233d276131dcc0600d3f7f8bc91f0bb343f0ca5773d2946553a9",
+      "arm": "boolnet",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.3548595330000097,
+      "verify_s": 2.031000008173578e-06,
+      "variables": 28,
+      "fixed_inputs": {},
+      "witnesses": 0,
+      "python_peak_rss_mib": 48.32421875,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-bbm-005-fasp-p1-2-bounded.json",
+      "status": "complete",
+      "version": "0.3.0",
+      "clingo_version": "5.8.0",
+      "complete_count": 0,
+      "first_model_s": null,
+      "parse_s": 0.008662321000002748,
+      "solve_s": 0.0013662359999955243,
+      "process_wall_s": 0.1320958470000022,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 48.09765625,
+      "normalization_s": 0.00012579300000936655,
+      "normalized_bnet_sha256": "ef1c48baa29b92d879de2a27b2721c3892463cddb931c130a96ea452765abfcf",
+      "cycles_packed_hex": [],
+      "case": "bbm-005",
+      "model_sha256": "483b1cf851e5233d276131dcc0600d3f7f8bc91f0bb343f0ca5773d2946553a9",
+      "arm": "fasp",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.13237560999999687,
+      "verify_s": 2.0180000035452395e-06,
+      "variables": 28,
+      "fixed_inputs": {},
+      "witnesses": 0,
+      "python_peak_rss_mib": 48.09765625,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-bbm-006-boolnet-p1-2-bounded.json",
+      "version": "2.1.9",
+      "parse_s": 0.028,
+      "solve_s": 0.002,
+      "complete_count": 1,
+      "shorter_count": 0,
+      "status": "complete",
+      "process_wall_s": 0.3700487810000084,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 105.3203125,
+      "normalization_s": 0.00011402999999177155,
+      "normalized_bnet_sha256": "cfa88f2d0cc2403a43b3ce0c87e848513f801e92d49549c10addffcf53717d5b",
+      "cycles_packed_hex": [
+        [
+          "000000000000000000"
+        ]
+      ],
+      "case": "bbm-006",
+      "model_sha256": "1b4c08dd9fea0c20c9c48a4469d3fa80901e543252978ea5f1fbecf466008264",
+      "arm": "boolnet",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.37064078699999925,
+      "verify_s": 0.0002823869999986073,
+      "variables": 68,
+      "fixed_inputs": {
+        "v_PTEN": 0,
+        "v_EGF": 0,
+        "v_HGF": 0,
+        "v_AKAP12": 0,
+        "v_PAI_1": 0,
+        "v_DUSP1": 0
+      },
+      "witnesses": 1,
+      "python_peak_rss_mib": 48.48046875,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-bbm-006-fasp-p1-2-bounded.json",
+      "status": "complete",
+      "version": "0.3.0",
+      "clingo_version": "5.8.0",
+      "complete_count": 1,
+      "first_model_s": 0.009118618000002243,
+      "parse_s": 0.008569011999995269,
+      "solve_s": 0.0014808250000015732,
+      "process_wall_s": 0.14519108499999334,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 47.984375,
+      "normalization_s": 0.00015298600000335227,
+      "normalized_bnet_sha256": "cfa88f2d0cc2403a43b3ce0c87e848513f801e92d49549c10addffcf53717d5b",
+      "cycles_packed_hex": [
+        [
+          "000000000000000000"
+        ]
+      ],
+      "case": "bbm-006",
+      "model_sha256": "1b4c08dd9fea0c20c9c48a4469d3fa80901e543252978ea5f1fbecf466008264",
+      "arm": "fasp",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.1458226529999962,
+      "verify_s": 0.00028994800000248233,
+      "variables": 68,
+      "fixed_inputs": {
+        "v_PTEN": 0,
+        "v_EGF": 0,
+        "v_HGF": 0,
+        "v_AKAP12": 0,
+        "v_PAI_1": 0,
+        "v_DUSP1": 0
+      },
+      "witnesses": 1,
+      "python_peak_rss_mib": 48.140625,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-bbm-010-boolnet-p1-2-bounded.json",
+      "version": "2.1.9",
+      "parse_s": 0.017,
+      "solve_s": 0.003,
+      "complete_count": 2,
+      "shorter_count": 0,
+      "status": "complete",
+      "process_wall_s": 0.3393087030000004,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 98.4453125,
+      "normalization_s": 7.883700000377303e-05,
+      "normalized_bnet_sha256": "01fd4d82db467c1caa602d88fbaff24839e94e4d3b5370f9a1c0c2ba15591677",
+      "independent_exact_witness_count": 2,
+      "cycles_packed_hex": [
+        [
+          "0000"
+        ],
+        [
+          "9002"
+        ]
+      ],
+      "case": "bbm-010",
+      "model_sha256": "2e7c79c5139a02329a9e099f2cffb9d88b4ba16b427b44ae98ae9fe85bfccbf8",
+      "arm": "boolnet",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.3398313799999997,
+      "verify_s": 0.0003098269999952663,
+      "variables": 15,
+      "fixed_inputs": {
+        "v_exogen_BMP2_I": 0,
+        "v_exogen_CanWnt_I": 0
+      },
+      "witnesses": 2,
+      "python_peak_rss_mib": 50.37109375,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-bbm-010-fasp-p1-2-bounded.json",
+      "status": "complete",
+      "version": "0.3.0",
+      "clingo_version": "5.8.0",
+      "complete_count": 2,
+      "first_model_s": 0.004411249000000339,
+      "parse_s": 0.004193871999994769,
+      "solve_s": 0.0012033120000012332,
+      "process_wall_s": 0.13731943599999852,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 48.24609375,
+      "normalization_s": 8.783500000220101e-05,
+      "normalized_bnet_sha256": "01fd4d82db467c1caa602d88fbaff24839e94e4d3b5370f9a1c0c2ba15591677",
+      "independent_exact_witness_count": 2,
+      "cycles_packed_hex": [
+        [
+          "0000"
+        ],
+        [
+          "9002"
+        ]
+      ],
+      "case": "bbm-010",
+      "model_sha256": "2e7c79c5139a02329a9e099f2cffb9d88b4ba16b427b44ae98ae9fe85bfccbf8",
+      "arm": "fasp",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.1378828779999992,
+      "verify_s": 0.000315606000000912,
+      "variables": 15,
+      "fixed_inputs": {
+        "v_exogen_BMP2_I": 0,
+        "v_exogen_CanWnt_I": 0
+      },
+      "witnesses": 2,
+      "python_peak_rss_mib": 50.29296875,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-bbm-010-qiga-p1-2-bounded.json",
+      "status": "one_verified_witness",
+      "residual_squared_norm": 1.9999999999999987,
+      "width": 5,
+      "search_wires": 2,
+      "measured_bond": 1,
+      "compile_s": 0.04069194599999548,
+      "synthesis_s": 0.0018974169999950163,
+      "solve_s": 0.0015604250000009756,
+      "extraction_s": 0.00028033399999571884,
+      "compiled_gates": 21,
+      "oracle_simulations": 1,
+      "independent_exact_witness_count": 2,
+      "cycles_packed_hex": [
+        [
+          "9002"
+        ]
+      ],
+      "case": "bbm-010",
+      "model_sha256": "2e7c79c5139a02329a9e099f2cffb9d88b4ba16b427b44ae98ae9fe85bfccbf8",
+      "arm": "qiga",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.8272826179999981,
+      "verify_s": 0.00014157799999736653,
+      "variables": 15,
+      "fixed_inputs": {
+        "v_exogen_BMP2_I": 0,
+        "v_exogen_CanWnt_I": 0
+      },
+      "witnesses": 1,
+      "python_peak_rss_mib": 369.4375,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-bbm-010-qiga-p2-2-bounded.json",
+      "status": "zero_numerical_residual",
+      "residual_squared_norm": -3.140009654229019e-16,
+      "width": 11,
+      "search_wires": 4,
+      "measured_bond": 1,
+      "compile_s": 0.048854832999992936,
+      "synthesis_s": 0.0030352310000125726,
+      "solve_s": 0.007086282000003052,
+      "extraction_s": 0.0003274709999914194,
+      "compiled_gates": 241,
+      "oracle_simulations": 1,
+      "independent_exact_witness_count": 0,
+      "cycles_packed_hex": [],
+      "case": "bbm-010",
+      "model_sha256": "2e7c79c5139a02329a9e099f2cffb9d88b4ba16b427b44ae98ae9fe85bfccbf8",
+      "arm": "qiga",
+      "period": 2,
+      "repetition": 2,
+      "method_wall_s": 1.161616213000002,
+      "verify_s": 1.3859999938858891e-06,
+      "variables": 15,
+      "fixed_inputs": {
+        "v_exogen_BMP2_I": 0,
+        "v_exogen_CanWnt_I": 0
+      },
+      "witnesses": 0,
+      "python_peak_rss_mib": 369.7265625,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-boolnet-smoke.json",
+      "version": "2.1.9",
+      "parse_s": 0.017,
+      "solve_s": 0.002,
+      "complete_count": 5,
+      "shorter_count": 0,
+      "status": "complete",
+      "process_wall_s": 0.46324437499998794,
+      "external_child_peak_rss_mib": 93.2890625,
+      "normalization_s": 5.163599999491453e-05,
+      "normalized_bnet_sha256": "b3da1f7b09db4a38606db4650a1f02a08516b275b1be5967a5608e388c6f364c",
+      "independent_exact_witness_count": 5,
+      "cycles_packed_hex": [
+        [
+          "00"
+        ],
+        [
+          "0c"
+        ],
+        [
+          "0d"
+        ],
+        [
+          "0b"
+        ],
+        [
+          "0f"
+        ]
+      ],
+      "case": "rossini4",
+      "model_sha256": "aa397e2ff7a8cab75ce752e130a12a7efa0436b94e32dcbefb0c4afea5159a04",
+      "arm": "boolnet",
+      "period": 1,
+      "repetition": 0,
+      "method_wall_s": 0.46374971800000253,
+      "verify_s": 0.00030554900001789065,
+      "variables": 4,
+      "fixed_inputs": {},
+      "witnesses": 5,
+      "python_peak_rss_mib": 48.2421875,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-budding-yeast-taoma15-boolnet-p1-1.json",
+      "status": "interrupted_before_result"
+    },
+    {
+      "file": "ext-budding-yeast-taoma15-boolnet-p1-2-bounded.json",
+      "status": "worker_failed",
+      "returncode": -11,
+      "detail": "\n *** caught segfault ***\naddress (nil), cause 'memory not mapped'\nError in simulateSymbolicModel(network, method = method, startStates = startStates,  : \n  could not allocate memory (0 Mb) in C function 'R_AllocStringBuffer'\nCalls: getAttractors -> simulateSymbolicModel\nExecution halted\n",
+      "process_wall_s": 2.3372257390000044,
+      "normalization_s": 9.025800000017625e-05,
+      "normalized_bnet_sha256": "0d03ee3ea414a5dad4f95b45cd95b4e43929f51cfe92e08095dc161c3e8cd0a8",
+      "cycles_packed_hex": [],
+      "case": "budding-yeast-taoma15",
+      "model_sha256": "8636aba936ceee5a8d9f056c39b455a31322690bf4f4f9f78ed6744807053fe6",
+      "arm": "boolnet",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 2.337433114999996,
+      "verify_s": 2.154000000587075e-06,
+      "variables": 15,
+      "fixed_inputs": {},
+      "witnesses": 0,
+      "python_peak_rss_mib": 48.015625,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-budding-yeast-taoma15-boolnet-p1-truth.json",
+      "version": "2.1.9",
+      "parse_s": 0.03,
+      "solve_s": 0.001,
+      "loading": "truth",
+      "complete_count": 1,
+      "shorter_count": 0,
+      "status": "complete",
+      "process_wall_s": 0.3382122250000066,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 102.35546875,
+      "normalization_s": 8.566500000029009e-05,
+      "normalized_bnet_sha256": "0d03ee3ea414a5dad4f95b45cd95b4e43929f51cfe92e08095dc161c3e8cd0a8",
+      "independent_exact_witness_count": 1,
+      "cycles_packed_hex": [
+        [
+          "0130"
+        ]
+      ],
+      "case": "budding-yeast-taoma15",
+      "model_sha256": "8636aba936ceee5a8d9f056c39b455a31322690bf4f4f9f78ed6744807053fe6",
+      "arm": "boolnet",
+      "period": 1,
+      "repetition": 0,
+      "method_wall_s": 0.33870185700000377,
+      "verify_s": 0.00028055399999971087,
+      "variables": 15,
+      "fixed_inputs": {},
+      "witnesses": 1,
+      "python_peak_rss_mib": 54.7578125,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-budding-yeast-taoma15-fasp-p1-1.json",
+      "status": "worker_failed",
+      "returncode": 1,
+      "detail": "Traceback (most recent call last):\n  File \"/home/usman/.local/atlantis-benchmark-deps/clingo/_internal.py\", line 19, in <module>\n    from _clingo import (\nModuleNotFoundError: No module named '_clingo'\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/mnt/c/Bio_research_attractor_benchmarks/ATLANTIS_Python/tools/benchmark_fasp_worker.py\", line 8, in <module>\n    import clingo\n  File \"/home/usman/.local/atlantis-benchmark-deps/clingo/__init__.py\", line 100, in <module>\n    from .application import *\n  File \"/home/usman/.local/atlantis-benchmark-deps/clingo/application.py\", line 30, in <module>\n    from ._internal import (\n  File \"/home/usman/.local/atlantis-benchmark-deps/clingo/_internal.py\", line 24, in <module>\n    from ._clingo import (\nModuleNotFoundError: No module named 'clingo._clingo'\n",
+      "process_wall_s": 0.34723592699999983,
+      "normalization_s": 0.00019825200000056498,
+      "normalized_bnet_sha256": "0d03ee3ea414a5dad4f95b45cd95b4e43929f51cfe92e08095dc161c3e8cd0a8",
+      "cycles_packed_hex": [],
+      "case": "budding-yeast-taoma15",
+      "model_sha256": "8636aba936ceee5a8d9f056c39b455a31322690bf4f4f9f78ed6744807053fe6",
+      "arm": "fasp",
+      "period": 1,
+      "repetition": 1,
+      "method_wall_s": 0.3476105390000015,
+      "verify_s": 2.382999998218338e-06,
+      "variables": 15,
+      "fixed_inputs": {},
+      "witnesses": 0,
+      "python_peak_rss_mib": 47.9921875,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-budding-yeast-taoma15-fasp-p1-2-bounded.json",
+      "status": "complete",
+      "version": "0.3.0",
+      "clingo_version": "5.8.0",
+      "complete_count": 1,
+      "first_model_s": 0.010513062999990552,
+      "parse_s": 0.009855513999994514,
+      "solve_s": 0.0015535590000013144,
+      "process_wall_s": 0.14455957399999875,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 47.84375,
+      "normalization_s": 9.986499999570242e-05,
+      "normalized_bnet_sha256": "0d03ee3ea414a5dad4f95b45cd95b4e43929f51cfe92e08095dc161c3e8cd0a8",
+      "independent_exact_witness_count": 1,
+      "cycles_packed_hex": [
+        [
+          "0130"
+        ]
+      ],
+      "case": "budding-yeast-taoma15",
+      "model_sha256": "8636aba936ceee5a8d9f056c39b455a31322690bf4f4f9f78ed6744807053fe6",
+      "arm": "fasp",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.14513907699999606,
+      "verify_s": 0.0003280759999881866,
+      "variables": 15,
+      "fixed_inputs": {},
+      "witnesses": 1,
+      "python_peak_rss_mib": 54.7109375,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-budding-yeast-taoma15-qiga-p2-2-bounded.json",
+      "status": "width_rejected",
+      "shape": {
+        "search_wires": 12,
+        "total_wires": 22,
+        "ancilla_wires": 10,
+        "divisors": [
+          1
+        ],
+        "symbolic_products": 20088,
+        "residual_terms": 522,
+        "comparison_flags": 1
+      },
+      "cycles_packed_hex": [],
+      "case": "budding-yeast-taoma15",
+      "model_sha256": "8636aba936ceee5a8d9f056c39b455a31322690bf4f4f9f78ed6744807053fe6",
+      "arm": "qiga",
+      "period": 2,
+      "repetition": 2,
+      "method_wall_s": 1.1329554900000005,
+      "verify_s": 1.5449999892780397e-06,
+      "variables": 15,
+      "fixed_inputs": {},
+      "witnesses": 0,
+      "python_peak_rss_mib": 367.94140625,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-dense-8-17-boolnet-p1-2-bounded.json",
+      "version": "2.1.9",
+      "parse_s": 0.029,
+      "solve_s": 0.02,
+      "complete_count": 4,
+      "shorter_count": 0,
+      "status": "complete",
+      "process_wall_s": 0.3883719769999985,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 113.375,
+      "normalization_s": 7.19959999955222e-05,
+      "normalized_bnet_sha256": "a00705a9dd0620eb7ec03e477af6ac45c781b712e2da5bfa04fbce4ace2e7837",
+      "independent_exact_witness_count": 4,
+      "cycles_packed_hex": [
+        [
+          "00"
+        ],
+        [
+          "e0"
+        ],
+        [
+          "f9"
+        ],
+        [
+          "ff"
+        ]
+      ],
+      "case": "dense-8-17",
+      "model_sha256": "0306c3679ca70112dabb65d29fb385c68d51272f53d233b95f5d5cf1bdf8cf98",
+      "arm": "boolnet",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.3890711849999988,
+      "verify_s": 0.000492313999998828,
+      "variables": 8,
+      "fixed_inputs": {},
+      "witnesses": 4,
+      "python_peak_rss_mib": 51.4453125,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-dense-8-17-fasp-p1-2-bounded.json",
+      "status": "complete",
+      "version": "0.3.0",
+      "clingo_version": "5.8.0",
+      "complete_count": 4,
+      "first_model_s": 0.010089659000001916,
+      "parse_s": 0.009462604000006536,
+      "solve_s": 0.0016472020000009024,
+      "process_wall_s": 0.14213351600000124,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 51.12109375,
+      "normalization_s": 8.37879999977531e-05,
+      "normalized_bnet_sha256": "a00705a9dd0620eb7ec03e477af6ac45c781b712e2da5bfa04fbce4ace2e7837",
+      "independent_exact_witness_count": 4,
+      "cycles_packed_hex": [
+        [
+          "00"
+        ],
+        [
+          "e0"
+        ],
+        [
+          "f9"
+        ],
+        [
+          "ff"
+        ]
+      ],
+      "case": "dense-8-17",
+      "model_sha256": "0306c3679ca70112dabb65d29fb385c68d51272f53d233b95f5d5cf1bdf8cf98",
+      "arm": "fasp",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.14280077699999794,
+      "verify_s": 0.0004300980000024879,
+      "variables": 8,
+      "fixed_inputs": {},
+      "witnesses": 4,
+      "python_peak_rss_mib": 51.43359375,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-dense-8-17-qiga-p1-2-bounded.json",
+      "status": "one_verified_witness",
+      "residual_squared_norm": 0.06249999998444784,
+      "width": 14,
+      "search_wires": 8,
+      "measured_bond": 4,
+      "compile_s": 0.048251055999998016,
+      "synthesis_s": 0.007091779999996106,
+      "solve_s": 2.027781251999997,
+      "extraction_s": 0.0004890640000070334,
+      "compiled_gates": 5177,
+      "oracle_simulations": 1,
+      "independent_exact_witness_count": 4,
+      "cycles_packed_hex": [
+        [
+          "ff"
+        ]
+      ],
+      "case": "dense-8-17",
+      "model_sha256": "0306c3679ca70112dabb65d29fb385c68d51272f53d233b95f5d5cf1bdf8cf98",
+      "arm": "qiga",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 3.1182111589999977,
+      "verify_s": 0.00012284599999645707,
+      "variables": 8,
+      "fixed_inputs": {},
+      "witnesses": 1,
+      "python_peak_rss_mib": 395.796875,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-dense-8-17-qiga-p2-2-bounded.json",
+      "status": "width_rejected",
+      "shape": {
+        "search_wires": 16,
+        "total_wires": 27,
+        "ancilla_wires": 11,
+        "divisors": [
+          1
+        ],
+        "symbolic_products": 384,
+        "residual_terms": 192,
+        "comparison_flags": 1
+      },
+      "cycles_packed_hex": [],
+      "case": "dense-8-17",
+      "model_sha256": "0306c3679ca70112dabb65d29fb385c68d51272f53d233b95f5d5cf1bdf8cf98",
+      "arm": "qiga",
+      "period": 2,
+      "repetition": 2,
+      "method_wall_s": 1.1194883840000074,
+      "verify_s": 1.3429999938807669e-06,
+      "variables": 8,
+      "fixed_inputs": {},
+      "witnesses": 0,
+      "python_peak_rss_mib": 365.51953125
+    },
+    {
+      "file": "ext-fasp-smoke.json",
+      "status": "worker_failed",
+      "returncode": 1,
+      "detail": "Traceback (most recent call last):\n  File \"/mnt/c/Bio_research_attractor_benchmarks/ATLANTIS_Python/tools/benchmark_fasp_worker.py\", line 14, in <module>\n    answer = get_asp_output(net, 257, 12, \"conj\", [])\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/usman/.local/atlantis-competitor-tools/fasp/lib/python3.12/site-packages/fASP/fASP.py\", line 195, in get_asp_output\n    solutions = solve_asp(tmpname, max_output, time_limit, method)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/usman/.local/atlantis-competitor-tools/fasp/lib/python3.12/site-packages/fASP/fASP.py\", line 91, in solve_asp\n    result.check_returncode()  # will raise CalledProcessError\n    ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/usman/.local/atlantis-competitor-tools/fasp/lib/python3.12/subprocess.py\", line 502, in check_returncode\n    raise CalledProcessError(self.returncode, self.args, self.stdout,\nsubprocess.CalledProcessError: Command '['clingo', '257', '--outf=2', '--time-limit=12', '/tmp/tmpy1k1a6cm.lp']' returned non-zero exit status 1.\n",
+      "process_wall_s": 0.27973413300000516,
+      "normalization_s": 5.005999997820254e-05,
+      "normalized_bnet_sha256": "b3da1f7b09db4a38606db4650a1f02a08516b275b1be5967a5608e388c6f364c",
+      "cycles_packed_hex": [],
+      "case": "rossini4",
+      "model_sha256": "aa397e2ff7a8cab75ce752e130a12a7efa0436b94e32dcbefb0c4afea5159a04",
+      "arm": "fasp",
+      "period": 1,
+      "repetition": 0,
+      "method_wall_s": 0.27990319900001737,
+      "verify_s": 2.174999991666482e-06,
+      "variables": 4,
+      "fixed_inputs": {},
+      "witnesses": 0,
+      "python_peak_rss_mib": 47.6328125,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-giacomantonio5-boolnet-p1-1.json",
+      "version": "2.1.9",
+      "parse_s": 0.012,
+      "solve_s": 0.002,
+      "complete_count": 2,
+      "shorter_count": 0,
+      "status": "complete",
+      "process_wall_s": 0.3852798100000001,
+      "external_child_peak_rss_mib": 93.9140625,
+      "normalization_s": 6.85079999982463e-05,
+      "normalized_bnet_sha256": "056bd930700ccdc5258a5937e2e91938bf78f7f3becd61c3f90472c1feaed5fe",
+      "independent_exact_witness_count": 2,
+      "cycles_packed_hex": [
+        [
+          "12"
+        ],
+        [
+          "0d"
+        ]
+      ],
+      "case": "giacomantonio5",
+      "model_sha256": "4d122544c1b2cde899df02fdbc605da04fa4dd0875921c593e62bfaf957afe06",
+      "arm": "boolnet",
+      "period": 1,
+      "repetition": 1,
+      "method_wall_s": 0.38578444399999867,
+      "verify_s": 0.0002824549999971282,
+      "variables": 5,
+      "fixed_inputs": {},
+      "witnesses": 2,
+      "python_peak_rss_mib": 48.078125,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-giacomantonio5-boolnet-p1-2-bounded.json",
+      "version": "2.1.9",
+      "parse_s": 0.012,
+      "solve_s": 0.001,
+      "complete_count": 2,
+      "shorter_count": 0,
+      "status": "complete",
+      "process_wall_s": 0.3395044699999943,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 93.91796875,
+      "normalization_s": 5.245900000261372e-05,
+      "normalized_bnet_sha256": "056bd930700ccdc5258a5937e2e91938bf78f7f3becd61c3f90472c1feaed5fe",
+      "independent_exact_witness_count": 2,
+      "cycles_packed_hex": [
+        [
+          "12"
+        ],
+        [
+          "0d"
+        ]
+      ],
+      "case": "giacomantonio5",
+      "model_sha256": "4d122544c1b2cde899df02fdbc605da04fa4dd0875921c593e62bfaf957afe06",
+      "arm": "boolnet",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.33995245399999874,
+      "verify_s": 0.00026240700000101924,
+      "variables": 5,
+      "fixed_inputs": {},
+      "witnesses": 2,
+      "python_peak_rss_mib": 48.4765625,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-giacomantonio5-boolnet-p2-1.json",
+      "version": "2.1.9",
+      "parse_s": 0.012,
+      "solve_s": 0.00199999999999995,
+      "complete_count": 0,
+      "shorter_count": 2,
+      "status": "complete",
+      "process_wall_s": 0.3755747840000012,
+      "external_child_peak_rss_mib": 91.15625,
+      "normalization_s": 6.312200000024859e-05,
+      "normalized_bnet_sha256": "056bd930700ccdc5258a5937e2e91938bf78f7f3becd61c3f90472c1feaed5fe",
+      "independent_exact_witness_count": 0,
+      "cycles_packed_hex": [],
+      "case": "giacomantonio5",
+      "model_sha256": "4d122544c1b2cde899df02fdbc605da04fa4dd0875921c593e62bfaf957afe06",
+      "arm": "boolnet",
+      "period": 2,
+      "repetition": 1,
+      "method_wall_s": 0.3757913620000011,
+      "verify_s": 2.159000001000777e-06,
+      "variables": 5,
+      "fixed_inputs": {},
+      "witnesses": 0,
+      "python_peak_rss_mib": 48.48828125,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-giacomantonio5-fasp-p1-1.json",
+      "status": "worker_failed",
+      "returncode": 1,
+      "detail": "Traceback (most recent call last):\n  File \"/home/usman/.local/atlantis-benchmark-deps/clingo/_internal.py\", line 19, in <module>\n    from _clingo import (\nModuleNotFoundError: No module named '_clingo'\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/mnt/c/Bio_research_attractor_benchmarks/ATLANTIS_Python/tools/benchmark_fasp_worker.py\", line 8, in <module>\n    import clingo\n  File \"/home/usman/.local/atlantis-benchmark-deps/clingo/__init__.py\", line 100, in <module>\n    from .application import *\n  File \"/home/usman/.local/atlantis-benchmark-deps/clingo/application.py\", line 30, in <module>\n    from ._internal import (\n  File \"/home/usman/.local/atlantis-benchmark-deps/clingo/_internal.py\", line 24, in <module>\n    from ._clingo import (\nModuleNotFoundError: No module named 'clingo._clingo'\n",
+      "process_wall_s": 0.319076330999998,
+      "normalization_s": 9.027399999794739e-05,
+      "normalized_bnet_sha256": "056bd930700ccdc5258a5937e2e91938bf78f7f3becd61c3f90472c1feaed5fe",
+      "cycles_packed_hex": [],
+      "case": "giacomantonio5",
+      "model_sha256": "4d122544c1b2cde899df02fdbc605da04fa4dd0875921c593e62bfaf957afe06",
+      "arm": "fasp",
+      "period": 1,
+      "repetition": 1,
+      "method_wall_s": 0.31932057500000255,
+      "verify_s": 2.510000001620938e-06,
+      "variables": 5,
+      "fixed_inputs": {},
+      "witnesses": 0,
+      "python_peak_rss_mib": 48.0,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-giacomantonio5-fasp-p1-2-bounded.json",
+      "status": "complete",
+      "version": "0.3.0",
+      "clingo_version": "5.8.0",
+      "complete_count": 2,
+      "first_model_s": 0.001822706999995205,
+      "parse_s": 0.0016451299999999947,
+      "solve_s": 0.0009586319999996817,
+      "process_wall_s": 0.13103527199999832,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 48.0078125,
+      "normalization_s": 5.196099999693615e-05,
+      "normalized_bnet_sha256": "056bd930700ccdc5258a5937e2e91938bf78f7f3becd61c3f90472c1feaed5fe",
+      "independent_exact_witness_count": 2,
+      "cycles_packed_hex": [
+        [
+          "12"
+        ],
+        [
+          "0d"
+        ]
+      ],
+      "case": "giacomantonio5",
+      "model_sha256": "4d122544c1b2cde899df02fdbc605da04fa4dd0875921c593e62bfaf957afe06",
+      "arm": "fasp",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.131489178999999,
+      "verify_s": 0.0002572450000002391,
+      "variables": 5,
+      "fixed_inputs": {},
+      "witnesses": 2,
+      "python_peak_rss_mib": 48.4765625,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-giacomantonio5-qiga-p1-1.json",
+      "status": "one_verified_witness",
+      "residual_squared_norm": 1.9999999999999996,
+      "width": 5,
+      "search_wires": 2,
+      "measured_bond": 1,
+      "compile_s": 0.07610182600000215,
+      "synthesis_s": 0.001943574999998532,
+      "solve_s": 0.0017754389999993236,
+      "extraction_s": 0.0003177460000003407,
+      "compiled_gates": 29,
+      "oracle_simulations": 1,
+      "independent_exact_witness_count": 2,
+      "cycles_packed_hex": [
+        [
+          "0d"
+        ]
+      ],
+      "case": "giacomantonio5",
+      "model_sha256": "4d122544c1b2cde899df02fdbc605da04fa4dd0875921c593e62bfaf957afe06",
+      "arm": "qiga",
+      "period": 1,
+      "repetition": 1,
+      "method_wall_s": 1.5330734180000007,
+      "verify_s": 9.968000000171173e-05,
+      "variables": 5,
+      "fixed_inputs": {},
+      "witnesses": 1,
+      "python_peak_rss_mib": 366.359375,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-giacomantonio5-qiga-p1-2-bounded.json",
+      "status": "one_verified_witness",
+      "residual_squared_norm": 1.9999999999999996,
+      "width": 5,
+      "search_wires": 2,
+      "measured_bond": 1,
+      "compile_s": 0.04111841799999638,
+      "synthesis_s": 0.001439650999998321,
+      "solve_s": 0.001410720999999171,
+      "extraction_s": 0.00026883099999963633,
+      "compiled_gates": 29,
+      "oracle_simulations": 1,
+      "independent_exact_witness_count": 2,
+      "cycles_packed_hex": [
+        [
+          "0d"
+        ]
+      ],
+      "case": "giacomantonio5",
+      "model_sha256": "4d122544c1b2cde899df02fdbc605da04fa4dd0875921c593e62bfaf957afe06",
+      "arm": "qiga",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 1.0280158810000017,
+      "verify_s": 4.6781999998302126e-05,
+      "variables": 5,
+      "fixed_inputs": {},
+      "witnesses": 1,
+      "python_peak_rss_mib": 367.71875,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-giacomantonio5-qiga-p2-1.json",
+      "status": "zero_numerical_residual",
+      "residual_squared_norm": 2.502942923300754e-17,
+      "width": 11,
+      "search_wires": 4,
+      "measured_bond": 1,
+      "compile_s": 0.08255483399999974,
+      "synthesis_s": 0.00450169599999839,
+      "solve_s": 0.02885989099999975,
+      "extraction_s": 0.00034982500000069194,
+      "compiled_gates": 1169,
+      "oracle_simulations": 1,
+      "independent_exact_witness_count": 0,
+      "cycles_packed_hex": [],
+      "case": "giacomantonio5",
+      "model_sha256": "4d122544c1b2cde899df02fdbc605da04fa4dd0875921c593e62bfaf957afe06",
+      "arm": "qiga",
+      "period": 2,
+      "repetition": 1,
+      "method_wall_s": 1.533689344999999,
+      "verify_s": 1.81800000120802e-06,
+      "variables": 5,
+      "fixed_inputs": {},
+      "witnesses": 0,
+      "python_peak_rss_mib": 373.09375,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-modular-8-41-boolnet-p1-2-bounded.json",
+      "version": "2.1.9",
+      "parse_s": 0.011,
+      "solve_s": 0.002,
+      "complete_count": 3,
+      "shorter_count": 0,
+      "status": "complete",
+      "process_wall_s": 0.33006374400000027,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 94.1953125,
+      "normalization_s": 5.6355999994650574e-05,
+      "normalized_bnet_sha256": "ec33672dd59c9143da23d1c99317820e4195cb108502930474a51272023eba3b",
+      "independent_exact_witness_count": 3,
+      "cycles_packed_hex": [
+        [
+          "00"
+        ],
+        [
+          "f0"
+        ],
+        [
+          "0f"
+        ]
+      ],
+      "case": "modular-8-41",
+      "model_sha256": "9348658b97faf7a29145b0e817fc6d8c3f57f778b7efdff4984478e1b93878f8",
+      "arm": "boolnet",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.330545457999996,
+      "verify_s": 0.0002844429999981912,
+      "variables": 8,
+      "fixed_inputs": {},
+      "witnesses": 3,
+      "python_peak_rss_mib": 50.9765625,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-modular-8-41-fasp-p1-2-bounded.json",
+      "status": "complete",
+      "version": "0.3.0",
+      "clingo_version": "5.8.0",
+      "complete_count": 3,
+      "first_model_s": 0.0021058660000008445,
+      "parse_s": 0.0019225149999968494,
+      "solve_s": 0.001505276000003164,
+      "process_wall_s": 0.13639715000000052,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 50.66796875,
+      "normalization_s": 5.3102000002525074e-05,
+      "normalized_bnet_sha256": "ec33672dd59c9143da23d1c99317820e4195cb108502930474a51272023eba3b",
+      "independent_exact_witness_count": 3,
+      "cycles_packed_hex": [
+        [
+          "00"
+        ],
+        [
+          "f0"
+        ],
+        [
+          "0f"
+        ]
+      ],
+      "case": "modular-8-41",
+      "model_sha256": "9348658b97faf7a29145b0e817fc6d8c3f57f778b7efdff4984478e1b93878f8",
+      "arm": "fasp",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.13691715400000248,
+      "verify_s": 0.0003069979999992256,
+      "variables": 8,
+      "fixed_inputs": {},
+      "witnesses": 3,
+      "python_peak_rss_mib": 51.13671875,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-modular-8-41-qiga-p1-2-bounded.json",
+      "status": "one_verified_witness",
+      "residual_squared_norm": 3.000000000000001,
+      "width": 5,
+      "search_wires": 2,
+      "measured_bond": 2,
+      "compile_s": 0.05666825800000197,
+      "synthesis_s": 0.0015189589999948794,
+      "solve_s": 0.0012326989999991156,
+      "extraction_s": 0.00025455500000504117,
+      "compiled_gates": 17,
+      "oracle_simulations": 1,
+      "independent_exact_witness_count": 3,
+      "cycles_packed_hex": [
+        [
+          "0f"
+        ]
+      ],
+      "case": "modular-8-41",
+      "model_sha256": "9348658b97faf7a29145b0e817fc6d8c3f57f778b7efdff4984478e1b93878f8",
+      "arm": "qiga",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 1.034648832000002,
+      "verify_s": 4.676799999714376e-05,
+      "variables": 8,
+      "fixed_inputs": {},
+      "witnesses": 1,
+      "python_peak_rss_mib": 367.703125,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-modular-8-41-qiga-p2-2-bounded.json",
+      "status": "one_verified_witness",
+      "residual_squared_norm": 0.9999999999647992,
+      "width": 11,
+      "search_wires": 4,
+      "measured_bond": 3,
+      "compile_s": 0.05155324199999711,
+      "synthesis_s": 0.002781292999998186,
+      "solve_s": 0.010126522999996723,
+      "extraction_s": 0.00036625300000991956,
+      "compiled_gates": 449,
+      "oracle_simulations": 1,
+      "independent_exact_witness_count": 2,
+      "cycles_packed_hex": [
+        [
+          "0a",
+          "05"
+        ]
+      ],
+      "case": "modular-8-41",
+      "model_sha256": "9348658b97faf7a29145b0e817fc6d8c3f57f778b7efdff4984478e1b93878f8",
+      "arm": "qiga",
+      "period": 2,
+      "repetition": 2,
+      "method_wall_s": 1.1242675199999894,
+      "verify_s": 5.425800000580239e-05,
+      "variables": 8,
+      "fixed_inputs": {},
+      "witnesses": 1,
+      "python_peak_rss_mib": 373.63671875
+    },
+    {
+      "file": "ext-qiga-smoke.json",
+      "status": "one_verified_witness",
+      "residual_squared_norm": 2.4999999999417852,
+      "width": 7,
+      "search_wires": 3,
+      "measured_bond": 2,
+      "compile_s": 0.03651523700000325,
+      "synthesis_s": 0.0018399889999898278,
+      "solve_s": 0.005671035000005986,
+      "extraction_s": 0.001901037999999744,
+      "compiled_gates": 230,
+      "oracle_simulations": 1,
+      "independent_exact_witness_count": 5,
+      "cycles_packed_hex": [
+        [
+          "0b"
+        ]
+      ],
+      "case": "rossini4",
+      "model_sha256": "aa397e2ff7a8cab75ce752e130a12a7efa0436b94e32dcbefb0c4afea5159a04",
+      "arm": "qiga",
+      "period": 1,
+      "repetition": 0,
+      "method_wall_s": 0.8569917149999924,
+      "verify_s": 3.705700001432888e-05,
+      "variables": 4,
+      "fixed_inputs": {},
+      "witnesses": 1,
+      "python_peak_rss_mib": 371.59765625,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-rare-8-17-boolnet-p1-2-bounded.json",
+      "version": "2.1.9",
+      "parse_s": 0.011,
+      "solve_s": 0.002,
+      "complete_count": 2,
+      "shorter_count": 0,
+      "status": "complete",
+      "process_wall_s": 0.33791765400000173,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 93.8046875,
+      "normalization_s": 5.236100000161059e-05,
+      "normalized_bnet_sha256": "52e66c040dfd1ef3176c7ff0b118efb37887f3e4910d63bacfbf9ba57597ef11",
+      "independent_exact_witness_count": 2,
+      "cycles_packed_hex": [
+        [
+          "00"
+        ],
+        [
+          "ff"
+        ]
+      ],
+      "case": "rare-8-17",
+      "model_sha256": "25fb7f343013e8daff21630b196fb42c39a21bc88c41dba00654e8c8854680c8",
+      "arm": "boolnet",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.33834793700000176,
+      "verify_s": 0.00024284099999505315,
+      "variables": 8,
+      "fixed_inputs": {},
+      "witnesses": 2,
+      "python_peak_rss_mib": 50.984375,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-rare-8-17-fasp-p1-2-bounded.json",
+      "status": "complete",
+      "version": "0.3.0",
+      "clingo_version": "5.8.0",
+      "complete_count": 2,
+      "first_model_s": 0.002203945000005092,
+      "parse_s": 0.0019721680000017727,
+      "solve_s": 0.0016588499999983242,
+      "process_wall_s": 0.12500756099999677,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 50.8203125,
+      "normalization_s": 4.760599999542592e-05,
+      "normalized_bnet_sha256": "52e66c040dfd1ef3176c7ff0b118efb37887f3e4910d63bacfbf9ba57597ef11",
+      "independent_exact_witness_count": 2,
+      "cycles_packed_hex": [
+        [
+          "00"
+        ],
+        [
+          "ff"
+        ]
+      ],
+      "case": "rare-8-17",
+      "model_sha256": "25fb7f343013e8daff21630b196fb42c39a21bc88c41dba00654e8c8854680c8",
+      "arm": "fasp",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.12546873799999503,
+      "verify_s": 0.0002609380000038186,
+      "variables": 8,
+      "fixed_inputs": {},
+      "witnesses": 2,
+      "python_peak_rss_mib": 50.9765625,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-rare-8-17-qiga-p1-2-bounded.json",
+      "status": "one_verified_witness",
+      "residual_squared_norm": 3.999999999999999,
+      "width": 3,
+      "search_wires": 1,
+      "measured_bond": 1,
+      "compile_s": 0.03495892800000178,
+      "synthesis_s": 0.0014465309999991405,
+      "solve_s": 0.0011583270000059542,
+      "extraction_s": 0.00023859000000214792,
+      "compiled_gates": 8,
+      "oracle_simulations": 1,
+      "independent_exact_witness_count": 2,
+      "cycles_packed_hex": [
+        [
+          "ff"
+        ]
+      ],
+      "case": "rare-8-17",
+      "model_sha256": "25fb7f343013e8daff21630b196fb42c39a21bc88c41dba00654e8c8854680c8",
+      "arm": "qiga",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.8635920609999985,
+      "verify_s": 4.660899999464618e-05,
+      "variables": 8,
+      "fixed_inputs": {},
+      "witnesses": 1,
+      "python_peak_rss_mib": 367.54296875,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-rare-8-17-qiga-p2-2-bounded.json",
+      "status": "zero_numerical_residual",
+      "residual_squared_norm": -1.570092458683775e-16,
+      "width": 7,
+      "search_wires": 2,
+      "measured_bond": 1,
+      "compile_s": 0.04909488399999873,
+      "synthesis_s": 0.001999067999989279,
+      "solve_s": 0.00214964500000292,
+      "extraction_s": 0.00023756199999525052,
+      "compiled_gates": 69,
+      "oracle_simulations": 1,
+      "independent_exact_witness_count": 0,
+      "cycles_packed_hex": [],
+      "case": "rare-8-17",
+      "model_sha256": "25fb7f343013e8daff21630b196fb42c39a21bc88c41dba00654e8c8854680c8",
+      "arm": "qiga",
+      "period": 2,
+      "repetition": 2,
+      "method_wall_s": 1.1444903459999978,
+      "verify_s": 1.241000006757531e-06,
+      "variables": 8,
+      "fixed_inputs": {},
+      "witnesses": 0,
+      "python_peak_rss_mib": 368.17578125,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-rossini4-boolnet-p1-1.json",
+      "version": "2.1.9",
+      "parse_s": 0.016,
+      "solve_s": 0.003,
+      "complete_count": 5,
+      "shorter_count": 0,
+      "status": "complete",
+      "process_wall_s": 0.6136714169999999,
+      "external_child_peak_rss_mib": 93.3203125,
+      "normalization_s": 5.1857999999960214e-05,
+      "normalized_bnet_sha256": "b3da1f7b09db4a38606db4650a1f02a08516b275b1be5967a5608e388c6f364c",
+      "independent_exact_witness_count": 5,
+      "cycles_packed_hex": [
+        [
+          "00"
+        ],
+        [
+          "0c"
+        ],
+        [
+          "0d"
+        ],
+        [
+          "0b"
+        ],
+        [
+          "0f"
+        ]
+      ],
+      "case": "rossini4",
+      "model_sha256": "aa397e2ff7a8cab75ce752e130a12a7efa0436b94e32dcbefb0c4afea5159a04",
+      "arm": "boolnet",
+      "period": 1,
+      "repetition": 1,
+      "method_wall_s": 0.6156868759999998,
+      "verify_s": 0.001819116000000065,
+      "variables": 4,
+      "fixed_inputs": {},
+      "witnesses": 5,
+      "python_peak_rss_mib": 48.09375,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-rossini4-boolnet-p1-2-bounded.json",
+      "version": "2.1.9",
+      "parse_s": 0.014,
+      "solve_s": 0.003,
+      "complete_count": 5,
+      "shorter_count": 0,
+      "status": "complete",
+      "process_wall_s": 0.4487130669999999,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 93.4453125,
+      "normalization_s": 4.163399999868034e-05,
+      "normalized_bnet_sha256": "b3da1f7b09db4a38606db4650a1f02a08516b275b1be5967a5608e388c6f364c",
+      "independent_exact_witness_count": 5,
+      "cycles_packed_hex": [
+        [
+          "00"
+        ],
+        [
+          "0c"
+        ],
+        [
+          "0d"
+        ],
+        [
+          "0b"
+        ],
+        [
+          "0f"
+        ]
+      ],
+      "case": "rossini4",
+      "model_sha256": "aa397e2ff7a8cab75ce752e130a12a7efa0436b94e32dcbefb0c4afea5159a04",
+      "arm": "boolnet",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.4491759069999972,
+      "verify_s": 0.0002881529999996246,
+      "variables": 4,
+      "fixed_inputs": {},
+      "witnesses": 5,
+      "python_peak_rss_mib": 48.32421875,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-rossini4-boolnet-p1-truth.json",
+      "version": "2.1.9",
+      "parse_s": 0.013,
+      "solve_s": 0.001,
+      "loading": "truth",
+      "complete_count": 5,
+      "shorter_count": 0,
+      "status": "complete",
+      "process_wall_s": 0.49000589000000616,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 94.0703125,
+      "normalization_s": 4.110000000423497e-05,
+      "normalized_bnet_sha256": "b3da1f7b09db4a38606db4650a1f02a08516b275b1be5967a5608e388c6f364c",
+      "independent_exact_witness_count": 5,
+      "cycles_packed_hex": [
+        [
+          "00"
+        ],
+        [
+          "0c"
+        ],
+        [
+          "0d"
+        ],
+        [
+          "0b"
+        ],
+        [
+          "0f"
+        ]
+      ],
+      "case": "rossini4",
+      "model_sha256": "aa397e2ff7a8cab75ce752e130a12a7efa0436b94e32dcbefb0c4afea5159a04",
+      "arm": "boolnet",
+      "period": 1,
+      "repetition": 0,
+      "method_wall_s": 0.4910702159999971,
+      "verify_s": 0.0008946379999912324,
+      "variables": 4,
+      "fixed_inputs": {},
+      "witnesses": 5,
+      "python_peak_rss_mib": 48.3671875,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-rossini4-boolnet-p2-1.json",
+      "version": "2.1.9",
+      "parse_s": 0.012,
+      "solve_s": 0.002,
+      "complete_count": 0,
+      "shorter_count": 5,
+      "status": "complete",
+      "process_wall_s": 0.38319335899999984,
+      "external_child_peak_rss_mib": 90.5,
+      "normalization_s": 0.00011137599999955228,
+      "normalized_bnet_sha256": "b3da1f7b09db4a38606db4650a1f02a08516b275b1be5967a5608e388c6f364c",
+      "independent_exact_witness_count": 0,
+      "cycles_packed_hex": [],
+      "case": "rossini4",
+      "model_sha256": "aa397e2ff7a8cab75ce752e130a12a7efa0436b94e32dcbefb0c4afea5159a04",
+      "arm": "boolnet",
+      "period": 2,
+      "repetition": 1,
+      "method_wall_s": 0.3835061299999989,
+      "verify_s": 2.271999999692298e-06,
+      "variables": 4,
+      "fixed_inputs": {},
+      "witnesses": 0,
+      "python_peak_rss_mib": 48.4765625,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-rossini4-fasp-p1-0.json",
+      "status": "worker_failed",
+      "returncode": 1,
+      "detail": "Traceback (most recent call last):\n  File \"/home/usman/.local/atlantis-benchmark-deps/clingo/_internal.py\", line 19, in <module>\n    from _clingo import (\nModuleNotFoundError: No module named '_clingo'\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/mnt/c/Bio_research_attractor_benchmarks/ATLANTIS_Python/tools/benchmark_fasp_worker.py\", line 8, in <module>\n    import clingo\n  File \"/home/usman/.local/atlantis-benchmark-deps/clingo/__init__.py\", line 100, in <module>\n    from .application import *\n  File \"/home/usman/.local/atlantis-benchmark-deps/clingo/application.py\", line 30, in <module>\n    from ._internal import (\n  File \"/home/usman/.local/atlantis-benchmark-deps/clingo/_internal.py\", line 24, in <module>\n    from ._clingo import (\nModuleNotFoundError: No module named 'clingo._clingo'\n",
+      "process_wall_s": 0.33204026399999975,
+      "normalization_s": 5.925000000051028e-05,
+      "normalized_bnet_sha256": "b3da1f7b09db4a38606db4650a1f02a08516b275b1be5967a5608e388c6f364c",
+      "cycles_packed_hex": [],
+      "case": "rossini4",
+      "model_sha256": "aa397e2ff7a8cab75ce752e130a12a7efa0436b94e32dcbefb0c4afea5159a04",
+      "arm": "fasp",
+      "period": 1,
+      "repetition": 0,
+      "method_wall_s": 0.33223074100000005,
+      "verify_s": 2.3550000003425e-06,
+      "variables": 4,
+      "fixed_inputs": {},
+      "witnesses": 0,
+      "python_peak_rss_mib": 47.8515625,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-rossini4-fasp-p1-1.json",
+      "status": "worker_failed",
+      "returncode": 1,
+      "detail": "Traceback (most recent call last):\n  File \"/home/usman/.local/atlantis-benchmark-deps/clingo/_internal.py\", line 19, in <module>\n    from _clingo import (\nModuleNotFoundError: No module named '_clingo'\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/mnt/c/Bio_research_attractor_benchmarks/ATLANTIS_Python/tools/benchmark_fasp_worker.py\", line 8, in <module>\n    import clingo\n  File \"/home/usman/.local/atlantis-benchmark-deps/clingo/__init__.py\", line 100, in <module>\n    from .application import *\n  File \"/home/usman/.local/atlantis-benchmark-deps/clingo/application.py\", line 30, in <module>\n    from ._internal import (\n  File \"/home/usman/.local/atlantis-benchmark-deps/clingo/_internal.py\", line 24, in <module>\n    from ._clingo import (\nModuleNotFoundError: No module named 'clingo._clingo'\n",
+      "process_wall_s": 0.16473034900000005,
+      "normalization_s": 5.480799999979524e-05,
+      "normalized_bnet_sha256": "b3da1f7b09db4a38606db4650a1f02a08516b275b1be5967a5608e388c6f364c",
+      "cycles_packed_hex": [],
+      "case": "rossini4",
+      "model_sha256": "aa397e2ff7a8cab75ce752e130a12a7efa0436b94e32dcbefb0c4afea5159a04",
+      "arm": "fasp",
+      "period": 1,
+      "repetition": 1,
+      "method_wall_s": 0.1649104819999998,
+      "verify_s": 2.000000000279556e-06,
+      "variables": 4,
+      "fixed_inputs": {},
+      "witnesses": 0,
+      "python_peak_rss_mib": 47.77734375,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-rossini4-fasp-p1-2-bounded.json",
+      "status": "complete",
+      "version": "0.3.0",
+      "clingo_version": "5.8.0",
+      "complete_count": 5,
+      "first_model_s": 0.006813721000000328,
+      "parse_s": 0.006285376999997538,
+      "solve_s": 0.0019923460000015325,
+      "process_wall_s": 0.3040322109999991,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 47.79296875,
+      "normalization_s": 4.493699999841283e-05,
+      "normalized_bnet_sha256": "b3da1f7b09db4a38606db4650a1f02a08516b275b1be5967a5608e388c6f364c",
+      "independent_exact_witness_count": 5,
+      "cycles_packed_hex": [
+        [
+          "00"
+        ],
+        [
+          "0c"
+        ],
+        [
+          "0d"
+        ],
+        [
+          "0b"
+        ],
+        [
+          "0f"
+        ]
+      ],
+      "case": "rossini4",
+      "model_sha256": "aa397e2ff7a8cab75ce752e130a12a7efa0436b94e32dcbefb0c4afea5159a04",
+      "arm": "fasp",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.3057374600000031,
+      "verify_s": 0.0014860809999959201,
+      "variables": 4,
+      "fixed_inputs": {},
+      "witnesses": 5,
+      "python_peak_rss_mib": 48.26171875,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-rossini4-qiga-p1-1.json",
+      "status": "one_verified_witness",
+      "residual_squared_norm": 2.4999999999417852,
+      "width": 7,
+      "search_wires": 3,
+      "measured_bond": 2,
+      "compile_s": 0.08854193099999996,
+      "synthesis_s": 0.0022794199999989218,
+      "solve_s": 0.012154991000000948,
+      "extraction_s": 0.0034970829999991793,
+      "compiled_gates": 230,
+      "oracle_simulations": 1,
+      "independent_exact_witness_count": 5,
+      "cycles_packed_hex": [
+        [
+          "0b"
+        ]
+      ],
+      "case": "rossini4",
+      "model_sha256": "aa397e2ff7a8cab75ce752e130a12a7efa0436b94e32dcbefb0c4afea5159a04",
+      "arm": "qiga",
+      "period": 1,
+      "repetition": 1,
+      "method_wall_s": 3.284191691000001,
+      "verify_s": 4.6862999999675026e-05,
+      "variables": 4,
+      "fixed_inputs": {},
+      "witnesses": 1,
+      "python_peak_rss_mib": 366.98828125,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-rossini4-qiga-p1-2-bounded.json",
+      "status": "one_verified_witness",
+      "residual_squared_norm": 2.4999999999417852,
+      "width": 7,
+      "search_wires": 3,
+      "measured_bond": 2,
+      "compile_s": 0.04083540199999902,
+      "synthesis_s": 0.0019609860000002755,
+      "solve_s": 0.007758219000002953,
+      "extraction_s": 0.0016206399999987298,
+      "compiled_gates": 230,
+      "oracle_simulations": 1,
+      "independent_exact_witness_count": 5,
+      "cycles_packed_hex": [
+        [
+          "0b"
+        ]
+      ],
+      "case": "rossini4",
+      "model_sha256": "aa397e2ff7a8cab75ce752e130a12a7efa0436b94e32dcbefb0c4afea5159a04",
+      "arm": "qiga",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 1.8763837780000046,
+      "verify_s": 3.75409999975318e-05,
+      "variables": 4,
+      "fixed_inputs": {},
+      "witnesses": 1,
+      "python_peak_rss_mib": 367.140625,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-rossini4-qiga-p2-1.json",
+      "status": "zero_numerical_residual",
+      "residual_squared_norm": -3.140177859511173e-16,
+      "width": 14,
+      "search_wires": 6,
+      "measured_bond": 1,
+      "compile_s": 0.07764088300000083,
+      "synthesis_s": 0.003883561000000313,
+      "solve_s": 0.05186413100000031,
+      "extraction_s": 0.0003962279999996099,
+      "compiled_gates": 911,
+      "oracle_simulations": 1,
+      "independent_exact_witness_count": 0,
+      "cycles_packed_hex": [],
+      "case": "rossini4",
+      "model_sha256": "aa397e2ff7a8cab75ce752e130a12a7efa0436b94e32dcbefb0c4afea5159a04",
+      "arm": "qiga",
+      "period": 2,
+      "repetition": 1,
+      "method_wall_s": 1.4739793290000005,
+      "verify_s": 1.596000000603226e-06,
+      "variables": 4,
+      "fixed_inputs": {},
+      "witnesses": 0,
+      "python_peak_rss_mib": 374.71484375,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-rotation-12-17-boolnet-p1-2-bounded.json",
+      "version": "2.1.9",
+      "parse_s": 0.012,
+      "solve_s": 0.001,
+      "complete_count": 2,
+      "shorter_count": 0,
+      "status": "complete",
+      "process_wall_s": 0.3347131830000052,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 93.80859375,
+      "normalization_s": 4.398699999796918e-05,
+      "normalized_bnet_sha256": "502047a58a046d959be73dae77d925b71abc3b1617cd4aa7c6c80d850a88f37e",
+      "independent_exact_witness_count": 2,
+      "cycles_packed_hex": [
+        [
+          "0000"
+        ],
+        [
+          "ff0f"
+        ]
+      ],
+      "case": "rotation-12-17",
+      "model_sha256": "502047a58a046d959be73dae77d925b71abc3b1617cd4aa7c6c80d850a88f37e",
+      "arm": "boolnet",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.3351305339999868,
+      "verify_s": 0.000236025999996059,
+      "variables": 12,
+      "fixed_inputs": {},
+      "witnesses": 2,
+      "python_peak_rss_mib": 52.22265625,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-rotation-12-17-fasp-p1-2-bounded.json",
+      "status": "complete",
+      "version": "0.3.0",
+      "clingo_version": "5.8.0",
+      "complete_count": 2,
+      "first_model_s": 0.0021740230000091287,
+      "parse_s": 0.0019833190000042578,
+      "solve_s": 0.0014327729999905614,
+      "process_wall_s": 0.12889063600000839,
+      "external_process_address_space_limit_mib": 1536,
+      "external_child_peak_rss_mib": 50.68359375,
+      "normalization_s": 5.2027999998927044e-05,
+      "normalized_bnet_sha256": "502047a58a046d959be73dae77d925b71abc3b1617cd4aa7c6c80d850a88f37e",
+      "independent_exact_witness_count": 2,
+      "cycles_packed_hex": [
+        [
+          "0000"
+        ],
+        [
+          "ff0f"
+        ]
+      ],
+      "case": "rotation-12-17",
+      "model_sha256": "502047a58a046d959be73dae77d925b71abc3b1617cd4aa7c6c80d850a88f37e",
+      "arm": "fasp",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.12943291499999532,
+      "verify_s": 0.00023204599999360198,
+      "variables": 12,
+      "fixed_inputs": {},
+      "witnesses": 2,
+      "python_peak_rss_mib": 52.08984375,
+      "previous_exact_crosscheck": true
+    },
+    {
+      "file": "ext-rotation-12-17-qiga-p1-2-bounded.json",
+      "status": "one_verified_witness",
+      "residual_squared_norm": 3.999999999999999,
+      "width": 3,
+      "search_wires": 1,
+      "measured_bond": 1,
+      "compile_s": 0.038127161999994996,
+      "synthesis_s": 0.0014502789999966126,
+      "solve_s": 0.0013016619999888235,
+      "extraction_s": 0.0002577079999923626,
+      "compiled_gates": 8,
+      "oracle_simulations": 1,
+      "independent_exact_witness_count": 2,
+      "cycles_packed_hex": [
+        [
+          "ff0f"
+        ]
+      ],
+      "case": "rotation-12-17",
+      "model_sha256": "502047a58a046d959be73dae77d925b71abc3b1617cd4aa7c6c80d850a88f37e",
+      "arm": "qiga",
+      "period": 1,
+      "repetition": 2,
+      "method_wall_s": 0.9552543630000088,
+      "verify_s": 3.8352999993662706e-05,
+      "variables": 12,
+      "fixed_inputs": {},
+      "witnesses": 1,
+      "python_peak_rss_mib": 368.6015625,
+      "previous_exact_crosscheck": true
+    }
+  ],
+  "verified_simulation": {
+    "modular-cone-1-gpu": {
+      "wires": 79,
+      "native_gates": 441,
+      "complete_support_checked": 32,
+      "amplitude_error": 1.6236676054415498e-17,
+      "wall_seconds": 0.47633740200001284,
+      "pool_bytes": 38912,
+      "gate_execution_seconds": [
+        0.019132811000019956,
+        0.00018734500000050502
+      ]
+    },
+    "modular-cone-2-gpu": {
+      "wires": 79,
+      "native_gates": 441,
+      "complete_support_checked": 32,
+      "amplitude_error": 1.6236676054415498e-17,
+      "wall_seconds": 0.44670490199999335,
+      "pool_bytes": 38912,
+      "gate_execution_seconds": [
+        0.01618010400000003,
+        0.00018841600001451297
+      ]
+    },
+    "modular-cone-3-gpu": {
+      "wires": 79,
+      "native_gates": 441,
+      "complete_support_checked": 32,
+      "amplitude_error": 1.6236676054415498e-17,
+      "wall_seconds": 0.4260132249999913,
+      "pool_bytes": 38912,
+      "gate_execution_seconds": [
+        0.014359890999998015,
+        0.00018728999998529616
+      ]
+    },
+    "modular-cone-30-gpu": {
+      "wires": 29,
+      "native_gates": 981,
+      "complete_support_checked": 32,
+      "amplitude_error": 1.6236676054415498e-17,
+      "wall_seconds": 0.8893072530000126,
+      "pool_bytes": 56320,
+      "gate_execution_seconds": [
+        0.10237461299999495,
+        0.00029166699999905177
+      ]
+    },
+    "modular-shared-1-gpu": {
+      "wires": 79,
+      "native_gates": 441,
+      "complete_support_checked": 32,
+      "amplitude_error": 1.6236676054415498e-17,
+      "wall_seconds": 0.41756041200000027,
+      "pool_bytes": 38912,
+      "gate_execution_seconds": [
+        0.014526724999996077,
+        0.00019025099999225858
+      ]
+    },
+    "modular-shared-2-gpu": {
+      "wires": 79,
+      "native_gates": 441,
+      "complete_support_checked": 32,
+      "amplitude_error": 1.6236676054415498e-17,
+      "wall_seconds": 0.5162556880000011,
+      "pool_bytes": 38912,
+      "gate_execution_seconds": [
+        0.017436668000016198,
+        0.0001880019999873639
+      ]
+    },
+    "modular-shared-3-gpu": {
+      "wires": 79,
+      "native_gates": 441,
+      "complete_support_checked": 32,
+      "amplitude_error": 1.6236676054415498e-17,
+      "wall_seconds": 0.40571238100000073,
+      "pool_bytes": 38912,
+      "gate_execution_seconds": [
+        0.016307540000013887,
+        0.0001928629999952136
+      ]
+    },
+    "yeast-16-checkpoint-1-gpu": {
+      "wires": 90,
+      "native_gates": 9315,
+      "complete_support_checked": 32768,
+      "amplitude_error": 1.3530563378679717e-18,
+      "wall_seconds": 0.7230815810000024,
+      "pool_bytes": 2671104,
+      "gate_execution_seconds": [
+        0.023979093000008334,
+        0.005582519999990154
+      ]
+    },
+    "yeast-16-checkpoint-2-gpu": {
+      "wires": 90,
+      "native_gates": 9315,
+      "complete_support_checked": 32768,
+      "amplitude_error": 1.3530563378679717e-18,
+      "wall_seconds": 0.667971504999997,
+      "pool_bytes": 2671104,
+      "gate_execution_seconds": [
+        0.022802767000001722,
+        0.00557765799999288
+      ]
+    },
+    "yeast-16-checkpoint-3-gpu": {
+      "wires": 90,
+      "native_gates": 9315,
+      "complete_support_checked": 32768,
+      "amplitude_error": 1.3530563378679717e-18,
+      "wall_seconds": 0.7514382600000147,
+      "pool_bytes": 2671104,
+      "gate_execution_seconds": [
+        0.024890506999980744,
+        0.006507268000007116
+      ]
+    },
+    "yeast-16-history-1-gpu": {
+      "wires": 255,
+      "native_gates": 3565,
+      "complete_support_checked": 32768,
+      "amplitude_error": 1.3530563378679717e-18,
+      "wall_seconds": 0.6501309559999982,
+      "pool_bytes": 2964480,
+      "gate_execution_seconds": [
+        0.022371915999997327,
+        0.0029992279999930815
+      ]
+    },
+    "yeast-16-history-2-gpu": {
+      "wires": 255,
+      "native_gates": 3565,
+      "complete_support_checked": 32768,
+      "amplitude_error": 1.3530563378679717e-18,
+      "wall_seconds": 0.5966774250000242,
+      "pool_bytes": 2964480,
+      "gate_execution_seconds": [
+        0.022124432000026673,
+        0.0030591960000094787
+      ]
+    },
+    "yeast-16-history-3-gpu": {
+      "wires": 255,
+      "native_gates": 3565,
+      "complete_support_checked": 32768,
+      "amplitude_error": 1.3530563378679717e-18,
+      "wall_seconds": 0.6047322150000127,
+      "pool_bytes": 2964480,
+      "gate_execution_seconds": [
+        0.019404471000001422,
+        0.0030200399999955607
+      ]
+    },
+    "yeast-16-shared-1-gpu": {
+      "wires": 240,
+      "native_gates": 3535,
+      "complete_support_checked": 32768,
+      "amplitude_error": 1.3530563378679717e-18,
+      "wall_seconds": 1.103721954000008,
+      "pool_bytes": 2961920,
+      "gate_execution_seconds": [
+        0.21089478599998301,
+        0.002969699999994191
+      ]
+    },
+    "yeast-16-shared-2-gpu": {
+      "wires": 240,
+      "native_gates": 3535,
+      "complete_support_checked": 32768,
+      "amplitude_error": 1.3530563378679717e-18,
+      "wall_seconds": 0.6532368510000026,
+      "pool_bytes": 2961920,
+      "gate_execution_seconds": [
+        0.022810942000006662,
+        0.0030072630000006484
+      ]
+    },
+    "yeast-16-shared-3-gpu": {
+      "wires": 240,
+      "native_gates": 3535,
+      "complete_support_checked": 32768,
+      "amplitude_error": 1.3530563378679717e-18,
+      "wall_seconds": 0.5725949449999916,
+      "pool_bytes": 2961920,
+      "gate_execution_seconds": [
+        0.019800069000012854,
+        0.00302906100000655
+      ]
+    },
+    "yeast-cone-120-gpu": {
+      "wires": 120,
+      "native_gates": 5243,
+      "complete_support_checked": 32768,
+      "amplitude_error": 1.3530563378679717e-18,
+      "wall_seconds": 0.5877242029999934,
+      "pool_bytes": 2427904,
+      "gate_execution_seconds": [
+        0.01839100199998711,
+        0.003035842000002731
+      ]
+    },
+    "yeast-cone-240-gpu": {
+      "wires": 240,
+      "native_gates": 3531,
+      "complete_support_checked": 32768,
+      "amplitude_error": 1.3530563378679717e-18,
+      "wall_seconds": 0.6069402610000054,
+      "pool_bytes": 2961920,
+      "gate_execution_seconds": [
+        0.02230385100000376,
+        0.0030228389999820138
+      ]
+    },
+    "yeast-cone-90-gpu": {
+      "wires": 90,
+      "native_gates": 8667,
+      "complete_support_checked": 32768,
+      "amplitude_error": 1.3530563378679717e-18,
+      "wall_seconds": 0.7184807939999871,
+      "pool_bytes": 2632704,
+      "gate_execution_seconds": [
+        0.021882597999990594,
+        0.0052065280000022085
+      ]
+    },
+    "yeast-sbf-cone-1-gpu": {
+      "wires": 218,
+      "native_gates": 2852,
+      "complete_support_checked": 32768,
+      "amplitude_error": 1.3530563378679717e-18,
+      "wall_seconds": 0.5905356359999985,
+      "pool_bytes": 2898944,
+      "gate_execution_seconds": [
+        0.020447938999978987,
+        0.0023389860000122553
+      ]
+    },
+    "yeast-sbf-cone-2-gpu": {
+      "wires": 218,
+      "native_gates": 2852,
+      "complete_support_checked": 32768,
+      "amplitude_error": 1.3530563378679717e-18,
+      "wall_seconds": 0.6052037549999909,
+      "pool_bytes": 2898944,
+      "gate_execution_seconds": [
+        0.018111081000000695,
+        0.00236482099998625
+      ]
+    },
+    "yeast-sbf-cone-3-gpu": {
+      "wires": 218,
+      "native_gates": 2852,
+      "complete_support_checked": 32768,
+      "amplitude_error": 1.3530563378679717e-18,
+      "wall_seconds": 0.7524230030000183,
+      "pool_bytes": 2898944,
+      "gate_execution_seconds": [
+        0.017908664000003682,
+        0.0023621869999885803
+      ]
+    },
+    "yeast-sbf-shared-1-gpu": {
+      "wires": 205,
+      "native_gates": 3040,
+      "complete_support_checked": 32768,
+      "amplitude_error": 1.3530563378679717e-18,
+      "wall_seconds": 0.6137465799999973,
+      "pool_bytes": 2916352,
+      "gate_execution_seconds": [
+        0.024583632000002353,
+        0.0025910850000059327
+      ]
+    },
+    "yeast-sbf-shared-2-gpu": {
+      "wires": 205,
+      "native_gates": 3040,
+      "complete_support_checked": 32768,
+      "amplitude_error": 1.3530563378679717e-18,
+      "wall_seconds": 0.6062105409999958,
+      "pool_bytes": 2916352,
+      "gate_execution_seconds": [
+        0.020532047000017428,
+        0.0025337209999918286
+      ]
+    },
+    "yeast-sbf-shared-3-gpu": {
+      "wires": 205,
+      "native_gates": 3040,
+      "complete_support_checked": 32768,
+      "amplitude_error": 1.3530563378679717e-18,
+      "wall_seconds": 0.5985236630000088,
+      "pool_bytes": 2916352,
+      "gate_execution_seconds": [
+        0.019519026000011763,
+        0.0025090900000179772
+      ]
+    }
+  },
+  "gpu_rare_counts": [
+    {
+      "file": "rare-12-gpu-1.json",
+      "width": 12,
+      "rounds": 1,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 1,
+      "first_gpu_s": 0.16453698899999836,
+      "staging_budget_mib": 4096
+    },
+    {
+      "file": "rare-12-gpu-32.json",
+      "width": 12,
+      "rounds": 32,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 1476,
+      "first_gpu_s": 0.2152968249999958,
+      "staging_budget_mib": 4096
+    },
+    {
+      "file": "rare-12-gpu-8.json",
+      "width": 12,
+      "rounds": 8,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 163,
+      "first_gpu_s": 0.18578531899999717,
+      "staging_budget_mib": 4096
+    },
+    {
+      "file": "rare-12-observed-blocks-phase.json",
+      "width": 12,
+      "rounds": 8,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 163,
+      "first_gpu_s": 0.2739627159999998,
+      "staging_budget_mib": 1024
+    },
+    {
+      "file": "rare-16-gpu-1.json",
+      "width": 16,
+      "rounds": 1,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 0,
+      "first_gpu_s": 0.1483421180000022,
+      "staging_budget_mib": 4096
+    },
+    {
+      "file": "rare-16-gpu-32.json",
+      "width": 16,
+      "rounds": 32,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 127,
+      "first_gpu_s": 0.25305374899998867,
+      "staging_budget_mib": 4096
+    },
+    {
+      "file": "rare-16-gpu-8.json",
+      "width": 16,
+      "rounds": 8,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 9,
+      "first_gpu_s": 0.18212207699999539,
+      "staging_budget_mib": 4096
+    },
+    {
+      "file": "rare-16-observed-blocks-phase.json",
+      "width": 16,
+      "rounds": 8,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 9,
+      "first_gpu_s": 0.2670462369999882,
+      "staging_budget_mib": 1024
+    },
+    {
+      "file": "rare-16-phase-m1024.json",
+      "width": 16,
+      "rounds": 8,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 9,
+      "first_gpu_s": 0.22431628199998954,
+      "staging_budget_mib": 1024
+    },
+    {
+      "file": "rare-16-phase-m4096.json",
+      "width": 16,
+      "rounds": 8,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 9,
+      "first_gpu_s": 0.23446506100000875,
+      "staging_budget_mib": 4096
+    },
+    {
+      "file": "rare-20-gpu-1.json",
+      "width": 20,
+      "rounds": 1,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 0,
+      "first_gpu_s": 0.20990410400000314,
+      "staging_budget_mib": 4096
+    },
+    {
+      "file": "rare-20-gpu-32.json",
+      "width": 20,
+      "rounds": 32,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 11,
+      "first_gpu_s": 1.0095900660000012,
+      "staging_budget_mib": 4096
+    },
+    {
+      "file": "rare-20-gpu-8.json",
+      "width": 20,
+      "rounds": 8,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 2,
+      "first_gpu_s": 0.445929753999998,
+      "staging_budget_mib": 4096
+    },
+    {
+      "file": "rare-20-gpu-m1024.json",
+      "width": 20,
+      "rounds": 8,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 2,
+      "first_gpu_s": 0.41460375400001226,
+      "staging_budget_mib": 1024
+    },
+    {
+      "file": "rare-20-gpu-m256.json",
+      "width": 20,
+      "rounds": 8,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 2,
+      "first_gpu_s": 0.4320383609999965,
+      "staging_budget_mib": 256
+    },
+    {
+      "file": "rare-20-phase-m1024.json",
+      "width": 20,
+      "rounds": 8,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 2,
+      "first_gpu_s": 0.3191610429999798,
+      "staging_budget_mib": 1024
+    },
+    {
+      "file": "rare-20-phase-m4096.json",
+      "width": 20,
+      "rounds": 8,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 2,
+      "first_gpu_s": 0.32020247099998755,
+      "staging_budget_mib": 4096
+    },
+    {
+      "file": "rare-24-gpu-1.json",
+      "width": 24,
+      "rounds": 1,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 0,
+      "first_gpu_s": 1.1403120519999987,
+      "staging_budget_mib": 4096
+    },
+    {
+      "file": "rare-24-gpu-32.json",
+      "width": 24,
+      "rounds": 32,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 0,
+      "first_gpu_s": 27.299273772000006,
+      "staging_budget_mib": 4096
+    },
+    {
+      "file": "rare-24-gpu-8.json",
+      "width": 24,
+      "rounds": 8,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 0,
+      "first_gpu_s": 7.027897894999995,
+      "staging_budget_mib": 4096
+    },
+    {
+      "file": "rare-24-gpu-m1024.json",
+      "width": 24,
+      "rounds": 8,
+      "status": "memory_rejected",
+      "shots": null,
+      "hits": null,
+      "first_gpu_s": null,
+      "staging_budget_mib": 1024
+    },
+    {
+      "file": "rare-24-gpu-m256.json",
+      "width": 24,
+      "rounds": 8,
+      "status": "memory_rejected",
+      "shots": null,
+      "hits": null,
+      "first_gpu_s": null,
+      "staging_budget_mib": 256
+    },
+    {
+      "file": "rare-24-observed-blocks-phase.json",
+      "width": 24,
+      "rounds": 8,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 0,
+      "first_gpu_s": 3.303794540999988,
+      "staging_budget_mib": 1024
+    },
+    {
+      "file": "rare-24-phase-m1024.json",
+      "width": 24,
+      "rounds": 8,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 0,
+      "first_gpu_s": 3.276540976000007,
+      "staging_budget_mib": 1024
+    },
+    {
+      "file": "rare-24-phase-m4096.json",
+      "width": 24,
+      "rounds": 8,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 0,
+      "first_gpu_s": 3.2070011980000004,
+      "staging_budget_mib": 4096
+    },
+    {
+      "file": "rare-28-gpu-8.json",
+      "width": 28,
+      "rounds": 8,
+      "status": "memory_rejected",
+      "shots": null,
+      "hits": null,
+      "first_gpu_s": null,
+      "staging_budget_mib": 4096
+    },
+    {
+      "file": "rare-28-gpu-m1024.json",
+      "width": 28,
+      "rounds": 8,
+      "status": "memory_rejected",
+      "shots": null,
+      "hits": null,
+      "first_gpu_s": null,
+      "staging_budget_mib": 1024
+    },
+    {
+      "file": "rare-28-gpu-m256.json",
+      "width": 28,
+      "rounds": 8,
+      "status": "memory_rejected",
+      "shots": null,
+      "hits": null,
+      "first_gpu_s": null,
+      "staging_budget_mib": 256
+    },
+    {
+      "file": "rare-28-phase-m1024.json",
+      "width": 28,
+      "rounds": 8,
+      "status": "memory_rejected",
+      "shots": null,
+      "hits": null,
+      "first_gpu_s": null,
+      "staging_budget_mib": 1024
+    },
+    {
+      "file": "rare-28-phase-m4096.json",
+      "width": 28,
+      "rounds": 8,
+      "status": "memory_rejected",
+      "shots": null,
+      "hits": null,
+      "first_gpu_s": null,
+      "staging_budget_mib": 4096
+    },
+    {
+      "file": "rare-8-gpu-1.json",
+      "width": 8,
+      "rounds": 1,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 80,
+      "first_gpu_s": 0.17705711499999666,
+      "staging_budget_mib": 4096
+    },
+    {
+      "file": "rare-8-gpu-32.json",
+      "width": 8,
+      "rounds": 32,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 1322,
+      "first_gpu_s": 0.17727542500000482,
+      "staging_budget_mib": 4096
+    },
+    {
+      "file": "rare-8-gpu-8.json",
+      "width": 8,
+      "rounds": 8,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 1557,
+      "first_gpu_s": 0.2337702319999977,
+      "staging_budget_mib": 4096
+    },
+    {
+      "file": "rare-8-observed-blocks-phase.json",
+      "width": 8,
+      "rounds": 8,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 1557,
+      "first_gpu_s": 0.3468005490000081,
+      "staging_budget_mib": 1024
+    },
+    {
+      "file": "rare-8-phase-m1024.json",
+      "width": 8,
+      "rounds": 8,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 1557,
+      "first_gpu_s": 0.1743702830000018,
+      "staging_budget_mib": 1024
+    },
+    {
+      "file": "rare-8-phase-m4096.json",
+      "width": 8,
+      "rounds": 8,
+      "status": "verified_gpu",
+      "shots": 2048,
+      "hits": 1557,
+      "first_gpu_s": 0.19831647999998836,
+      "staging_budget_mib": 4096
+    }
+  ]
+}

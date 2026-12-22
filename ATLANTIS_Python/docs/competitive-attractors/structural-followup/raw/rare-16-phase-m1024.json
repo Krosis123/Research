@@ -1,0 +1,74 @@
+{
+  "variables": 16,
+  "model_sha256": "e8276a7675ae118724ae4c286ffa34c17b3c7bf0bcf264714e37673dc9eb562f",
+  "seed": 54,
+  "memory_limit_mib": 1024,
+  "mode": "gpu",
+  "lowering": "phase",
+  "original_basin_mass": 1.52587890625e-05,
+  "rounds": 8,
+  "record": {
+    "status": "verified_gpu",
+    "width": 16,
+    "rounds": 8,
+    "shots": 2048,
+    "first_hit": false,
+    "hits": 9,
+    "shot_interval_99_99": [
+      0.0007925585890501356,
+      0.013228705212645521
+    ],
+    "device": {
+      "cpu_rss_first_bytes": 382820352,
+      "cpu_rss_peak_bytes": 382922752,
+      "gpu_used_first_mib": 820,
+      "gpu_used_peak_mib": 820
+    },
+    "custatevec": true,
+    "working_estimate_bytes": 3145728,
+    "actual_compiled_gates": 704,
+    "compiled_depth": 98,
+    "construction_s": 0.004231035000003658,
+    "compilation_s": 0.051690347999993946,
+    "first_gpu_s": 0.22431628199998954,
+    "batch_gpu_s": 0.02091538999999898,
+    "all_distinct_proposals_verification_s": 0.026821503999997276,
+    "analytical_marked_probability": 0.004403334130068691,
+    "predicted_not_measured_budgets": {
+      "success_by_cold_time": {
+        "0.001": 0.0,
+        "0.01": 0.0,
+        "0.1": 0.0,
+        "1.0": 0.01749734154673377
+      },
+      "success_by_predicate_budget": {
+        "24": 0.008787278908676255,
+        "96": 0.04317098728688551,
+        "384": 0.16918523000092878,
+        "1536": 0.5277372389216249
+      },
+      "success_by_restricted_update_budget": {
+        "24": 0.004403334130068659,
+        "96": 0.021823629035584213,
+        "384": 0.09252318547874638,
+        "1536": 0.32778373165789043
+      },
+      "supported_peak_memory_mib": {
+        "256": true,
+        "1024": true,
+        "4096": true
+      },
+      "draws_for_goal": {
+        "0.5": 158,
+        "0.9": 522,
+        "0.99": 1044
+      }
+    },
+    "observed_first_batch_within_time": {
+      "0.001": false,
+      "0.01": false,
+      "0.1": false,
+      "1.0": false
+    }
+  }
+}

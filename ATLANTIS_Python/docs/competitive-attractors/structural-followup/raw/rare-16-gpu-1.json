@@ -1,0 +1,73 @@
+{
+  "variables": 16,
+  "model_sha256": "e8276a7675ae118724ae4c286ffa34c17b3c7bf0bcf264714e37673dc9eb562f",
+  "seed": 54,
+  "memory_limit_mib": 4096,
+  "mode": "gpu",
+  "original_basin_mass": 1.52587890625e-05,
+  "rounds": 1,
+  "record": {
+    "status": "verified_gpu",
+    "width": 17,
+    "rounds": 1,
+    "shots": 2048,
+    "first_hit": false,
+    "hits": 0,
+    "shot_interval_99_99": [
+      0.0,
+      0.0048240141691896585
+    ],
+    "device": {
+      "cpu_rss_first_bytes": 382771200,
+      "cpu_rss_peak_bytes": 382873600,
+      "gpu_used_first_mib": 877,
+      "gpu_used_peak_mib": 877
+    },
+    "custatevec": true,
+    "working_estimate_bytes": 6291456,
+    "actual_compiled_gates": 117,
+    "compiled_depth": 14,
+    "construction_s": 0.0009174000000058413,
+    "compilation_s": 0.05010913100001346,
+    "first_gpu_s": 0.1483421180000022,
+    "batch_gpu_s": 0.008112076999992723,
+    "all_distinct_proposals_verification_s": 0.026608359999997333,
+    "analytical_marked_probability": 0.00013732351368389573,
+    "predicted_not_measured_budgets": {
+      "success_by_cold_time": {
+        "0.001": 0.0,
+        "0.01": 0.0,
+        "0.1": 0.0,
+        "1.0": 0.0008236582676791615
+      },
+      "success_by_predicate_budget": {
+        "24": 0.0016466381224163884,
+        "96": 0.006570301838567438,
+        "384": 0.026023326823144788,
+        "1536": 0.10010006083774858
+      },
+      "success_by_restricted_update_budget": {
+        "24": 0.001098060237537113,
+        "96": 0.0043850118268671245,
+        "384": 0.017425014231204905,
+        "1536": 0.06789934111363072
+      },
+      "supported_peak_memory_mib": {
+        "256": true,
+        "1024": true,
+        "4096": true
+      },
+      "draws_for_goal": {
+        "0.5": 5048,
+        "0.9": 16767,
+        "0.99": 33533
+      }
+    },
+    "observed_first_batch_within_time": {
+      "0.001": false,
+      "0.01": false,
+      "0.1": false,
+      "1.0": false
+    }
+  }
+}

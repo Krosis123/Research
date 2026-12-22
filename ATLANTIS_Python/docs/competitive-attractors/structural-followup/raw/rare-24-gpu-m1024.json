@@ -1,0 +1,14 @@
+{
+  "variables": 24,
+  "model_sha256": "0284e539f2c5e65353194bd9ef6bfe1604427adffc7ae9c7af9c9e2954f55941",
+  "seed": 54,
+  "memory_limit_mib": 1024,
+  "mode": "gpu",
+  "original_basin_mass": 5.960464477539063e-08,
+  "rounds": 8,
+  "record": {
+    "status": "memory_rejected",
+    "working_estimate_bytes": 1610612736,
+    "budget_mib": 1024
+  }
+}
