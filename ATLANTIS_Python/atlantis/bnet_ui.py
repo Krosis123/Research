@@ -1,5 +1,5 @@
 """Desktop controls for the public BNET GPU API."""
-from dataclasses import fields
+from dataclasses import fields, replace
 import json
 import os
 from pathlib import Path
@@ -10,11 +10,12 @@ from PySide6 import QtWidgets as W
 
 from .bnet import load_bnet
 from .bnet_cli import configuration
+from .bnet_archive import read_case, run_archive
 from .gui import Job
 from .quantum.bnet_engine import BnetSettings, MODES, plan_bnet, run_bnet
 
 
-def run_in_wsl(source, config, settings, planning, distribution):
+def run_in_wsl(source, config, settings, planning, distribution, *, archive=None, prefix=0):
     """Invoke the same public CLI from Windows using the existing WSL GPU environments."""
     command = ["wsl.exe", "-d", distribution, "--exec"]
     options = dict(encoding="utf-8", errors="replace", capture_output=True,
@@ -27,12 +28,13 @@ def run_in_wsl(source, config, settings, planning, distribution):
         return result.stdout.strip().lstrip("\ufeff")
 
     root = discover("wslpath", "-a", str(Path(__file__).resolve().parents[1]))
-    model = discover("wslpath", "-a", str(Path(source).resolve()))
+    model = discover("wslpath", "-a", str(Path(archive or source).resolve()))
     home = discover("printenv", "HOME")
     environment = "atlantis-tensornet" if settings.mode in ("tensor", "mps") else "atlantis-gpu-phase2a"
     args = [*command, "timeout", "-k", "2s", f"{settings.timeout+3}s", "env",
             f"PYTHONPATH={root}", "PYTHONDONTWRITEBYTECODE=1", "OPENBLAS_NUM_THREADS=1",
-            f"{home}/.venvs/{environment}/bin/python", "-m", "atlantis.bnet_cli", model]
+            f"{home}/.venvs/{environment}/bin/python", "-m", "atlantis.bnet_cli"]
+    args.extend(("--archive", model, "--archive-prefix", str(prefix)) if archive else [model])
     if config:
         args.extend(("--config", discover("wslpath", "-a", str(Path(config).resolve()))))
     for field in fields(settings):
@@ -57,9 +59,23 @@ class BnetDialog(W.QDialog):
         self.setWindowTitle("BNET GPU Attractor Discovery")
         self.resize(800, 580)
         self.job = None
+        self.result = None
         layout = W.QVBoxLayout(self)
-        form = W.QFormLayout()
-        layout.addLayout(form)
+        form_area = W.QScrollArea()
+        form_area.setWidgetResizable(True)
+        controls_widget = W.QWidget()
+        form = W.QFormLayout(controls_widget)
+        form_area.setWidget(controls_widget)
+        layout.addWidget(form_area, 2)
+        self.archive = self._file(form, "Original case cohort", "JSON (*.json)")
+        self.archive.textChanged.connect(self._archive_changed)
+        self.archive_status = W.QLabel("Choose a cohort manifest from case-studies, or load your own BNET.")
+        self.archive_status.setWordWrap(True)
+        form.addRow(self.archive_status)
+        self.prefix = W.QSpinBox()
+        self.prefix.setRange(0, 65536)
+        self.prefix.setSpecialValueText("Full cohort")
+        form.addRow("Archived starts", self.prefix)
         self.source = self._file(form, "BNET model", "BNET (*.bnet *.bnet.txt);;All files (*)")
         self.config = self._file(form, "Input / encoding JSON", "JSON (*.json)")
         self.input_overrides = None
@@ -94,7 +110,9 @@ class BnetDialog(W.QDialog):
         self.options = {}
         controls = (("starts", "Starts / proposals", 1, 256), ("horizon", "Horizon", 1, 4096),
                     ("seed", "Seed", 0, 2**31-1), ("memory_mib", "GPU memory (MiB)", 1, 4096),
-                    ("period", "Coherent search period", 1, 4), ("audit_samples", "Independent audit starts", 0, 10000))
+                    ("period", "Coherent search period", 1, 4), ("audit_samples", "Independent audit starts", 0, 10000),
+                    ("timeout", "Run limit (seconds)", 1, 295), ("direct_batch_size", "GPU batch", 1, 128),
+                    ("direct_pack_width", "Packed width (0 or 2–12)", 0, 12))
         defaults = BnetSettings()
         for name, label, minimum, maximum in controls:
             control = W.QSpinBox()
@@ -111,11 +129,29 @@ class BnetDialog(W.QDialog):
         self.run.clicked.connect(lambda: self._launch(False))
         self.export.clicked.connect(self._export)
         self.export.setEnabled(False)
-        for button in (self.plan, self.run, self.export):
+        self.landscape = W.QPushButton("Basin landscape")
+        self.landscape.setEnabled(False)
+        self.landscape.clicked.connect(self._landscape)
+        for button in (self.plan, self.run, self.export, self.landscape):
             buttons.addWidget(button)
         self.output = W.QPlainTextEdit()
         self.output.setReadOnly(True)
-        layout.addWidget(self.output)
+        layout.addWidget(self.output, 1)
+
+    def _archive_changed(self, text):
+        if not text.strip():
+            self.archive_status.setText("Choose a cohort manifest from case-studies, or load your own BNET.")
+            return
+        try:
+            case = read_case(text)
+        except (ValueError, OSError) as error:
+            self.archive_status.setText(str(error))
+            return
+        self.archive_status.setText(f"{case['condition']} · cohort {case['replicate']} · "
+                                    f"{case['starts']:,} archived starts · {case['horizon']} updates")
+        self.options["direct_pack_width"].setValue(12)
+        self.options["direct_batch_size"].setValue(128)
+        self.fallback.setChecked(False)
 
     def _file(self, form, label, filters):
         row = W.QHBoxLayout()
@@ -137,18 +173,25 @@ class BnetDialog(W.QDialog):
         if self.job is not None:
             return
         source, config = self.source.text().strip(), self.config.text().strip()
-        if not source:
-            self.output.setPlainText("Choose a BNET model.")
+        archive, prefix = self.archive.text().strip(), self.prefix.value()
+        if not source and not archive:
+            self.output.setPlainText("Choose a BNET model or an archived cohort.")
             return
         settings = BnetSettings(mode=self.mode.currentText(), distribution=self.distribution.currentText(),
                                 compiler=self.compiler.currentText(), confidence=self.confidence.value(),
                                 allow_classical_rules=self.fallback.isChecked(),
                                 **{name: widget.value() for name, widget in self.options.items()})
+        if archive:
+            settings = replace(settings, mode="direct", audit_samples=0, allow_classical_rules=False)
         task = plan_bnet if planning else run_bnet
         wsl = self.wsl_distribution.text().strip() if self.wsl_distribution is not None else ""
         overrides = self.input_overrides
 
         def work(progress, cancel):
+            if archive:
+                if wsl:
+                    return run_in_wsl(None, None, settings, planning, wsl, archive=archive, prefix=prefix)
+                return run_archive(archive, settings, planning=planning, prefix=prefix)
             payload = configuration(config or None)
             if overrides is not None:
                 payload = dict(payload, inputs=overrides)
@@ -162,7 +205,7 @@ class BnetDialog(W.QDialog):
             return task(load_bnet(source, **payload), settings)
 
         self.output.setPlainText("Planning…" if planning else "Running GPU discovery…")
-        for button in (self.plan, self.run, self.export):
+        for button in (self.plan, self.run, self.export, self.landscape):
             button.setEnabled(False)
         self.job = Job(work, self)
         self.job.success.connect(self._result)
@@ -219,8 +262,38 @@ class BnetDialog(W.QDialog):
             self.output.setPlainText(f"{inputs}\n{status}")
 
     def _result(self, value):
-        self.output.setPlainText(json.dumps(value, indent=2, default=str))
+        self.result = value
+        display = {key: data for key, data in value.items() if key != "transient_lengths"}
+        self.output.setPlainText(json.dumps(display, indent=2, default=str))
         self.export.setEnabled(True)
+        self.landscape.setEnabled(bool(value.get("attractors")) and
+                                  all(row.get("sampled_starts") is not None for row in value["attractors"]))
+
+    def _landscape(self):
+        from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
+        from .bnet_landscape import basin_figure
+
+        figure = basin_figure(self.result)
+        canvas = FigureCanvasQTAgg(figure)
+        dialog = W.QDialog(self)
+        dialog.resize(940, 720)
+        dialog.setWindowTitle("ATLANTIS – Basin landscape")
+        content = W.QVBoxLayout(dialog)
+        content.addWidget(NavigationToolbar2QT(canvas, dialog))
+        content.addWidget(canvas)
+        rows = self.result["attractors"]
+        table = W.QTableWidget(len(rows), 4)
+        table.setHorizontalHeaderLabels(("Attractor", "Biological fate", "Period", "Starts in basin"))
+        table.setEditTriggers(W.QAbstractItemView.EditTrigger.NoEditTriggers)
+        for i, row in enumerate(rows):
+            values = (f"A{i+1}", row.get("fate", "Unclassified"), row["period"], row["sampled_starts"])
+            for j, value in enumerate(values):
+                table.setItem(i, j, W.QTableWidgetItem(str(value)))
+        table.horizontalHeader().setStretchLastSection(True)
+        table.resizeColumnsToContents()
+        table.setMaximumHeight(160)
+        content.addWidget(table)
+        dialog.exec()
 
     def _finished(self):
         self.job.deleteLater()
@@ -238,6 +311,6 @@ class BnetDialog(W.QDialog):
         filename, _ = W.QFileDialog.getSaveFileName(self, "Export JSON", "bnet-result.json", "JSON (*.json)")
         if filename:
             try:
-                Path(filename).write_text(self.output.toPlainText()+"\n", encoding="utf-8")
+                Path(filename).write_text(json.dumps(self.result, indent=2, default=str)+"\n", encoding="utf-8")
             except OSError as error:
                 W.QMessageBox.warning(self, "Export failed", str(error))

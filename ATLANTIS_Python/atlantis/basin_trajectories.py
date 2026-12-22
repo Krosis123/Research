@@ -46,3 +46,40 @@ def batch_cycle_details(network, starts, horizon):
         active = active[continuing]
         current = following[continuing]
     return cycles, updates, entries
+
+def archived_cycle_details(network, starts, horizon, step, stop_errors):
+    """Trace a supplied cohort with bounded bit-packed state history."""
+    history = np.empty((horizon+1, len(starts), (starts.shape[1]+7)//8), dtype=np.uint8)
+    history[0] = np.packbits(starts, axis=1)
+    cycles = [None]*len(starts)
+    entries = [None]*len(starts)
+    active = np.arange(len(starts))
+    current = starts
+    updates = ticks = 0
+    stopped = None
+    for tick in range(1, horizon+1):
+        if not len(active):
+            break
+        try:
+            following = step(current)
+        except stop_errors as error:
+            stopped = str(error)
+            break
+        updates += len(active)
+        ticks = tick
+        encoded = np.packbits(following, axis=1)
+        first = np.full(len(active), -1)
+        for prior in range(tick):
+            repeated = (first < 0) & np.all(history[prior, active] == encoded, axis=1)
+            first[repeated] = prior
+        for row in np.flatnonzero(first >= 0):
+            label = active[row]
+            at = int(first[row])
+            keys = tuple(state.tobytes().hex() for state in history[at:tick, label])
+            offset = keys.index(min(keys))
+            cycles[label] = keys[offset:]+keys[:offset]
+            entries[label] = at
+        history[tick, active] = encoded
+        active = active[first < 0]
+        current = following[first < 0]
+    return cycles, updates, entries, ticks, stopped
