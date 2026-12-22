@@ -1,0 +1,11 @@
+{
+  "horizon": 4,
+  "input_support": 0,
+  "projected_outputs": 0,
+  "factored_constant_outputs": 935,
+  "fixed_inputs": 152,
+  "synthesis_s": 0.07233552899998585,
+  "active_input_names": [],
+  "status": "certified_constant",
+  "reason": "This update has an empty coherent initial cone"
+}

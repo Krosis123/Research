@@ -1,0 +1,57 @@
+{
+  "horizon": 3,
+  "writer": "checkpoint",
+  "input_support": 2,
+  "projected_outputs": 46,
+  "factored_constant_outputs": 889,
+  "fixed_inputs": 152,
+  "synthesis_s": 0.0587673980001,
+  "active_input_names": [
+    "b3357",
+    "b4063"
+  ],
+  "checkpoint": {
+    "slice_widths": [
+      3,
+      7,
+      7,
+      46
+    ],
+    "step_gates": [
+      5,
+      5,
+      106
+    ],
+    "midpoint_peak": 14,
+    "rule_scratch": 0,
+    "root_split": 1,
+    "initial_dependencies": 3
+  },
+  "writer_emission_s": 0.01323390000004565,
+  "total_simulated_wires": 63,
+  "native_writer_gates": 126,
+  "support_size": 4,
+  "estimated_working_bytes": 5972,
+  "status": "verified_gpu",
+  "execution": {
+    "device": "GPU",
+    "device_id": 0,
+    "method": "exact sparse statevector",
+    "support": 4,
+    "index_words": 1,
+    "memory_estimate_bytes": 5972,
+    "pool_reserved_bytes": 9728,
+    "norm": 1.0,
+    "terminal_sample_indices": [],
+    "preparation_seconds": 0.3657357969999566,
+    "gate_execution_seconds": [
+      0.09589258200003314,
+      0.0004854549999890878
+    ],
+    "readback_seconds": 7.664300005671976e-05
+  },
+  "verification_s": 0.0111553089999461,
+  "complete_support_checked": 4,
+  "max_amplitude_error": 3.061616997868383e-17,
+  "separate_constant_verification": true
+}

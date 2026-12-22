@@ -2,6 +2,8 @@
 
 Structurally aware classical solvers were the strongest methods for the measured exact-attractor tasks. Quantum amplitude amplification increased rare-basin discovery under fixed proposal counts on the synthetic controls. That comparison charged additional logical phase calls to the quantum arm and did not establish a latency or total-work advantage over classical solvers that can inspect the rules. Conventional CUDA acceleration and reversible quantum gate execution are reported separately.
 
+The flagship 924-gene E. coli study adds a certified feed-forward biological benchmark, matched cold and warm trajectories through 4,096 starts, and an independently verified coherent terminal projection. [Flagship results](ecoli924/RESULTS.md)
+
 ## Exact fixed points and cycles
 
 The raw logs hold 1,233 process records across 86 characterized model configurations, including initial failures and repairs. Complete witness sets from at least two independent encoders agree in all 165 checked model-period pairs. Of these, 141 have an exhaustive full-state reference. The trace records contain 16,455 saved witness instances, counting repeated solver outputs across trials. Every saved witness in an admitted run was checked for initial clamps, exact period, canonical rotation and every original transition. The 36 solver deadlines and seven hard worker timeouts are retained. A witness or timeout cap precludes a completeness claim unless another exact arm finished.

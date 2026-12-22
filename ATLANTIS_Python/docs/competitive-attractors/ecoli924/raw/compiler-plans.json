@@ -1,0 +1,800 @@
+{
+  "compiler_plans": [
+    {
+      "retain_fixed_controls": false,
+      "compiler": "anf",
+      "fallback": {},
+      "profile": {
+        "largest_scc": 1,
+        "feedback_candidate_size": 0,
+        "max_fanin": 6,
+        "max_two_tick_cone": 10,
+        "module_count": 935,
+        "max_module_wires": 8,
+        "module_width_limit": 16,
+        "compiler_policy": "anf",
+        "compiler_decisions": {},
+        "retain_fixed_controls": false,
+        "fixed_input_controls": 0,
+        "local_anf_terms": 1546
+      }
+    },
+    {
+      "retain_fixed_controls": false,
+      "compiler": "adaptive",
+      "fallback": {},
+      "profile": {
+        "largest_scc": 1,
+        "feedback_candidate_size": 0,
+        "max_fanin": 6,
+        "max_two_tick_cone": 10,
+        "module_count": 935,
+        "max_module_wires": 8,
+        "module_width_limit": 16,
+        "compiler_policy": "adaptive",
+        "compiler_decisions": {},
+        "retain_fixed_controls": false,
+        "fixed_input_controls": 0,
+        "local_anf_terms": 1546
+      }
+    },
+    {
+      "retain_fixed_controls": true,
+      "compiler": "anf",
+      "fallback": {
+        "b4069": "Symbolic ANF term budget exceeded"
+      },
+      "profile": {
+        "largest_scc": 1,
+        "feedback_candidate_size": 0,
+        "max_fanin": 13,
+        "max_two_tick_cone": 20,
+        "module_count": 934,
+        "max_module_wires": 15,
+        "module_width_limit": 16,
+        "compiler_policy": "anf",
+        "compiler_decisions": {},
+        "retain_fixed_controls": true,
+        "fixed_input_controls": 728,
+        "local_anf_terms": 14051
+      }
+    },
+    {
+      "retain_fixed_controls": true,
+      "compiler": "adaptive",
+      "fallback": {},
+      "profile": {
+        "largest_scc": 1,
+        "feedback_candidate_size": 0,
+        "max_fanin": 14,
+        "max_two_tick_cone": 20,
+        "module_count": 935,
+        "max_module_wires": 15,
+        "module_width_limit": 16,
+        "compiler_policy": "adaptive",
+        "compiler_decisions": {
+          "b0113": {
+            "seconds": 0.0002347439999539347,
+            "rejected": {},
+            "candidates": {
+              "anf": {
+                "wires": 10,
+                "scratch": 0,
+                "gates": 384,
+                "controlled": 382,
+                "symbolic": 384,
+                "estimated_work": 2293760,
+                "variant": ""
+              },
+              "dag": {
+                "wires": 18,
+                "scratch": 8,
+                "gates": 47,
+                "controlled": 15,
+                "symbolic": 18,
+                "estimated_work": 28049408,
+                "variant": ""
+              },
+              "pebble": {
+                "wires": 18,
+                "scratch": 8,
+                "gates": 767,
+                "controlled": 255,
+                "symbolic": 18,
+                "estimated_work": 468451328,
+                "variant": ""
+              },
+              "decision": {
+                "wires": 10,
+                "scratch": 0,
+                "gates": 32,
+                "controlled": 2,
+                "symbolic": 9,
+                "estimated_work": 50176,
+                "variant": "forward"
+              }
+            },
+            "anf_rejection": null,
+            "selected": "decision"
+          },
+          "b1817": {
+            "seconds": 0.00022260600007939502,
+            "rejected": {},
+            "candidates": {
+              "anf": {
+                "wires": 11,
+                "scratch": 0,
+                "gates": 512,
+                "controlled": 511,
+                "symbolic": 512,
+                "estimated_work": 6813696,
+                "variant": ""
+              },
+              "dag": {
+                "wires": 21,
+                "scratch": 10,
+                "gates": 59,
+                "controlled": 17,
+                "symbolic": 21,
+                "estimated_work": 274726912,
+                "variant": ""
+              },
+              "pebble": {
+                "wires": 20,
+                "scratch": 9,
+                "gates": 3071,
+                "controlled": 1021,
+                "symbolic": 21,
+                "estimated_work": 7506755584,
+                "variant": ""
+              },
+              "decision": {
+                "wires": 11,
+                "scratch": 0,
+                "gates": 22,
+                "controlled": 1,
+                "symbolic": 10,
+                "estimated_work": 67584,
+                "variant": "forward"
+              }
+            },
+            "anf_rejection": null,
+            "selected": "decision"
+          },
+          "b1818": {
+            "seconds": 0.0002029480000373951,
+            "rejected": {},
+            "candidates": {
+              "anf": {
+                "wires": 11,
+                "scratch": 0,
+                "gates": 512,
+                "controlled": 511,
+                "symbolic": 512,
+                "estimated_work": 6813696,
+                "variant": ""
+              },
+              "dag": {
+                "wires": 21,
+                "scratch": 10,
+                "gates": 59,
+                "controlled": 17,
+                "symbolic": 21,
+                "estimated_work": 274726912,
+                "variant": ""
+              },
+              "pebble": {
+                "wires": 20,
+                "scratch": 9,
+                "gates": 3071,
+                "controlled": 1021,
+                "symbolic": 21,
+                "estimated_work": 7506755584,
+                "variant": ""
+              },
+              "decision": {
+                "wires": 11,
+                "scratch": 0,
+                "gates": 22,
+                "controlled": 1,
+                "symbolic": 10,
+                "estimated_work": 67584,
+                "variant": "forward"
+              }
+            },
+            "anf_rejection": null,
+            "selected": "decision"
+          },
+          "b1819": {
+            "seconds": 0.00023182199993243557,
+            "rejected": {},
+            "candidates": {
+              "anf": {
+                "wires": 11,
+                "scratch": 0,
+                "gates": 512,
+                "controlled": 511,
+                "symbolic": 512,
+                "estimated_work": 6813696,
+                "variant": ""
+              },
+              "dag": {
+                "wires": 21,
+                "scratch": 10,
+                "gates": 59,
+                "controlled": 17,
+                "symbolic": 21,
+                "estimated_work": 274726912,
+                "variant": ""
+              },
+              "pebble": {
+                "wires": 20,
+                "scratch": 9,
+                "gates": 3071,
+                "controlled": 1021,
+                "symbolic": 21,
+                "estimated_work": 7506755584,
+                "variant": ""
+              },
+              "decision": {
+                "wires": 11,
+                "scratch": 0,
+                "gates": 22,
+                "controlled": 1,
+                "symbolic": 10,
+                "estimated_work": 67584,
+                "variant": "forward"
+              }
+            },
+            "anf_rejection": null,
+            "selected": "decision"
+          },
+          "b2241": {
+            "seconds": 0.0001360679999606873,
+            "rejected": {},
+            "candidates": {
+              "anf": {
+                "wires": 9,
+                "scratch": 0,
+                "gates": 192,
+                "controlled": 190,
+                "symbolic": 192,
+                "estimated_work": 524288,
+                "variant": ""
+              },
+              "dag": {
+                "wires": 17,
+                "scratch": 8,
+                "gates": 41,
+                "controlled": 13,
+                "symbolic": 17,
+                "estimated_work": 11927552,
+                "variant": ""
+              },
+              "pebble": {
+                "wires": 15,
+                "scratch": 6,
+                "gates": 387,
+                "controlled": 127,
+                "symbolic": 17,
+                "estimated_work": 29327360,
+                "variant": ""
+              },
+              "decision": {
+                "wires": 9,
+                "scratch": 0,
+                "gates": 28,
+                "controlled": 2,
+                "symbolic": 9,
+                "estimated_work": 22016,
+                "variant": "forward"
+              }
+            },
+            "anf_rejection": null,
+            "selected": "decision"
+          },
+          "b2242": {
+            "seconds": 0.0001122490000398102,
+            "rejected": {},
+            "candidates": {
+              "anf": {
+                "wires": 9,
+                "scratch": 0,
+                "gates": 192,
+                "controlled": 190,
+                "symbolic": 192,
+                "estimated_work": 524288,
+                "variant": ""
+              },
+              "dag": {
+                "wires": 17,
+                "scratch": 8,
+                "gates": 41,
+                "controlled": 13,
+                "symbolic": 17,
+                "estimated_work": 11927552,
+                "variant": ""
+              },
+              "pebble": {
+                "wires": 15,
+                "scratch": 6,
+                "gates": 387,
+                "controlled": 127,
+                "symbolic": 17,
+                "estimated_work": 29327360,
+                "variant": ""
+              },
+              "decision": {
+                "wires": 9,
+                "scratch": 0,
+                "gates": 28,
+                "controlled": 2,
+                "symbolic": 9,
+                "estimated_work": 22016,
+                "variant": "forward"
+              }
+            },
+            "anf_rejection": null,
+            "selected": "decision"
+          },
+          "b2243": {
+            "seconds": 0.00010558200006016705,
+            "rejected": {},
+            "candidates": {
+              "anf": {
+                "wires": 9,
+                "scratch": 0,
+                "gates": 192,
+                "controlled": 190,
+                "symbolic": 192,
+                "estimated_work": 524288,
+                "variant": ""
+              },
+              "dag": {
+                "wires": 17,
+                "scratch": 8,
+                "gates": 41,
+                "controlled": 13,
+                "symbolic": 17,
+                "estimated_work": 11927552,
+                "variant": ""
+              },
+              "pebble": {
+                "wires": 15,
+                "scratch": 6,
+                "gates": 387,
+                "controlled": 127,
+                "symbolic": 17,
+                "estimated_work": 29327360,
+                "variant": ""
+              },
+              "decision": {
+                "wires": 9,
+                "scratch": 0,
+                "gates": 28,
+                "controlled": 2,
+                "symbolic": 9,
+                "estimated_work": 22016,
+                "variant": "forward"
+              }
+            },
+            "anf_rejection": null,
+            "selected": "decision"
+          },
+          "b2702": {
+            "seconds": 0.00012377399991692073,
+            "rejected": {},
+            "candidates": {
+              "anf": {
+                "wires": 9,
+                "scratch": 0,
+                "gates": 256,
+                "controlled": 247,
+                "symbolic": 256,
+                "estimated_work": 655360,
+                "variant": ""
+              },
+              "dag": {
+                "wires": 17,
+                "scratch": 8,
+                "gates": 45,
+                "controlled": 13,
+                "symbolic": 17,
+                "estimated_work": 12976128,
+                "variant": ""
+              },
+              "pebble": {
+                "wires": 17,
+                "scratch": 8,
+                "gates": 765,
+                "controlled": 253,
+                "symbolic": 17,
+                "estimated_work": 233177088,
+                "variant": ""
+              },
+              "decision": {
+                "wires": 9,
+                "scratch": 0,
+                "gates": 17,
+                "controlled": 1,
+                "symbolic": 8,
+                "estimated_work": 12800,
+                "variant": "forward"
+              }
+            },
+            "anf_rejection": null,
+            "selected": "decision"
+          },
+          "b2703": {
+            "seconds": 0.00012644500009173498,
+            "rejected": {},
+            "candidates": {
+              "anf": {
+                "wires": 9,
+                "scratch": 0,
+                "gates": 256,
+                "controlled": 247,
+                "symbolic": 256,
+                "estimated_work": 655360,
+                "variant": ""
+              },
+              "dag": {
+                "wires": 17,
+                "scratch": 8,
+                "gates": 45,
+                "controlled": 13,
+                "symbolic": 17,
+                "estimated_work": 12976128,
+                "variant": ""
+              },
+              "pebble": {
+                "wires": 17,
+                "scratch": 8,
+                "gates": 765,
+                "controlled": 253,
+                "symbolic": 17,
+                "estimated_work": 233177088,
+                "variant": ""
+              },
+              "decision": {
+                "wires": 9,
+                "scratch": 0,
+                "gates": 17,
+                "controlled": 1,
+                "symbolic": 8,
+                "estimated_work": 12800,
+                "variant": "forward"
+              }
+            },
+            "anf_rejection": null,
+            "selected": "decision"
+          },
+          "b2704": {
+            "seconds": 0.0001265729999886389,
+            "rejected": {},
+            "candidates": {
+              "anf": {
+                "wires": 9,
+                "scratch": 0,
+                "gates": 256,
+                "controlled": 247,
+                "symbolic": 256,
+                "estimated_work": 655360,
+                "variant": ""
+              },
+              "dag": {
+                "wires": 17,
+                "scratch": 8,
+                "gates": 45,
+                "controlled": 13,
+                "symbolic": 17,
+                "estimated_work": 12976128,
+                "variant": ""
+              },
+              "pebble": {
+                "wires": 17,
+                "scratch": 8,
+                "gates": 765,
+                "controlled": 253,
+                "symbolic": 17,
+                "estimated_work": 233177088,
+                "variant": ""
+              },
+              "decision": {
+                "wires": 9,
+                "scratch": 0,
+                "gates": 17,
+                "controlled": 1,
+                "symbolic": 8,
+                "estimated_work": 12800,
+                "variant": "forward"
+              }
+            },
+            "anf_rejection": null,
+            "selected": "decision"
+          },
+          "b2705": {
+            "seconds": 0.00015141200003654376,
+            "rejected": {},
+            "candidates": {
+              "anf": {
+                "wires": 9,
+                "scratch": 0,
+                "gates": 128,
+                "controlled": 127,
+                "symbolic": 128,
+                "estimated_work": 360448,
+                "variant": ""
+              },
+              "dag": {
+                "wires": 16,
+                "scratch": 7,
+                "gates": 41,
+                "controlled": 13,
+                "symbolic": 16,
+                "estimated_work": 6094848,
+                "variant": ""
+              },
+              "pebble": {
+                "wires": 16,
+                "scratch": 7,
+                "gates": 761,
+                "controlled": 253,
+                "symbolic": 16,
+                "estimated_work": 116195328,
+                "variant": ""
+              },
+              "decision": {
+                "wires": 9,
+                "scratch": 0,
+                "gates": 15,
+                "controlled": 1,
+                "symbolic": 8,
+                "estimated_work": 11776,
+                "variant": "forward"
+              }
+            },
+            "anf_rejection": null,
+            "selected": "decision"
+          },
+          "b3212": {
+            "seconds": 0.00014413600001716986,
+            "rejected": {
+              "dag": "Factored DAG live workspace exceeds wire budget"
+            },
+            "candidates": {
+              "anf": {
+                "wires": 12,
+                "scratch": 0,
+                "gates": 94,
+                "controlled": 93,
+                "symbolic": 94,
+                "estimated_work": 3272704,
+                "variant": ""
+              },
+              "pebble": {
+                "wires": 20,
+                "scratch": 8,
+                "gates": 437,
+                "controlled": 183,
+                "symbolic": 23,
+                "estimated_work": 1102053376,
+                "variant": ""
+              },
+              "decision": {
+                "wires": 12,
+                "scratch": 0,
+                "gates": 48,
+                "controlled": 9,
+                "symbolic": 14,
+                "estimated_work": 409600,
+                "variant": "forward"
+              }
+            },
+            "anf_rejection": null,
+            "selected": "decision"
+          },
+          "b3213": {
+            "seconds": 0.00012803699996766227,
+            "rejected": {
+              "dag": "Factored DAG live workspace exceeds wire budget"
+            },
+            "candidates": {
+              "anf": {
+                "wires": 12,
+                "scratch": 0,
+                "gates": 94,
+                "controlled": 93,
+                "symbolic": 94,
+                "estimated_work": 3272704,
+                "variant": ""
+              },
+              "pebble": {
+                "wires": 20,
+                "scratch": 8,
+                "gates": 437,
+                "controlled": 183,
+                "symbolic": 23,
+                "estimated_work": 1102053376,
+                "variant": ""
+              },
+              "decision": {
+                "wires": 12,
+                "scratch": 0,
+                "gates": 48,
+                "controlled": 9,
+                "symbolic": 14,
+                "estimated_work": 409600,
+                "variant": "forward"
+              }
+            },
+            "anf_rejection": null,
+            "selected": "decision"
+          },
+          "b3426": {
+            "seconds": 0.00024354100003165513,
+            "rejected": {
+              "dag": "Factored DAG live workspace exceeds wire budget"
+            },
+            "candidates": {
+              "anf": {
+                "wires": 12,
+                "scratch": 0,
+                "gates": 2048,
+                "controlled": 2036,
+                "symbolic": 2048,
+                "estimated_work": 54525952,
+                "variant": ""
+              },
+              "pebble": {
+                "wires": 21,
+                "scratch": 9,
+                "gates": 3081,
+                "controlled": 1025,
+                "symbolic": 23,
+                "estimated_work": 15063842816,
+                "variant": ""
+              },
+              "decision": {
+                "wires": 12,
+                "scratch": 0,
+                "gates": 23,
+                "controlled": 1,
+                "symbolic": 11,
+                "estimated_work": 139264,
+                "variant": "forward"
+              }
+            },
+            "anf_rejection": null,
+            "selected": "decision"
+          },
+          "b3528": {
+            "seconds": 0.00032992699993883434,
+            "rejected": {
+              "dag": "Factored DAG live workspace exceeds wire budget",
+              "pebble": "Pebbling workspace or recomputation budget exceeded"
+            },
+            "candidates": {
+              "anf": {
+                "wires": 14,
+                "scratch": 0,
+                "gates": 2048,
+                "controlled": 2048,
+                "symbolic": 2048,
+                "estimated_work": 285212672,
+                "variant": ""
+              },
+              "decision": {
+                "wires": 14,
+                "scratch": 0,
+                "gates": 23,
+                "controlled": 1,
+                "symbolic": 13,
+                "estimated_work": 589824,
+                "variant": "forward"
+              }
+            },
+            "anf_rejection": null,
+            "selected": "decision"
+          },
+          "b3926": {
+            "seconds": 0.0002345170000808139,
+            "rejected": {},
+            "candidates": {
+              "anf": {
+                "wires": 11,
+                "scratch": 0,
+                "gates": 1024,
+                "controlled": 1013,
+                "symbolic": 1024,
+                "estimated_work": 12582912,
+                "variant": ""
+              },
+              "dag": {
+                "wires": 21,
+                "scratch": 10,
+                "gates": 57,
+                "controlled": 17,
+                "symbolic": 21,
+                "estimated_work": 266338304,
+                "variant": ""
+              },
+              "pebble": {
+                "wires": 20,
+                "scratch": 9,
+                "gates": 3069,
+                "controlled": 1021,
+                "symbolic": 21,
+                "estimated_work": 7502561280,
+                "variant": ""
+              },
+              "decision": {
+                "wires": 11,
+                "scratch": 0,
+                "gates": 21,
+                "controlled": 1,
+                "symbolic": 10,
+                "estimated_work": 63488,
+                "variant": "forward"
+              }
+            },
+            "anf_rejection": null,
+            "selected": "decision"
+          },
+          "b4069": {
+            "seconds": 0.00032500399993296014,
+            "rejected": {
+              "dag": "Factored DAG live workspace exceeds wire budget",
+              "pebble": "Pebbling workspace or recomputation budget exceeded"
+            },
+            "candidates": {
+              "decision": {
+                "wires": 15,
+                "scratch": 0,
+                "gates": 31,
+                "controlled": 2,
+                "symbolic": 14,
+                "estimated_work": 1572864,
+                "variant": "forward"
+              }
+            },
+            "anf_rejection": "Symbolic ANF term budget exceeded",
+            "selected": "decision"
+          },
+          "b4123": {
+            "seconds": 0.000230202000011559,
+            "rejected": {
+              "dag": "Factored DAG live workspace exceeds wire budget",
+              "pebble": "Pebbling workspace or recomputation budget exceeded"
+            },
+            "candidates": {
+              "anf": {
+                "wires": 14,
+                "scratch": 0,
+                "gates": 2048,
+                "controlled": 2048,
+                "symbolic": 2048,
+                "estimated_work": 285212672,
+                "variant": ""
+              },
+              "decision": {
+                "wires": 14,
+                "scratch": 0,
+                "gates": 23,
+                "controlled": 1,
+                "symbolic": 13,
+                "estimated_work": 589824,
+                "variant": "forward"
+              }
+            },
+            "anf_rejection": null,
+            "selected": "decision"
+          }
+        },
+        "retain_fixed_controls": true,
+        "fixed_input_controls": 739,
+        "local_anf_terms": 3303
+      }
+    }
+  ]
+}

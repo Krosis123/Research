@@ -1,0 +1,38 @@
+{
+  "horizon": 3,
+  "input_support": 2,
+  "projected_outputs": 46,
+  "factored_constant_outputs": 889,
+  "fixed_inputs": 152,
+  "synthesis_s": 0.05704754799995726,
+  "active_input_names": [
+    "b3357",
+    "b4063"
+  ],
+  "total_simulated_wires": 48,
+  "native_writer_gates": 78,
+  "support_size": 4,
+  "estimated_working_bytes": 3860,
+  "status": "verified_gpu",
+  "execution": {
+    "device": "GPU",
+    "device_id": 0,
+    "method": "exact sparse statevector",
+    "support": 4,
+    "index_words": 1,
+    "memory_estimate_bytes": 3860,
+    "pool_reserved_bytes": 9216,
+    "norm": 1.0,
+    "terminal_sample_indices": [],
+    "preparation_seconds": 0.2524512920000461,
+    "gate_execution_seconds": [
+      0.03134061900004781,
+      8.102800001097421e-05
+    ],
+    "readback_seconds": 0.00013376699996570096
+  },
+  "verification_s": 0.010342666999974881,
+  "complete_support_checked": 4,
+  "max_amplitude_error": 3.061616997868383e-17,
+  "separate_constant_verification": true
+}

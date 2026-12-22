@@ -15,7 +15,7 @@ import numpy as np
 from atlantis.bnet import load_bnet
 from atlantis.bnet_cli import configuration
 from atlantis.feedback import exact_cycles
-from atlantis.quantum.bnet_engine import BnetSettings, _device, _encoding, _plan, _prepare_hybrid
+from atlantis.quantum.bnet_engine import BnetSettings, _device, _encoding, _local_plan, _plan, _prepare_hybrid
 from attractor_benchmark_panel import feedback_plan, normalized_bnet
 from benchmark_attractor_trajectories import build, outcomes, trajectory
 from benchmark_attractor_solvers import asp, aeon
@@ -77,6 +77,18 @@ def strict(network, args, memory, device, stats, deadline):
 def stats_init():
     return dict(circuits=0, budget=50000, gpu_seconds=0.,
                 max_output_probability_error=0.)
+
+
+def compiler_plans(network, alternative_width):
+    plans = []
+    for retain in (False, True):
+        for compiler in ("anf", "adaptive"):
+            _, _, fallback, profile = _local_plan(network, compiler=compiler,
+                alternative_width=alternative_width, retain_fixed_controls=retain)
+            plans.append(dict(retain_fixed_controls=retain, compiler=compiler,
+                              fallback={network.names[i]: reason for i, reason in fallback.items()},
+                              profile=profile))
+    return plans
 
 
 def boolnet(network, starts, ticks, deadline):
@@ -232,7 +244,7 @@ def layers_benchmark(network,args,record):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source",type=Path)
-    parser.add_argument("kind",choices=("trajectory","exact","layers"))
+    parser.add_argument("kind",choices=("trajectory","exact","layers","compiler-plans"))
     parser.add_argument("arm",choices=ARMS+EXACT)
     parser.add_argument("output",type=Path)
     parser.add_argument("--certificate",type=Path)
@@ -249,7 +261,7 @@ def main():
     args = parser.parse_args()
     if not (1 <= args.starts <= 32768 and 0 < args.seconds <= 280):
         parser.error("Starts or worker deadline exceeds the benchmark bounds")
-    if args.kind != "trajectory" and not args.certificate:
+    if args.kind in ("exact","layers") and not args.certificate:
         parser.error("Exact and layer checks require the independent certificate")
     if args.arm not in (EXACT if args.kind == "exact" else ARMS):
         parser.error("Unsupported benchmark arm for this kind of run")
@@ -264,6 +276,8 @@ def main():
                 trajectory_benchmark(network,args,record)
             elif args.kind == "exact":
                 exact_benchmark(network,args,record)
+            elif args.kind == "compiler-plans":
+                record.update(compiler_plans=compiler_plans(network,args.alternative_width))
             else:
                 layers_benchmark(network,args,record)
         except (AssertionError,RuntimeError,ValueError,MemoryError,TimeoutError,subprocess.TimeoutExpired,ImportError) as error:
@@ -271,7 +285,7 @@ def main():
         record["worker_wall_s"] = perf_counter()-began
         json.dump(record,stream,separators=(",",":"))
         stream.write("\n")
-    print(record["status"], args.output.name, flush=True)
+    print(record.get("status", "static_record"), args.output.name, flush=True)
 
 
 if __name__ == "__main__":
