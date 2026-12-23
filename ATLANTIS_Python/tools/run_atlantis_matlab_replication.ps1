@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory)] [string] $InputFile,
     [Parameter(Mandatory)] [string] $Output,
-    [ValidateSet('deterministic','prune','full','archived')] [string] $Mode = 'deterministic',
+    [ValidateSet('deterministic','prune','full','archived','paired')] [string] $Mode = 'deterministic',
     [int] $TimeoutSeconds = 125,
     [string] $Matlab = 'C:/Program Files/MATLAB/R2016a/bin/matlab.exe'
 )
@@ -19,7 +19,12 @@ if ((Test-Path -LiteralPath "$destination.mat") -or (Test-Path -LiteralPath "$de
 $known = @(Get-Process -Name matlab -ErrorAction SilentlyContinue | ForEach-Object Id)
 $runInfo = [ordered]@{mode=$Mode; timeout_s=$TimeoutSeconds; status='running'; max_rss_mib=0; wrapper_rss_mib=0}
 $timer = [Diagnostics.Stopwatch]::StartNew()
-$expr = "addpath('$sourcePath'); try, replicate_atlantis_matlab('$inputPath','$destination.mat','$Mode',200); catch e, disp(getReport(e)); end, exit"
+if ($Mode -eq 'paired') {
+    $call = "benchmark_matlab_cases('$inputPath','$destination.mat',200)"
+} else {
+    $call = "replicate_atlantis_matlab('$inputPath','$destination.mat','$Mode',200)"
+}
+$expr = "addpath('$sourcePath'); try, $call; catch e, disp(getReport(e)); end, exit"
 $child = Start-Process -FilePath $Matlab -ArgumentList ('-wait -nosplash -nodesktop -logfile "'+$destination+'.log" -r "'+$expr+'"') -WindowStyle Hidden -PassThru
 try {
     while (!$child.WaitForExit(200) -and $timer.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
