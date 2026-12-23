@@ -84,7 +84,9 @@ def main():
         create_zip(args.output/"ATLANTIS-Quantum-Benchmark-Evidence.zip",
                    [*figures, *contents(args.runs,"raw"), *official, verified,
                     (ROOT/"tools/plot_quantum_cases.py","tools/plot_quantum_cases.py"),
+                    (ROOT/"tools/run_quantum_cases.py","tools/run_quantum_cases.py"),
                     (ROOT/"atlantis/bnet_landscape.py","atlantis/bnet_landscape.py"),
+                    (docs/"CHECKPOINT.md","CHECKPOINT.md"),
                     (docs/"README.md","REPRODUCE.md")])
 
 

@@ -178,12 +178,12 @@ def worker(args):
     settings = BnetSettings(mode=args.mode, timeout=args.seconds, direct_pack_width=args.pack,
                            direct_batch_size=args.batch, circuit_budget=50000, period=args.period,
                            direct_fusion_threshold=args.fusion, direct_packed_keys=args.packed_keys,
-                           direct_split_diverse_groups=args.split, starts=16)
+                           direct_split_diverse_groups=args.split, starts=args.proposals)
     try:
         if args.mode == "direct":
             result = run_archive(args.manifest, settings, prefix=args.prefix)
         else:
-            _, network, _, _, _ = load_archive(args.manifest)
+            _, network, _, _, reference = load_archive(args.manifest)
             plan = plan_bnet(network, settings)
             if plan["rejection_reasons"]:
                 result = dict(status="rejected", resource_plan=plan,
@@ -191,6 +191,13 @@ def worker(args):
             else:
                 result = run_bnet(network, settings)
                 result["status"] = "complete"
+                if case["case"] <= 2 and args.period == 1:
+                    expected = {row["states"][0] for row in reference["attractors"] if row["period"] == 1}
+                    observed = {"".join(map(str, row["states"][0])) for row in result["attractors"]}
+                    if not observed <= expected:
+                        raise RuntimeError("Coherent fixed point disagrees with the exhaustive reference")
+                    result["fixed_point_reference_total"] = len(expected)
+                    result["fixed_point_reference_recovered"] = len(observed)
     except (RuntimeError, ValueError, ImportError, OSError) as error:
         result = {"status": "failed", "stop_reason": str(error)}
     result.update({key: case[key] for key in ("case", "condition", "condition_index", "replicate")})
@@ -232,6 +239,10 @@ def suite(bundle, output, stage):
         if stage == "split" and case > 2 and rep == 2 and control:
             tasks.append((path, 4, 12, 128, 100))
             tasks.append((path, 0, 12, 128, 240))
+        if stage == "split" and case > 2:
+            short = output/f"full-{path.stem}-n0-p12-b128-t10.json"
+            if short.exists() and not json.loads(short.read_text(encoding="utf-8")).get("circuits"):
+                tasks.append((path, 0, 12, 128, 40))
     for path, prefix, pack, batch, seconds in tasks:
         target = output / f"{stage}-{path.stem}-n{prefix}-p{pack}-b{batch}-t{seconds}.json"
         if target.exists():
@@ -253,6 +264,29 @@ def suite(bundle, output, stage):
                                    configured_seconds=seconds, status="worker stopped", stop_reason=str(error)))
 
 
+def tensor_smoke(bundle, output):
+    manifest = bundle/"case1-00-r2.json"
+    for mode in ("tensor", "mps"):
+        target = output/f"coherent-case1-00-r2-{mode}-one-proposal.json"
+        if target.exists():
+            continue
+        command = [sys.executable, __file__, "worker", str(manifest), str(target),
+                   "--mode", mode, "--pack", "0", "--proposals", "1", "--seconds", "24"]
+        started = perf_counter()
+        try:
+            done = subprocess.run(command, timeout=34, capture_output=True, text=True, check=False)
+            reason = f"Worker exit code {done.returncode} before a result record"
+            diagnostics = (done.stdout+done.stderr)[-1500:]
+        except subprocess.TimeoutExpired as error:
+            reason = "Worker exceeded the 34-second process limit before a result record"
+            diagnostics = str(error.stderr or "")[-1500:]
+        if not target.exists():
+            write_json(target, dict(status="worker stopped", case=1, condition="Yeast", starts=1,
+                                    variables=11, condition_index=0, replicate=2, arm=mode, oracle_period=1,
+                                    configured_seconds=24, wall_seconds=perf_counter()-started,
+                                    stop_reason=reason, worker_diagnostics=diagnostics))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -265,6 +299,9 @@ def main():
     profile = sub.add_parser("profile")
     profile.add_argument("bundle", type=Path)
     profile.add_argument("output", type=Path)
+    smoke = sub.add_parser("tensor-smoke")
+    smoke.add_argument("bundle", type=Path)
+    smoke.add_argument("output", type=Path)
     batch = sub.add_parser("suite")
     batch.add_argument("bundle", type=Path)
     batch.add_argument("output", type=Path)
@@ -278,6 +315,7 @@ def main():
     run.add_argument("--seconds", type=int, default=120)
     run.add_argument("--mode", choices=("direct", "dense", "tensor", "mps"), default="direct")
     run.add_argument("--period", type=int, default=1)
+    run.add_argument("--proposals", type=int, default=16)
     run.add_argument("--fusion", type=int, default=0)
     run.add_argument("--packed-keys", action="store_true")
     run.add_argument("--split", action="store_true")
@@ -288,6 +326,8 @@ def main():
         verify_bundle(args.bundle, args.output)
     elif args.command == "profile":
         profile_first_update(args.bundle, args.output)
+    elif args.command == "tensor-smoke":
+        tensor_smoke(args.bundle, args.output)
     elif args.command == "suite":
         suite(args.bundle, args.output, args.stage)
     else:

@@ -99,9 +99,10 @@ def publish(records_dir, previous, out, profile_path=None):
         group = [r for r in full if r["case"] == case]
         finished = sum(r["status"] == "complete" for r in group)
         advanced = sum(bool(r.get("completed_cohort_updates")) for r in group)
+        agreement = "Completed transitions independently checked" if advanced else "No complete transition in initial sweep"
         lines.append(f"| {CASES[case]} | 10,000 per cohort | {matlab} | Unavailable | Representative bounded arm | "
                      f"{finished}/{len(group)} finished; {advanced} advanced a full update | "
-                     "Verified completed transitions and any observed cycles |")
+                     f"{agreement} |")
     counts = Counter(r["status"] for r in full)
     lines += ["", f"Full packed runs recorded {counts.get('complete',0)} completed, "
               f"{counts.get('censored',0)} censored and "
@@ -110,6 +111,13 @@ def publish(records_dir, previous, out, profile_path=None):
               "do not establish final basin sizes. Coherent fixed-point search and coherent terminal evolution are "
               "separate workloads and have their own results. The original stochastic analyses are outside the "
               "strict circuit trajectory implementation.", ""]
+    for case in (1,2):
+        packed, unpacked = record_for(case,0,True), record_for(case,0,False)
+        if packed and unpacked and packed["status"]==unpacked["status"]=="complete":
+            lines.append(f"- {CASES[case]} control workload – packing changed {unpacked['circuits']:,} to "
+                         f"{packed['circuits']:,} circuit executions and {unpacked['wall_seconds']:.2f} s to "
+                         f"{packed['wall_seconds']:.2f} s in one cold comparison.")
+    lines.append("")
     lines += ["Original published deterministic timings used their own hosts. Yeast was reported at 2 s, MCF-7 "
               "with host-specific ceilings of 4–12 s, colorectal at 1,410–3,515 s, and HCT-116 at 1,095–2,662 s. "
               "These measurements have no same-host speedup ratio. See the original replication source audit.", ""]
@@ -242,6 +250,11 @@ def publish(records_dir, previous, out, profile_path=None):
             if case == 2 and retries:
                 retry_text = "\nPacked-key retry: " + "; ".join(f"{r['condition']} {r['status']} at {r.get('wall_seconds',0):.1f} s"
                                                                 for r in retries)
+            if case == 4:
+                rac = [r for r in split_runs if r["case"]==4 and r["condition_index"]==12]
+                if rac:
+                    counts = ", ".join(f"{r.get('circuits',0):,}" for r in rac)
+                    retry_text = f"\nRAC follow-ups confirmed {counts} GPU circuits across cohorts 1–3, before any complete update."
             caption(fig,"Green marks an experiment that completed the requested horizon or resolved every start earlier. Amber marks a\n"
                     "censored run. Circuits from the final incomplete update count as GPU work but do not validate any state transition."
                     + retry_text)
@@ -385,6 +398,34 @@ def publish(records_dir, previous, out, profile_path=None):
                 f"the combined width. Fewer circuit launches can help; packing can also make single circuits costlier.\n{statement}{key_text}")
         save(pdf,out,"06-quantum-ablations",fig)
 
+        fig = page("Where the quantum worker spends time",
+                   "Matched small cases and verified 201-variable pilots · one cold measurement per arm")
+        ax = fig.add_axes([.24,.22,.67,.51])
+        labels = ("Yeast · unpacked", "Yeast · packed", "MCF-7 control · unpacked",
+                  "MCF-7 control · packed", "Colorectal · four starts", "HCT-116 · four starts")
+        stages = (record_for(1,0,False), record_for(1,0,True), record_for(2,0,False), record_for(2,0,True),
+                  *[next((r for r in pilots if r["case"]==case and r["record"].startswith("pilots-")),None)
+                    for case in (3,4)])
+        parts = (("compilation_seconds", GRAY, "Circuit compilation"),
+                 ("direct_prepare_seconds", AMBER, "Basis preparation and packing"),
+                 ("gpu_seconds", BLUE, "GPU submit and wait"),
+                 ("direct_decode_seconds", GREEN, "Readout and state assembly"),
+                 ("transition_verification_seconds", "#893e78", "Independent verification"))
+        left = np.zeros(len(stages))
+        for key,color,label in parts:
+            values = np.array([r.get(key,0) if r else 0 for r in stages])
+            ax.barh(range(len(stages)),values,left=left,color=color,height=.62,label=label)
+            left += values
+        other = np.maximum(0,np.array([r.get("wall_seconds",0) if r else 0 for r in stages])-left)
+        ax.barh(range(len(stages)),other,left=left,color="#c9d2db",height=.62,label="Loading, planning and tracking")
+        ax.set(yticks=range(len(stages)),yticklabels=labels,xlabel="Elapsed seconds")
+        ax.invert_yaxis()
+        ax.grid(axis="x",alpha=.18)
+        ax.legend(loc="upper center",bbox_to_anchor=(.5,-.16),ncol=3,fontsize=8)
+        caption(fig,"GPU time includes submission, kernel execution and the wait for results. It cannot be read as isolated kernel time.\n"
+                "The 201-variable rows are separate four-start workloads and are never used as full-cohort comparisons.")
+        save(pdf,out,"06b-quantum-worker-stages",fig)
+
         if profiles:
             fig = page("Why large cohorts stress local circuits",
                        "Preflight counts exact distinct input assignments · no Boolean outputs are evaluated")
@@ -402,35 +443,45 @@ def publish(records_dir, previous, out, profile_path=None):
             ax.set_xticks((7,40),("Colorectal · 15 cohorts","HCT-116 · 51 cohorts"))
             ax.legend(fontsize=9)
             ax.grid(axis="y",alpha=.22)
+            followups = [r for r in split_runs if r.get("configured_seconds")==240]
+            observed = (" Both 240-second follow-ups were censored before the first complete update."
+                        if followups and all(not r.get("completed_cohort_updates") for r in followups) else "")
             caption(fig,"A wide group can need many basis preparations because its support is a union of several target supports.\n"
                     "Splitting leaves the synchronous map intact and can substantially reduce the number of prepared inputs.\n"
-                    "The estimate does not account for subsequent updates, circuit runtime or exact long-run completion.")
+                    "First-update counts do not predict completion."+observed)
             save(pdf,out,"08-large-cohort-preflight",fig)
 
         fig = page("Coherent search and evolution",
                    "Feedback-reduced phase-oracle proposals and archived exact joint-state checks")
-        y=.76
+        y=.77
         for r in coherent:
-            plan = r.get("resource_plan",{})
             if r["status"]=="complete":
+                recovered = r.get("fixed_point_reference_recovered",len(r.get("attractors",[])))
+                denom = r.get("fixed_point_reference_total")
+                discoveries = f"{recovered}/{denom}" if denom is not None else str(recovered)
                 message = (f"{r.get('oracle_queries',0)} oracle queries · {r.get('circuits',0)} proposals · "
-                           f"{len(r.get('attractors',[]))} verified attractors · "
+                           f"{discoveries} verified attractors · "
                            f"{r.get('max_wires','—')} executed wires · {r.get('wall_seconds',0):.2f} s")
             else:
-                message = str(r.get("stop_reason",""))[:88]
-            if y < .37:
+                message = ("Process exited without a result or verified GPU telemetry" if r["status"]=="no result record"
+                           else str(r.get("stop_reason","")))
+            if y < .355:
                 break
-            fig.text(.07,y,f"{CASES[r['case']]} · {r['arm']} · period {r.get('oracle_period',1)}",weight="bold")
-            fig.text(.40,y,message,size=8)
-            y-=.04
+            suffix = " · smoke test" if r.get("starts")==1 else ""
+            case = ("MCF-7 triple" if r["condition_index"]==7 else "MCF-7 control") if r["case"]==2 else CASES[r["case"]]
+            fig.text(.07,y,f"{case} · {r['arm']} · p={r.get('oracle_period',1)}{suffix}",
+                     weight="bold",size=9)
+            fig.text(.37,y,message,size=8)
+            y-=.035
         fig.text(.07,.31,"Archived phase-verified terminal evolution",weight="bold",size=12)
         for i,r in enumerate(historical_coherent):
             message = (f"{r['wires']} logical wires · {r['horizon']} updates · {r['amplitudes_checked']:,} "
-                       f"amplitudes · max error {r['max_amplitude_error']:.2e}" if r.get("amplitudes_checked")
+                       f"amplitudes · max error {r['max_amplitude_error']:.2e} · "
+                       f"{r['execution']['pool_reserved_bytes']/1048576:.2f} MiB reserved" if r.get("amplitudes_checked")
                        else f"{r['horizon']} updates · work-budget rejection")
             fig.text(.07,.265-i*.042,f"{CASES[r['case']]}    {message}",size=10)
         caption(fig,"Coherent proposal counts cannot be interpreted as sampled basin sizes or exhaustive search. Sparse coherent\n"
-                "evolution verifies a joint state and has a different scope from a repeated phase-oracle search.")
+                "evolution verifies a joint state. MCF-7 trajectory cycles of period 6 or 7 were outside the coherent period cap.")
         save(pdf,out,"07-coherent",fig)
 
         for case,index in ((1,0),(2,7),(3,4),(4,3)):
