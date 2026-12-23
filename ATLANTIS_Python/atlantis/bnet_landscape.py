@@ -2,6 +2,7 @@
 import numpy as np
 from matplotlib import colormaps
 from matplotlib.figure import Figure
+from .basin_trajectories import attractor_id
 
 
 def basin_figure(result):
@@ -23,8 +24,8 @@ def basin_figure(result):
     fractions = np.asarray([row["sampled_starts"] for row in rows])/total
     axes.bar3d(x-.035, y-.035, np.zeros(len(rows)), .07, .07, fractions,
                color=colormaps["viridis"](.25+.65*fractions), shade=True)
-    for i, (a, b, fraction) in enumerate(zip(x, y, fractions, strict=True)):
-        axes.text(a, b, fraction+.025, f"A{i+1}", ha="center", fontsize=8)
+    for row, a, b, fraction in zip(rows, x, y, fractions, strict=True):
+        axes.text(a, b, fraction+.025, attractor_id(row["states"]), ha="center", fontsize=7)
     axes.set(xlabel="Attractor-state projection 1", ylabel="Projection 2",
              zlabel="Fraction of all supplied starts", xlim=(-.9,.9), ylim=(-.9,.9), zlim=(0,1.12))
     axes.view_init(elev=28, azim=-58)

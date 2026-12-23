@@ -13,6 +13,7 @@ from matplotlib.ticker import PercentFormatter
 import numpy as np
 
 from atlantis.bnet_landscape import basin_figure
+from atlantis.basin_trajectories import attractor_id
 
 INK, BLUE, GREEN, GRAY, AMBER = "#15283b", "#245aa6", "#328275", "#596777", "#ba6a25"
 CASES = {1: "Yeast", 2: "MCF-7", 3: "Colorectal", 4: "HCT-116"}
@@ -278,13 +279,13 @@ def publish(records_dir, previous, out, profile_path=None):
             items = sorted(row["attractors"],key=lambda a:-a["sampled_starts"])[:12]
             vals = [a["sampled_starts"]/row["starts"] for a in items]
             ax.barh(range(len(items)),vals,color=BLUE)
-            ax.set_yticks(range(len(items)),[f"A{j+1}  {a['fate']} (p={a['period']})"
-                                             for j,a in enumerate(items)],fontsize=7.5)
+            ax.set_yticks(range(len(items)),[f"{attractor_id(a['states'])}  {a['fate']} (p={a['period']})"
+                                             for a in items],fontsize=7)
             ax.invert_yaxis()
             ax.xaxis.set_major_formatter(PercentFormatter(1))
             ax.set_xlim(0,1)
         fig.subplots_adjust(left=.23,right=.94,top=.78,bottom=.18,hspace=.47,wspace=.65)
-        caption(fig,"Bar lengths divide observed basin counts by all starts in the displayed run. Attractor IDs are local to each panel.\n"
+        caption(fig,"Bar lengths divide observed basin counts by all starts in the displayed run. Cycle labels agree across views.\n"
                 "Biological fate labels use the original archived rules. A 201-variable prefix cannot establish full-cohort fate agreement.")
         save(pdf,out,"03-verified-basin-counts",fig)
 

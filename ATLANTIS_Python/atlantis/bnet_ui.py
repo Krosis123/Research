@@ -292,6 +292,7 @@ class BnetDialog(W.QDialog):
     def _landscape(self):
         from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
         from .bnet_landscape import basin_figure
+        from .basin_trajectories import attractor_id
 
         figure = basin_figure(self.result)
         canvas = FigureCanvasQTAgg(figure)
@@ -308,7 +309,7 @@ class BnetDialog(W.QDialog):
         table.setHorizontalHeaderLabels((*headers, "Full-cohort reference") if archived else headers)
         table.setEditTriggers(W.QAbstractItemView.EditTrigger.NoEditTriggers)
         for i, row in enumerate(rows):
-            values = (f"A{i+1}", row.get("fate", "Unclassified"), row["period"], row["sampled_starts"])
+            values = (attractor_id(row["states"]), row.get("fate", "Unclassified"), row["period"], row["sampled_starts"])
             if archived:
                 values += (row.get("reference_full_cohort_basin_count") or "—",)
             for j, value in enumerate(values):

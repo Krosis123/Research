@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import numpy as np
 
 from .analysis import Attractor
+from .basin_trajectories import attractor_id
 from .bnet import load_bnet
 from .fates import load_fate_logic
 from .quantum.bnet_engine import plan_bnet, run_bnet
@@ -80,6 +81,7 @@ def run_archive(path, settings, *, planning=False, prefix=0):
 
     expected = {cycle_key(row["states"], False): row for row in reference["attractors"]}
     for row in result["attractors"]:
+        row["attractor_id"] = attractor_id(row["states"])
         row["fate"] = fate.associate(Attractor(np.asarray(row["states"]), 0).stratified) or "unclassified"
         original = expected.get(cycle_key(row["states"], True))
         row["reference_full_cohort_basin_count"] = original["count"] if original else None

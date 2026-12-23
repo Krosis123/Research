@@ -1,4 +1,6 @@
 """Shared exact synchronous batch trajectory tracing."""
+from hashlib import sha256
+
 import numpy as np
 
 
@@ -6,6 +8,13 @@ def canonical(rows):
     keys = tuple(np.packbits(state).tobytes().hex() for state in rows)
     i = keys.index(min(keys))
     return keys[i:]+keys[:i]
+
+
+def attractor_id(rows):
+    """Stable cycle label across rotations, sort orders and cohort prefixes."""
+    states = np.asarray(rows, dtype=np.uint8)
+    key = f"{states.shape[1]}:" + ":".join(canonical(states))
+    return "A-" + sha256(key.encode("ascii")).hexdigest()[:10]
 
 
 def batch_cycles(network, starts, horizon):
