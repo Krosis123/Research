@@ -1,11 +1,12 @@
 """Correctness checks for research scheduling and fixed-point elimination."""
 import numpy as np
+import networkx as nx
 from qiskit import QuantumCircuit
 
 from atlantis.basin_trajectories import attractor_id
 from atlantis.quantum.native_batches import reversible_template
 from tools.benchmark_native_cases import partitions, project, shifted
-from tools.profile_fixed_point_elimination import eliminate, predicate
+from tools.profile_fixed_point_elimination import certify_budget, eliminate, predicate, verify_infeasibility
 
 
 def test_set_partition_choices_cover_each_target_once():
@@ -41,3 +42,12 @@ def test_cycle_labels_do_not_depend_on_order_or_rotation():
     cycle = [[1,0,1],[0,1,1],[1,0,0]]
     assert attractor_id(cycle)==attractor_id(cycle[1:]+cycle[:1])
     assert attractor_id(cycle)!=attractor_id([cycle[0]])
+
+
+def test_feedback_budget_certificate_covers_every_cycle_branch():
+    graph = nx.DiGraph([(3,3),(0,1),(1,0),(0,2),(2,0),(1,2),(2,1)])
+    negative = certify_budget(graph,2)
+    assert negative["status"]=="infeasible" and negative["nodes_explored"]>1
+    verify_infeasibility(graph,negative)
+    positive = certify_budget(graph,3)
+    assert positive["status"]=="feasible" and len(positive["cut"])==3

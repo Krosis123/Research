@@ -12,7 +12,7 @@ import numpy as np
 
 from atlantis.analysis import Attractor
 from atlantis.basin_trajectories import archived_cycle_details, attractor_id
-from atlantis.bnet_archive import load_archive
+from atlantis.bnet_archive import checked_file, load_archive
 from atlantis.quantum.bnet_engine import ExecutionLimit, _device, _local_plan, _unpack
 from atlantis.quantum.native_batches import NativeBatches, reversible_template
 from atlantis.quantum.ross.grouped import grouped_circuit
@@ -173,7 +173,7 @@ def encode_cycles(outcome):
 
 def worker(args):
     beginning = perf_counter()
-    data, net, states, fate, _ = load_archive(args.manifest)
+    data, net, states, fate, _ = load_archive(args.manifest,include_reference=False)
     states = states[:args.starts]
     device = _device()
     if not device or len(states) != args.starts:
@@ -218,20 +218,38 @@ def worker(args):
         if row["reference_agreement"] is False:
             raise RuntimeError("Native cohort disagrees with independent replay")
     value = dict(case=data["case"], condition=data["condition"], replicate=data["replicate"], starts=len(states),
+                 condition_index=data["condition_index"],
                  initial_sha256=sha256(states.tobytes()).hexdigest(), policy=args.policy, device=device,
+                 timing_protocol="analysis-v2", reference_in_setup=False,
                  backend="native cuStateVec FP64", custatevec_version=version, passes=passes,
                  end_to_end_cold_seconds=ready-beginning+passes[0]["analysis_seconds"],
                  calibration_seconds=calibration_seconds, compilation_seconds=compile_seconds,
-                 verification_seconds=perf_counter()-timings_done, pool_reserved_bytes=peak_reserved,
+                 independent_replay_seconds=perf_counter()-timings_done, pool_reserved_bytes=peak_reserved,
                  decision_coefficients=coefficients.tolist(), held_input_count=len(held),
                  groups=len(plans), packed_groups=sum(pack>1 for _,_,pack,_,_ in plans),
                  peak_width=max(t.width*p for _,t,p,_,_ in plans),
                  gates=sum(len(t.gates) for _,t,_,_,_ in plans), depth=max(t.depth for _,t,_,_,_ in plans),
                  first_tick_instances=sum(i for _,_,_,_,i in plans), gpu_rules=len(positive_targets),
                  cpu_fallback=0, transition_tables=False)
+    archive_reference = (json.loads(checked_file(args.manifest,data,"reference").read_text(encoding="utf-8"))
+                         if len(states)==data["starts"] else None)
+    finish_records = perf_counter()
     for row in passes:
         encode_cycles(row)
-    args.output.write_text(json.dumps(value,separators=(",",":"))+"\n", encoding="utf-8")
+        if row["status"]=="complete" and archive_reference is not None:
+            known = {attractor_id([list(bits) for bits in cycle["states"]]):
+                     (cycle["count"],cycle["period"],cycle["fate"]) for cycle in archive_reference["attractors"]}
+            observed = {cycle["attractor_id"]: (cycle["sampled_starts"],cycle["period"],cycle["fate"])
+                        for cycle in row["cycles"]}
+            if len(observed)!=len(row["cycles"]) or len(known)!=len(archive_reference["attractors"]):
+                raise RuntimeError("An attractor label collision prevents an unambiguous comparison")
+            row["archive_agreement"] = observed==known and row["unresolved"]==archive_reference["unresolved"]
+            if not row["archive_agreement"]:
+                raise RuntimeError("Native full-cohort basin counts disagree with the archived reference")
+    value["post_analysis_record_and_comparison_seconds"] = perf_counter()-finish_records
+    draft = args.output.with_suffix(".pending")
+    draft.write_text(json.dumps(value,separators=(",",":"))+"\n", encoding="utf-8")
+    draft.replace(args.output)
     print(args.output.stem, [(r["status"], round(r["analysis_seconds"],2), r["verified_steps"], r["unresolved"]) for r in passes], flush=True)
 
 

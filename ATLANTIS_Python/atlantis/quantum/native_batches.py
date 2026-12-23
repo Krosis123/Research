@@ -39,8 +39,8 @@ class NativeBatches:
             self.matrices = {"x": cp.asarray([[0, 1], [1, 0]], dtype=cp.complex128),
                              "i": cp.eye(2, dtype=cp.complex128)}
             self.sv = cp.empty(0, dtype=cp.complex128)
-            self.work = [cp.empty(0, dtype=cp.uint8)]
-        self.stats = dict(batches=0, circuits=0, gate_calls=0, basis_seconds=0.,
+            self.work = cp.empty(0, dtype=cp.uint8)
+        self.stats = dict(batches=0, circuits=0, gate_calls=0, applied_gates=0, basis_seconds=0.,
                           gate_enqueue_seconds=0., readout_api_seconds=0.,
                           synchronization_seconds=0., device_basis_seconds=0.,
                           device_gate_seconds=0., device_readout_seconds=0., host_probability_bytes=0)
@@ -82,8 +82,8 @@ class NativeBatches:
         with cp.cuda.using_allocator(self.pool.malloc), self.stream:
             if self.sv.size < count*stride:
                 self.sv = cp.empty(count*stride, dtype=cp.complex128)
-            if self.work[0].size < workspace:
-                self.work[0] = cp.empty(workspace, dtype=cp.uint8)
+            if self.work.size < workspace:
+                self.work = cp.empty(workspace, dtype=cp.uint8)
             vector = self.sv[:count*stride].reshape(count, stride)
             probability = cp.empty((count, marginal), dtype=cp.float64)
             basis.record(self.stream)
@@ -96,7 +96,7 @@ class NativeBatches:
                                          cvs.MatrixMapType.BROADCAST, 0, self.matrices[kind].data.ptr,
                                          self.dtype, cvs.MatrixLayout.ROW, 0, 1, (target,), 1,
                                          controls, 0, len(controls), self.compute,
-                                         self.work[0].data.ptr if workspace else 0, workspace)
+                                         self.work.data.ptr if workspace else 0, workspace)
             readout.record(self.stream)
             submitted = perf_counter()
             cvs.abs2sum_array_batched(self.handle, vector.data.ptr, self.dtype, width, count, stride,
@@ -108,6 +108,7 @@ class NativeBatches:
         stats["batches"] += 1
         stats["circuits"] += count
         stats["gate_calls"] += len(gates)
+        stats["applied_gates"] += count*len(gates)
         stats["basis_seconds"] += ready-start
         stats["gate_enqueue_seconds"] += submitted-ready
         stats["readout_api_seconds"] += processed-submitted

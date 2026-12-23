@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from random import Random
+from time import perf_counter
 
 import networkx as nx
 
@@ -106,6 +107,72 @@ def bounded_cut(graph):
     return sorted(best)
 
 
+def certify_budget(graph, limit, seconds=4):
+    """Exhaust the branches that delete one vertex from a witnessed cycle."""
+    deadline = perf_counter()+seconds
+    explored = 0
+    loops = set(nx.nodes_with_selfloops(graph))
+    def visit(remaining, budget):
+        nonlocal explored
+        explored += 1
+        if explored>5000 or perf_counter()>deadline:
+            raise TimeoutError
+        cycles = cycle_packing(remaining)
+        if not cycles:
+            return set(), None
+        if len(cycles)>budget:
+            return None, {"disjoint_cycles":cycles}
+        cycle = min(cycles,key=len)
+        children = []
+        for v in cycle:
+            cut, proof = visit(remaining.subgraph(set(remaining)-{v}).copy(),budget-1)
+            if cut is not None:
+                return cut | {v}, None
+            children.append(proof)
+        return None, {"branch_cycle":cycle,"children":children}
+
+    try:
+        cut, proof = (visit(graph.subgraph(set(graph)-loops).copy(),limit-len(loops)) if limit>=len(loops)
+                      else (None,{"disjoint_cycles":[]}))
+        if cut is not None:
+            cut |= loops
+            if not nx.is_directed_acyclic_graph(graph.subgraph(set(graph)-cut)):
+                raise RuntimeError("Certification found an invalid feedback set")
+        certificate = dict(status="feasible" if cut is not None else "infeasible", budget=limit,
+                           nodes_explored=explored, cut=sorted(cut) if cut is not None else None,
+                           mandatory_loops=sorted(loops),proof=proof)
+        if cut is None:
+            verify_infeasibility(graph,certificate)
+        return certificate
+    except TimeoutError:
+        return dict(status="bounded", budget=limit, nodes_explored=explored)
+
+
+def verify_infeasibility(graph, certificate):
+    """Check a proof using only directed edges, forced vertices and budgets."""
+    def check_cycle(cycle, live):
+        assert cycle and len(set(cycle))==len(cycle) and set(cycle)<=live
+        assert all(graph.has_edge(a,b) for a,b in zip(cycle, (*cycle[1:],cycle[0]), strict=True))
+
+    def check(node, live, budget):
+        if "disjoint_cycles" in node:
+            witnesses = node["disjoint_cycles"]
+            used = set()
+            for cycle in witnesses:
+                check_cycle(cycle,live-used)
+                used.update(cycle)
+            assert len(witnesses)>budget
+            return
+        cycle = node["branch_cycle"]
+        check_cycle(cycle,live)
+        for deleted, child in zip(cycle,node["children"],strict=True):
+            check(child,live-{deleted},budget-1)
+
+    loops = set(certificate["mandatory_loops"])
+    assert all(graph.has_edge(i,i) for i in loops)
+    check(certificate["proof"],set(graph)-loops,certificate["budget"]-len(loops))
+
+
 def profile(path):
     data, net, _, fate, _ = load_archive(path)
     graph, witnessed, fixed = conditioned_graphs(net)
@@ -114,13 +181,17 @@ def profile(path):
     tuned = bounded_cut(exact_graph)
     loops = set(nx.nodes_with_selfloops(exact_graph))
     lower = len(loops)+len(cycle_packing(exact_graph.subgraph(set(exact_graph)-loops)))
+    certification = certify_budget(exact_graph,len(tuned)-1)
+    if certification["status"]=="feasible":
+        tuned = certification["cut"]
     inputs = dict(case=data["case"], condition=data["condition"], dynamic=net.n-len(fixed),
                   scc_sizes=sorted(map(len,nx.strongly_connected_components(graph)),reverse=True),
                   feedback_upper_bound=len(cut), feedback_minimum_proven=minimum,
                   disjoint_cycle_lower_bound=len(cycle_packing(witnessed)),
                   exact_support_edges=exact_graph.number_of_edges(),
                   verified_exact_support_cut=tuned, improved_feedback_upper_bound=len(tuned),
-                  final_disjoint_cycle_lower_bound=lower, exact_support_fvs_minimum_proven=lower==len(tuned),
+                  final_disjoint_cycle_lower_bound=lower, feedback_certification=certification,
+                  exact_support_fvs_minimum_proven=lower==len(tuned) or certification["status"]=="infeasible",
                   mandatory_self_loops=len(loops),
                   acyclic_after_removal=nx.is_directed_acyclic_graph(graph.subgraph(set(graph)-set(cut))))
     variants = [("all fixed points",{})]

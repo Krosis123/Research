@@ -22,26 +22,25 @@ def read_case(path):
     return data
 
 
-def load_archive(path):
-    path = Path(path)
+def checked_file(path, data, key):
+    entry = data[key]
+    base = Path(path).resolve().parent
+    item = (base / entry["path"]).resolve()
+    if not item.is_relative_to(base):
+        raise ValueError(f"{key} must reside inside the case bundle")
+    if sha256(item.read_bytes()).hexdigest() != entry["sha256"]:
+        raise ValueError(f"Archived {key} fingerprint does not match")
+    return item
+
+
+def load_archive(path, *, include_reference=True):
     data = read_case(path)
-
-    def checked(key):
-        entry = data[key]
-        base = path.resolve().parent
-        item = (base / entry["path"]).resolve()
-        if not item.is_relative_to(base):
-            raise ValueError(f"{key} must reside inside the case bundle")
-        if sha256(item.read_bytes()).hexdigest() != entry["sha256"]:
-            raise ValueError(f"Archived {key} fingerprint does not match")
-        return item
-
     inputs = data["fixed_inputs"]
-    network = load_bnet(checked("model"), inputs=inputs)
+    network = load_bnet(checked_file(path,data,"model"), inputs=inputs)
     names = data["node_names"]
     if len(names) != network.n or network.names != [f"v{i}" for i in range(len(names))]:
         raise ValueError("Archived BNET does not match the original ordered coordinates")
-    with np.load(checked("states"), allow_pickle=False) as archive:
+    with np.load(checked_file(path,data,"states"), allow_pickle=False) as archive:
         packed = archive["states"]
     if packed.dtype != np.uint8 or packed.shape != (data["starts"], (network.n+7)//8):
         raise ValueError("Archived cohort dimensions do not match the manifest")
@@ -53,8 +52,8 @@ def load_archive(path):
         raise ValueError("Fixed-input cohort fingerprint does not match the reference")
     positions = {name.casefold(): index for index, name in enumerate(names)}
     original_names = SimpleNamespace(index=lambda name: positions[name.strip().casefold()])
-    fate = load_fate_logic(checked("fates"), original_names)
-    reference = json.loads(checked("reference").read_text(encoding="utf-8"))
+    fate = load_fate_logic(checked_file(path,data,"fates"), original_names)
+    reference = json.loads(checked_file(path,data,"reference").read_text(encoding="utf-8")) if include_reference else None
     return data, network, states, fate, reference
 
 

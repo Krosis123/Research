@@ -284,7 +284,7 @@ def publish(records_dir, previous, out, profile_path=None):
             ax.invert_yaxis()
             ax.xaxis.set_major_formatter(PercentFormatter(1))
             ax.set_xlim(0,1)
-        fig.subplots_adjust(left=.23,right=.94,top=.78,bottom=.18,hspace=.47,wspace=.65)
+        fig.subplots_adjust(left=.27,right=.94,top=.78,bottom=.18,hspace=.47,wspace=.78)
         caption(fig,"Bar lengths divide observed basin counts by all starts in the displayed run. Cycle labels agree across views.\n"
                 "Biological fate labels use the original archived rules. A 201-variable prefix cannot establish full-cohort fate agreement.")
         save(pdf,out,"03-verified-basin-counts",fig)
