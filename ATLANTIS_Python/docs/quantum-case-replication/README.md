@@ -11,6 +11,8 @@ On Windows, use Python 3.12 and the existing WSL2 Ubuntu GPU environment. In the
 .\.venv\Scripts\python.exe -m atlantis
 ```
 
+For Graphviz regulatory-network layouts and SVG export, add the Graphviz `bin` directory to the Windows `PATH`. [Graphviz downloads](https://graphviz.org/download/)
+
 On a fresh machine, install the NVIDIA driver with WSL support and configure Ubuntu under WSL2. From the extracted folder in Ubuntu, create the named GPU virtual environment and verify NVIDIA device access.
 
 ```bash
@@ -22,7 +24,20 @@ python3 -m venv ~/.venvs/atlantis-gpu-phase2a
 
 Open **BNET GPU Discovery** and use **Original case cohort** to choose a manifest from `case-studies`. `CATALOG.json` lists every condition and cohort. Try a prefix of four starts for the 201-variable models. **Full cohort** uses every original start. The manifest pins the inputs and 200-update horizon. Select **Packed width** zero for unpacked GPU circuits. The optional input-profiled grouping control is useful for the large cohorts. Large workloads can reach the time or circuit cap before completing a synchronous update.
 
+Choose **Native cuStateVec** under **Execution mode** for the validated native GPU path. On Windows this mode uses `~/.venvs/atlantis-tensornet` in the selected WSL distribution, with `requirements-gpu-tensornet.txt` and NetworkX 3.7. Use the existing **direct** mode to compare the previous Aer backend. The shared limit counts Aer circuit submissions in direct mode and GPU batches in native mode. Native mode calibrates its own exact ANF partitioning, packing and batching. The **Review resource plan** button checks admission before discovery.
+
+Set up the native environment from the extracted folder in Ubuntu if this named environment is absent.
+
+```bash
+python3 -m venv ~/.venvs/atlantis-tensornet
+~/.venvs/atlantis-tensornet/bin/python -m pip install -r requirements-gpu-tensornet.txt networkx==3.7
+```
+
 Select **Basin landscape** once the run finds verified attractors. Drag to rotate and use the toolbar to save the figure. The table gives biological fate, period, and sampled basin count. Height is the fraction of all starts. Horizontal coordinates project representative attractor states. Export JSON retains the full cycles, timings, diagnostics and unresolved count.
+
+Large landscapes plot the 60 largest observed basins with the original cohort denominator. The table and JSON retain every observed attractor, and the cycle labels agree across the views.
+
+The desktop checks archived transitions during discovery. Use the command-line research worker in [the native benchmark guide](NATIVE_BATCHING.md) for the published timing boundaries, which place independent replay after the timed analysis.
 
 The bundle contains one yeast condition, eight MCF-7 treatments, five colorectal stages with three cohorts each, and 17 HCT-116 conditions with three cohorts each. The original stochastic flux analyses and HCT-116 drug-sensitivity regressions are outside this deterministic circuit workflow. The fate rules classify modeled outcomes.
 

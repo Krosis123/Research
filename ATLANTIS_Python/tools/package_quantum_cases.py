@@ -59,9 +59,12 @@ def main():
                                                 "requirements-gpu-tensornet.txt", "requirements-quantum.txt"))
     source.append((docs/"README.md", "README.md"))
     source.append((docs/"README.md", "docs/quantum-case-replication/README.md"))
+    source.extend((docs/name, f"docs/quantum-case-replication/{name}") for name in
+                  ("NATIVE_BATCHING.md", "NATIVE_GATE_AUDIT.md"))
     source.append((old/"SOURCES.md", "docs/atlantis-tison-replication/SOURCES.md"))
     source.extend((ROOT/"tools"/name, f"tools/{name}") for name in
-                  ("run_quantum_cases.py", "plot_quantum_cases.py", "replicate_atlantis_cases.py"))
+                  ("run_quantum_cases.py", "plot_quantum_cases.py", "replicate_atlantis_cases.py",
+                   "benchmark_native_cases.py"))
     verified = (args.verification,"model-and-cohort-verification.json")
     figures = list(contents(args.report,"report"))
     if args.only != "evidence":

@@ -1,7 +1,6 @@
 """Matched archived-cohort experiments for native cuStateVec trajectory simulation."""
 import argparse
 from collections import Counter
-from dataclasses import dataclass
 from hashlib import sha256
 from itertools import chain
 import json
@@ -14,142 +13,8 @@ from atlantis.analysis import Attractor
 from atlantis.basin_trajectories import archived_cycle_details, attractor_id
 from atlantis.bnet_archive import checked_file, load_archive
 from atlantis.quantum.bnet_engine import ExecutionLimit, _device, _local_plan, _unpack
-from atlantis.quantum.native_batches import NativeBatches, reversible_template
-from atlantis.quantum.ross.grouped import grouped_circuit
-from atlantis.quantum.ross.modular import Module, supports
-
-
-@dataclass(frozen=True)
-class Template:
-    module: Module
-    width: int
-    gates: tuple
-    depth: int
-
-
-def project(rows, inputs):
-    # Little-endian integer basis labels, one per original input row.
-    return rows[:, inputs] @ (1 << np.arange(len(inputs), dtype=np.uint32))
-
-
-def partitions(outputs):
-    if not outputs:
-        yield ()
-        return
-    first, *tail = outputs
-    for rest in partitions(tail):
-        yield ((first,), *rest)
-        for i, block in enumerate(rest):
-            yield (*rest[:i], (first, *block), *rest[i+1:])
-
-
-def shifted(gates, displacement):
-    return tuple((target+displacement, tuple(g+displacement for g in controls), kind)
-                 for target, controls, kind in gates)
-
-
-def features(width, gates, depth, outcomes, instances, batch, pack=1):
-    copies = (instances+pack-1)//pack
-    jobs = (copies+batch-1)//batch
-    packed_width = width*pack
-    gates_work = sum((1 << packed_width)/(1 << len(controls)) for _, controls, _ in gates)*pack
-    return np.array([jobs, instances/1000, jobs*len(gates)*pack/1000, jobs*depth/1000,
-                     copies*(1 << packed_width)/1e6, copies*gates_work/1e6,
-                     copies*(1 << (outcomes*pack))/1e6])
-
-
-def calibrate(runner):
-    from scipy.optimize import nnls
-
-    data = []
-    runner.run(np.array([0, 1]), 3, ((2, (0,), "x"),), (2,))
-    for width in (4, 8, 12, 15):
-        for size in (1, 32, min(256, runner.max_batch(width))):
-            for controls, count in ((1, 5), (min(5, width-1), 13), (min(2, width-1), 32)):
-                gates = ((width-1, tuple(range(controls)), "x"),)*count
-                ids = np.arange(size) % (1 << (width-1))
-                runner.run(ids, width, gates, (width-1,))
-                samples = []
-                for _ in range(3):
-                    started = perf_counter()
-                    runner.run(ids, width, gates, (width-1,))
-                    samples.append(perf_counter()-started)
-                data.append((features(width, gates, count, 1, size, size), float(np.median(samples))))
-    matrix, times = map(np.asarray, zip(*data, strict=True))
-    weights = 1/np.maximum(times, np.median(times)*.25)
-    return nnls(matrix*weights[:, None], times*weights)[0]
-
-
-def schedule(network, initial, runner, policy, coefficients):
-    net, seed_groups, fallback, _ = _local_plan(network)
-    if fallback or net.alternatives:
-        raise ValueError("Native schedules require complete exact X-family compilation")
-    deps = supports(net)
-    plans = []
-
-    def options(outputs):
-        inputs = tuple(sorted(set().union(*(deps[i] for i in outputs))))
-        module = Module(inputs, outputs)
-        circuit = grouped_circuit(net, module)
-        gates = reversible_template(circuit, len(inputs), len(outputs))
-        depth = circuit.depth()-bool(inputs)
-        template = Template(module, circuit.num_qubits, gates, max(depth, 1))
-        instances = len(np.unique(project(initial, inputs)))
-        choices = []
-        for pack in (1, 2) if policy == "adaptive" and instances > 1 and template.width*2 <= 14 else (1,):
-            cap = runner.max_batch(template.width*pack)
-            for batch in sorted({min(cap, b) for b in ((32, 128, 512) if policy == "adaptive" else (128,))}):
-                cost = features(template.width, gates, template.depth, len(outputs), instances, batch, pack)
-                choices.append((float(cost @ coefficients), template, pack, batch, instances))
-        return min(choices, key=lambda item: item[0])
-
-    for group in seed_groups:
-        candidates = (tuple((i,) for i in group.outputs),) if policy == "singleton" else ((group.outputs,),)
-        if policy == "adaptive":
-            candidates = tuple(partitions(group.outputs))
-        blocks = {block: options(block) for block in {b for choice in candidates for b in choice}}
-        plans.extend(min(([blocks[b] for b in choice] for choice in candidates),
-                         key=lambda entries: sum(item[0] for item in entries)))
-    return plans
-
-
-def transition(rows, plans, runner, held, deadline):
-    result = np.empty_like(rows)
-    for _, template, pack, batch, _ in plans:
-        if perf_counter() >= deadline:
-            raise ExecutionLimit("Native trajectory deadline reached")
-        module, width, gates = template.module, template.width, template.gates
-        ids, inverse = np.unique(project(rows, module.inputs), return_inverse=True)
-        output = np.empty(len(ids), dtype=np.int32)
-        read = tuple(range(len(module.inputs), module.width))
-        for offset in range(0, len(ids), pack*batch):
-            if perf_counter() >= deadline:
-                raise ExecutionLimit("Native trajectory deadline reached")
-            subset = ids[offset:offset+pack*batch]
-            if pack == 2:
-                even = len(subset) & ~1
-                if even:
-                    labels = subset[:even:2] | (subset[1:even:2] << width)
-                    probs = runner.run(labels, width*2, gates+shifted(gates, width), read+tuple(x+width for x in read))
-                    chosen = deterministic(probs)
-                    output[offset:offset+even:2] = chosen & ((1 << len(read))-1)
-                    output[offset+1:offset+even:2] = chosen >> len(read)
-                if even < len(subset):
-                    output[offset+even] = deterministic(runner.run(subset[even:], width, gates, read))[0]
-            else:
-                output[offset:offset+len(subset)] = deterministic(runner.run(subset, width, gates, read))
-        result[:, module.outputs] = (output[inverse, None] >> np.arange(len(read))) & 1
-    for index, bit in held:
-        result[:, index] = bit
-    return result
-
-
-def deterministic(probabilities):
-    index = np.argmax(probabilities, axis=1)
-    selected = probabilities[np.arange(len(index)), index]
-    if not np.all(np.isfinite(selected) & (abs(selected-1) <= 1e-9)):
-        raise RuntimeError("Native circuit did not produce a deterministic marginal")
-    return index
+from atlantis.quantum.native_batches import NativeBatches
+from atlantis.quantum.native_schedule import calibrate, schedule, transition
 
 
 def summarize(network, fate, traced):
@@ -181,13 +46,17 @@ def worker(args):
     held = [(net.names.index(name), bit) for name, bit in net.clamped.items()]
     passes = []
     traces = []
-    with NativeBatches(memory_mib=min(4096, device["free_mib"])) as runner:
+    with NativeBatches(memory_mib=min(4096, device["free_mib"]), reuse_buffer=not args.fresh_buffer,
+                       sync_each_gate=args.sync_each_gate) as runner:
         calibration_start = perf_counter()
         coefficients = calibrate(runner) if args.policy == "adaptive" else np.ones(7)
         calibration_seconds = perf_counter()-calibration_start
         started = perf_counter()
-        plans = schedule(net, states, runner, args.policy, coefficients)
+        plans = schedule(states, runner, _local_plan(net), args.policy, coefficients,
+                         batch_limit=args.batch_limit, force_pack=args.force_pack)
         compile_seconds = perf_counter()-started
+        if args.graphs:
+            runner.enable_graphs(args.graphs)
         ready = perf_counter()
         positive_targets = [target for _,t,_,_,_ in plans for target in t.module.outputs]
         if Counter(chain(positive_targets, (key for key,_ in held))) != Counter(range(net.n)):
@@ -195,8 +64,12 @@ def worker(args):
         for repeat in range(args.passes):
             before = runner.stats.copy()
             started = perf_counter()
+            def wait():
+                if perf_counter()-started >= args.seconds:
+                    raise ExecutionLimit("Native trajectory deadline reached")
+
             traced = archived_cycle_details(net, states, data["horizon"],
-                  lambda rows: transition(rows, plans, runner, held, started+args.seconds), (ExecutionLimit,))
+                  lambda rows: transition(rows, plans, runner, held, wait), (ExecutionLimit,))
             output = summarize(net, fate, traced)
             output.update(analysis_seconds=perf_counter()-started, temperature="cold" if repeat==0 else "warm",
                           **{k: v-before[k] for k,v in runner.stats.items()})
@@ -217,9 +90,14 @@ def worker(args):
                                       and row["transition_rows"]==reference["transition_rows"]) if row["status"]=="complete" else None
         if row["reference_agreement"] is False:
             raise RuntimeError("Native cohort disagrees with independent replay")
+    variant = ("-graph" if args.graphs else "-serial" if args.batch_limit==1 else "-packed" if args.force_pack else
+               "-fresh-buffer" if args.fresh_buffer else "-gate-sync" if args.sync_each_gate else "")
     value = dict(case=data["case"], condition=data["condition"], replicate=data["replicate"], starts=len(states),
                  condition_index=data["condition_index"],
-                 initial_sha256=sha256(states.tobytes()).hexdigest(), policy=args.policy, device=device,
+                 initial_sha256=sha256(states.tobytes()).hexdigest(), policy=args.policy+variant,
+                 graph_cache_limit=args.graphs, device=device,
+                 batch_limit=args.batch_limit, force_pack=args.force_pack, persistent_buffer=not args.fresh_buffer,
+                 sync_each_gate=args.sync_each_gate,
                  timing_protocol="analysis-v2", reference_in_setup=False,
                  backend="native cuStateVec FP64", custatevec_version=version, passes=passes,
                  end_to_end_cold_seconds=ready-beginning+passes[0]["analysis_seconds"],
@@ -261,9 +139,17 @@ def main():
     parser.add_argument("--seconds", type=int, default=90)
     parser.add_argument("--passes", type=int, default=1)
     parser.add_argument("--policy", choices=("grouped", "singleton", "adaptive"), default="adaptive")
+    parser.add_argument("--graphs", type=int, default=0, help="Opt-in CUDA Graph cache size (0–256)")
+    parser.add_argument("--batch-limit", type=int, default=512)
+    parser.add_argument("--force-pack", action="store_true")
+    parser.add_argument("--fresh-buffer", action="store_true")
+    parser.add_argument("--sync-each-gate", action="store_true")
     args = parser.parse_args()
-    if not 1 <= args.seconds <= 245 or not 1 <= args.passes <= 2:
+    if not 1 <= args.seconds <= 245 or not 1 <= args.passes <= 2 or not 0 <= args.graphs <= 256:
         parser.error("Use one or two bounded trajectory passes")
+    if not 1 <= args.batch_limit <= 512 or sum((args.batch_limit!=512, bool(args.graphs),args.force_pack,
+                                                args.fresh_buffer,args.sync_each_gate))>1:
+        parser.error("Use one controlled backend ablation at a time")
     worker(args)
 
 

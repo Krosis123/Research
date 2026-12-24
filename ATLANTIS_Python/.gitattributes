@@ -2,3 +2,4 @@ reference/Toolbox/Results/2026-09-15[[:space:]]22-55-49[[:space:]]Node[[:space:]
 tools/run_ecoli924_benchmark.sh text eol=lf
 tools/run_atlantis_replication.sh text eol=lf
 tools/run_atlantis_replication_extension.sh text eol=lf
+tools/run_native_resume.sh text eol=lf

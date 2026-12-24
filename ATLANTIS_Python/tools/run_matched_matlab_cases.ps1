@@ -1,7 +1,9 @@
 param(
     [Parameter(Mandatory)] [string] $Results,
     [string] $Python = 'python',
-    [string] $StartAfter
+    [string] $StartAfter,
+    [switch] $Extended,
+    [switch] $Crossover
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -17,8 +19,9 @@ if ($StartAfter) {
 Push-Location $root
 try {
     $env:PYTHONPATH = $root
-    foreach ($size in @(4,16,64,128)) {
-        $repeats = if ($size -le 16) { 3 } else { 1 }
+    $sizes = if ($Crossover) { @(64) } elseif ($Extended) { @(128,256,512,1024) } else { @(4,16,64,128) }
+    foreach ($size in $sizes) {
+        $repeats = if ($Crossover -or $size -le 16 -or ($Extended -and $size -eq 128)) { 3 } elseif ($Extended -and $size -le 512) { 2 } else { 1 }
         foreach ($case in @(3,4)) {
             $condition = if ($case -eq 3) { 4 } else { 3 }
             $inputPath = Join-Path $Results "input-matlab-case$case-$size.mat"
@@ -28,13 +31,20 @@ try {
             }
             for ($repeat = 1; $repeat -le $repeats; $repeat++) {
                 $stem = Join-Path $Results "matlab-case$case-$size-$repeat"
-                if (!(Test-Path -LiteralPath "$stem.run.json")) {
-                    & "$PSScriptRoot/run_atlantis_matlab_replication.ps1" $inputPath $stem -Mode paired -TimeoutSeconds 165
+                $ledger = "$stem.run.json"
+                if (!(Test-Path -LiteralPath $ledger)) {
+                    $limit = if ($Extended -and $size -gt 128) { 265 } else { 165 }
+                    & "$PSScriptRoot/run_atlantis_matlab_replication.ps1" $inputPath $stem -Mode paired -TimeoutSeconds $limit
+                }
+                if ($Extended -and $size -gt 128) {
+                    $status = Get-Content -Raw -LiteralPath $ledger | ConvertFrom-Json
+                    if ($status.status -ne 'matlab_returned') { break }
                 }
             }
         }
     }
-    Set-Content -LiteralPath (Join-Path $Results 'matlab.done') -Value 'completed'
+    $marker = if ($Crossover) { 'crossover-matlab.done' } elseif ($Extended) { 'extended-matlab.done' } else { 'matlab.done' }
+    Set-Content -LiteralPath (Join-Path $Results $marker) -Value 'completed'
 } finally {
     Pop-Location
 }

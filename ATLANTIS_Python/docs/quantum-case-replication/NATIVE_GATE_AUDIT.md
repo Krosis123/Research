@@ -1,0 +1,17 @@
+# Native quantum gate execution audit
+
+The strict native route prepares FP64 complex statevectors on the NVIDIA device. For each local circuit, a cohort row supplies only the basis label. The executor initializes that entry to unit amplitude and clears the other entries. Output and scratch wires begin at zero. The original reversible compiler produces a Qiskit gate sequence before native lowering.
+
+## Operations sent to cuStateVec
+
+For a target wire `t` and a set of positive control wires `C`, the dispatcher calls `custatevecApplyMatrixBatched` with a two-by-two Pauli X matrix, target `t` and controls `C`. For each basis value `j`, the operator swaps amplitudes at `j` and `j xor (1 << t)` on the subspace where every control is one. The complementary subspace is unchanged. Empty `C` gives an ordinary X, one control gives CX, two controls gives CCX and larger sets give multi-controlled X. Explicit identity gates use the two-by-two identity matrix and no controls. The compiler rejects gates outside this contract and rejects negative control states. [cuStateVec batched gate API](https://docs.nvidia.com/cuda/archive/13.1.0/cuquantum/25.03.0/custatevec/api/functions.html)
+
+An ANF monomial controls a target flip. Applying the monomials in sequence XORs their values into the target. The compiler can compute a shared monomial on a scratch wire, copy its contribution to multiple outputs and reverse the computation. The resulting local operation maps `|x>|y>|0>` to `|x>|y xor F(x)>|0>`. Each basis permutation has coefficient +1, so the same gate sequence acts linearly on complex superpositions. The independent complex-state fusion probe checks amplitudes and phases directly. The biological trajectory workload supplies computational-basis states to these local circuits.
+
+During a synchronous update, every module reads the previous state. Independent input assignments share batched gate submissions, and identical projections within a module share an evaluation within that update. Both product packing and batch execution preserve each module's output probabilities. `custatevecAbs2SumArrayBatched` sums squared amplitudes over indices with the requested output bits. The host accepts an output only if the marginal is normalized and a single outcome has probability one within tolerance. It then maps that outcome to the corresponding rows and assembles the next synchronous state. A later update submits its own quantum gates. There is no table of regulatory outputs spanning updates.
+
+The native admission path requires complete exact ANF coverage of all dynamic targets, an available NVIDIA device and a positive cuStateVec working budget. Native errors stop or censor the run. External clamps and independent verification have their own declared roles and do not stand in for dynamic regulatory circuits. The observed 201-variable case trajectories used local GPU statevectors with host assembly. [NVIDIA statevector and stream model](https://docs.nvidia.com/cuda/cuquantum/latest/custatevec/overview/index.html)
+
+## Measured limits of gate scheduling
+
+The microbenchmark's warmed CUDA Graph reproduced complex amplitudes and reduced submission time. The trajectory graph-cache pilot instead failed with `cudaErrorIllegalAddress` during readout, followed by a cuStateVec cleanup failure. Its log is retained. The public native backend uses the independently validated stream-ordered batching path with persistent allocations. Graph capture remains confined to the opt-in research probe.
