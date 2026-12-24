@@ -30,7 +30,7 @@ def run_in_wsl(source, config, settings, planning, distribution, *, archive=None
     root = discover("wslpath", "-a", str(Path(__file__).resolve().parents[1]))
     model = discover("wslpath", "-a", str(Path(archive or source).resolve()))
     home = discover("printenv", "HOME")
-    environment = "atlantis-tensornet" if settings.mode in ("tensor", "mps") else "atlantis-gpu-phase2a"
+    environment = "atlantis-tensornet" if settings.mode in ("native", "tensor", "mps") else "atlantis-gpu-phase2a"
     args = [*command, "timeout", "-k", "2s", f"{settings.timeout+3}s", "env",
             f"PYTHONPATH={root}", "PYTHONDONTWRITEBYTECODE=1", "OPENBLAS_NUM_THREADS=1",
             f"{home}/.venvs/{environment}/bin/python", "-m", "atlantis.bnet_cli"]
@@ -47,6 +47,7 @@ def run_in_wsl(source, config, settings, planning, distribution, *, archive=None
             args.extend((flag, str(value)))
     if planning:
         args.append("--plan")
+    args.append("--compact")
     result = subprocess.run(args, timeout=settings.timeout+12, **options)
     if result.returncode:
         raise RuntimeError(result.stderr.strip() or f"WSL discovery exited with status {result.returncode}")
@@ -97,7 +98,8 @@ class BnetDialog(W.QDialog):
             self.wsl_distribution.setPlaceholderText("Leave blank to use the local Python process")
             form.addRow("WSL distribution", self.wsl_distribution)
         self.mode = W.QComboBox()
-        self.mode.addItems(MODES)
+        for mode in MODES:
+            self.mode.addItem("Native cuStateVec" if mode=="native" else mode, mode)
         form.addRow("Execution mode", self.mode)
         self.distribution = W.QComboBox()
         self.distribution.addItems(("uniform", "boolean", "threshold", "zero"))
@@ -118,7 +120,7 @@ class BnetDialog(W.QDialog):
         controls = (("starts", "Starts / proposals", 1, 256), ("horizon", "Horizon", 1, 4096),
                     ("seed", "Seed", 0, 2**31-1), ("memory_mib", "GPU memory (MiB)", 1, 4096),
                     ("period", "Coherent search period", 1, 4), ("audit_samples", "Independent audit starts", 0, 10000),
-                    ("timeout", "Run limit (seconds)", 1, 295), ("circuit_budget", "Circuit limit", 1, 50000),
+                    ("timeout", "Run limit (seconds)", 1, 295), ("circuit_budget", "Aer circuits / native batches", 1, 50000),
                     ("direct_batch_size", "GPU batch", 1, 128),
                     ("direct_pack_width", "Packed width (0 or 2–12)", 0, 12))
         defaults = BnetSettings()
@@ -145,6 +147,13 @@ class BnetDialog(W.QDialog):
         self.output = W.QPlainTextEdit()
         self.output.setReadOnly(True)
         layout.addWidget(self.output, 1)
+        self.mode.currentIndexChanged.connect(self._mode_changed)
+
+    def _mode_changed(self):
+        native = self.mode.currentData()=="native"
+        for widget in (self.compiler,self.fallback,self.optimize_cohort,self.options["direct_batch_size"],
+                       self.options["direct_pack_width"]):
+            widget.setEnabled(not native)
 
     def _choose_case(self):
         cases = json.loads(self.catalog_path.read_text(encoding="utf-8"))
@@ -195,14 +204,18 @@ class BnetDialog(W.QDialog):
         if not source and not archive:
             self.output.setPlainText("Choose a BNET model or an archived cohort.")
             return
-        settings = BnetSettings(mode=self.mode.currentText(), distribution=self.distribution.currentText(),
+        settings = BnetSettings(mode=self.mode.currentData(), distribution=self.distribution.currentText(),
                                 compiler=self.compiler.currentText(), confidence=self.confidence.value(),
                                 allow_classical_rules=self.fallback.isChecked(),
                                 **{name: widget.value() for name, widget in self.options.items()})
+        if settings.mode=="native":
+            settings = replace(settings, compiler="anf", allow_classical_rules=False, direct_pack_width=0)
         if archive:
-            settings = replace(settings, mode="direct", audit_samples=0, allow_classical_rules=False,
-                               direct_split_diverse_groups=self.optimize_cohort.isChecked(),
-                               direct_packed_keys=self.optimize_cohort.isChecked())
+            native = settings.mode=="native"
+            settings = replace(settings, mode="native" if native else "direct", audit_samples=0,
+                               allow_classical_rules=False,
+                               direct_split_diverse_groups=not native and self.optimize_cohort.isChecked(),
+                               direct_packed_keys=not native and self.optimize_cohort.isChecked())
         task = plan_bnet if planning else run_bnet
         wsl = self.wsl_distribution.text().strip() if self.wsl_distribution is not None else ""
         overrides = self.input_overrides
@@ -284,6 +297,12 @@ class BnetDialog(W.QDialog):
     def _result(self, value):
         self.result = value
         display = {key: data for key, data in value.items() if key != "transient_lengths"}
+        if "attractors" in value:
+            rows = value["attractors"]
+            display["attractor_count"] = len(rows)
+            display["attractors"] = [{key: data for key,data in row.items() if key!="states"} for row in rows[:25]]
+            if len(rows)>25:
+                display["attractor_preview_note"] = "Showing 25 attractors. Export JSON for all cycles and their states."
         self.output.setPlainText(json.dumps(display, indent=2, default=str))
         self.export.setEnabled(True)
         self.landscape.setEnabled(bool(value.get("attractors")) and
@@ -294,7 +313,7 @@ class BnetDialog(W.QDialog):
         from .bnet_landscape import basin_figure
         from .basin_trajectories import attractor_id
 
-        figure = basin_figure(self.result)
+        figure = basin_figure(self.result, limit=60)
         canvas = FigureCanvasQTAgg(figure)
         dialog = W.QDialog(self)
         dialog.resize(940, 720)
@@ -309,7 +328,8 @@ class BnetDialog(W.QDialog):
         table.setHorizontalHeaderLabels((*headers, "Full-cohort reference") if archived else headers)
         table.setEditTriggers(W.QAbstractItemView.EditTrigger.NoEditTriggers)
         for i, row in enumerate(rows):
-            values = (attractor_id(row["states"]), row.get("fate", "Unclassified"), row["period"], row["sampled_starts"])
+            values = (row.get("attractor_id") or attractor_id(row["states"]), row.get("fate", "Unclassified"),
+                      row["period"], row["sampled_starts"])
             if archived:
                 values += (row.get("reference_full_cohort_basin_count") or "—",)
             for j, value in enumerate(values):
@@ -336,6 +356,10 @@ class BnetDialog(W.QDialog):
         filename, _ = W.QFileDialog.getSaveFileName(self, "Export JSON", "bnet-result.json", "JSON (*.json)")
         if filename:
             try:
-                Path(filename).write_text(json.dumps(self.result, indent=2, default=str)+"\n", encoding="utf-8")
+                rows = self.result.get("attractors",())
+                formatting = {"separators": (",", ":")} if sum(row["period"] for row in rows)>1000 else {"indent": 2}
+                with Path(filename).open("w",encoding="utf-8") as output:
+                    json.dump(self.result, output, default=str, **formatting)
+                    output.write("\n")
             except OSError as error:
                 W.QMessageBox.warning(self, "Export failed", str(error))

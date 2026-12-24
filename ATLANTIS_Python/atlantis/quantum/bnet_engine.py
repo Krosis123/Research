@@ -16,7 +16,7 @@ from ..bnet import BnetRule
 from ..coverage import Stratum, audit, verify_proposals
 from ..feedback import Reconstruction, conditioned_graphs, feedback_vertices
 
-MODES = ("auto", "direct", "tables", "grouped", "dense", "tensor", "mps")
+MODES = ("auto", "direct", "native", "tables", "grouped", "dense", "tensor", "mps")
 
 
 @dataclass(frozen=True)
@@ -76,9 +76,13 @@ def _validate(network, settings, *, archived=False):
         raise ValueError("Confidence must be at least 0.5 and below 1")
     if s.distribution == "threshold" and not network.metadata.get("threshold_groups"):
         raise ValueError("Threshold sampling requires a declared encoding")
-    if archived and (s.mode not in ("auto", "direct") or s.audit_samples
+    if archived and (s.mode not in ("auto", "direct", "native") or s.audit_samples
                      or s.allow_classical_rules):
         raise ValueError("Archived cohorts require strict direct GPU execution without a sampling audit")
+    if s.mode == "native" and (s.allow_classical_rules or s.compiler != "anf"):
+        raise ValueError("Native cuStateVec requires strict exact ANF compilation")
+    if s.mode == "native" and (s.direct_pack_width or s.direct_fusion_threshold or s.direct_split_diverse_groups):
+        raise ValueError("Native cuStateVec selects packing, partitioning and batching from its own calibration")
     if s.direct_split_diverse_groups and not archived:
         raise ValueError("Input-profiled grouping requires an explicit archived cohort")
     if (type(s.direct_pack_width) is not int or s.direct_pack_width not in (0, *range(2, 13))
@@ -225,10 +229,10 @@ def _plan(network, s, device, memory):
         reasons.append("NVIDIA device telemetry is unavailable")
     if memory < 1:
         reasons.append("No available GPU working memory")
-    dependencies = ("cupy", "cuquantum") if mode in ("tensor", "mps") else ("qiskit_aer",)
+    dependencies = ("cupy", "cuquantum") if mode in ("tensor", "mps", "native") else ("qiskit_aer",)
     if any(find_spec(name) is None for name in dependencies):
         reasons.append(f"Install the existing isolated GPU environment with {', '.join(dependencies)}")
-    if mode in ("direct", "tables"):
+    if mode in ("direct", "tables", "native"):
         budget_width = max(1, (memory*1024**2//48).bit_length()-1)
         max_width = min(16, budget_width)
         alternative_width = min(s.direct_alternative_width if mode == "direct" else 21, budget_width)
@@ -238,6 +242,11 @@ def _plan(network, s, device, memory):
         _, modules, fallback, stats = local
         details.update(stats, alternative_width_limit=alternative_width,
                        classical_rules={network.names[i]: reason for i, reason in fallback.items()})
+        if mode == "native":
+            details.update(budget_unit="native GPU batches", native_block_mib=min(128, memory//3),
+                           native_policy="Cohort-profiled exact partitions and cuStateVec batches")
+            if memory < 3:
+                reasons.append("Native cuStateVec requires at least 3 MiB of working memory")
         if not modules:
             reasons.append("No regulatory rule passed grouped GPU compilation")
         if fallback and not s.allow_classical_rules:
@@ -532,14 +541,20 @@ def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_
     return transition
 
 
-def _hybrid(network, local, mode, s, memory, initial, validate, wait, stats, verify_transitions, archived):
+def _hybrid(network, local, mode, s, memory, initial, validate, wait, stats, verify_transitions, archived,
+            native=None):
     if s.direct_split_diverse_groups:
         started = perf_counter()
         local = _split_diverse_groups(local, initial, stats)
         stats["group_selection_seconds"] = perf_counter()-started
-    gpu_transition = _prepare_hybrid(network, local, mode, memory, validate, wait, stats,
-                                     s.direct_batch_size, pack_width=s.direct_pack_width,
-                                     fusion_threshold=s.direct_fusion_threshold, packed_keys=s.direct_packed_keys)
+    if native is None:
+        gpu_transition = _prepare_hybrid(network, local, mode, memory, validate, wait, stats,
+                                         s.direct_batch_size, pack_width=s.direct_pack_width,
+                                         fusion_threshold=s.direct_fusion_threshold, packed_keys=s.direct_packed_keys)
+    else:
+        from .native_schedule import prepare_discovery
+
+        gpu_transition = prepare_discovery(network, local, initial, native, validate, wait, stats)
 
     def transition(rows):
         result = gpu_transition(rows)
@@ -562,6 +577,7 @@ def _hybrid(network, local, mode, s, memory, initial, validate, wait, stats, ver
     else:
         cycles, updates, transients = batch_cycle_details(proxy, initial, s.horizon)
     stats["trajectory_seconds"] = perf_counter()-started
+    stats["analysis_seconds"] = stats["trajectory_seconds"]-stats["transition_verification_seconds"]
     stats["updates"] = updates
     resolved = [value for value in transients if value is not None]
     stats["transient_lengths"] = transients
@@ -665,9 +681,9 @@ def run_bnet(network, settings=BnetSettings(), *, initial_states=None, verify_tr
     discovery_seed, audit_seed = np.random.SeedSequence(settings.seed).spawn(2)
     rng = np.random.default_rng(discovery_seed)
     mode = plan["selected_mode"]
-    if verify_transitions and mode != "direct":
+    if verify_transitions and mode not in ("direct", "native"):
         raise ValueError("Independent per-update replay requires direct execution")
-    if initial_states is not None and mode not in ("direct", "tables"):
+    if initial_states is not None and mode not in ("direct", "tables", "native"):
         raise ValueError("Explicit initial states require a hybrid execution mode")
     if initial_states is None:
         initial = draw(rng, settings.starts, settings.distribution == "zero")
@@ -698,7 +714,13 @@ def run_bnet(network, settings=BnetSettings(), *, initial_states=None, verify_tr
     monitor = Thread(target=sample_device, daemon=True)
     monitor.start()
     try:
-        if mode in ("direct", "tables"):
+        if mode == "native":
+            from .native_batches import NativeBatches
+
+            with NativeBatches(memory_mib=memory) as runner:
+                cycles, counts, unresolved = _hybrid(network, local, mode, settings, memory, initial,
+                                                     validate, wait, stats, verify_transitions, archived, runner)
+        elif mode in ("direct", "tables"):
             cycles, counts, unresolved = _hybrid(network, local, mode, settings,
                                                  memory, initial, validate, wait, stats, verify_transitions, archived)
         else:
@@ -726,7 +748,8 @@ def run_bnet(network, settings=BnetSettings(), *, initial_states=None, verify_tr
     return dict(requested_mode=settings.mode, actual_mode=mode, resource_plan=plan,
                 settings=asdict(settings),
                 execution=("hybrid trajectories" if local else "global coherent proposals"),
-                backend={"dense": "Aer cuStateVec", "tensor": "cuTensorNet", "mps": "cuTensorNet MPS"}
+                backend={"dense": "Aer cuStateVec", "tensor": "cuTensorNet", "mps": "cuTensorNet MPS",
+                         "native": "Native cuStateVec FP64"}
                         .get(mode, "Aer cuStateVec"),
                 provenance=network.metadata.get("source"), state_order=network.names,
                 sampling_law=law, encoding_provenance=network.metadata.get("encoding_provenance"),

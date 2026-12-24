@@ -107,7 +107,8 @@ def test_refuse_identified_cpu_execution():
     assert stats["circuits"] == 0
 
 
-def test_windows_bridge_passes_paths_and_policy_as_arguments(tmp_path, monkeypatch):
+@pytest.mark.parametrize("mode", ("mps", "native"))
+def test_windows_bridge_passes_paths_and_policy_as_arguments(tmp_path, monkeypatch, mode):
     import subprocess
     from atlantis.bnet_ui import run_in_wsl
 
@@ -119,18 +120,23 @@ def test_windows_bridge_passes_paths_and_policy_as_arguments(tmp_path, monkeypat
             return SimpleNamespace(returncode=0, stdout="/mnt/c/path with spaces\n", stderr="")
         if args[4] == "printenv":
             return SimpleNamespace(returncode=0, stdout="/home/test\n", stderr="")
-        return SimpleNamespace(returncode=0, stdout='{"actual_mode":"mps"}', stderr="")
+        return SimpleNamespace(returncode=0, stdout=f'{{"actual_mode":"{mode}"}}', stderr="")
 
     monkeypatch.setattr(subprocess, "CREATE_NO_WINDOW", 0, raising=False)
     monkeypatch.setattr(subprocess, "run", execute)
-    settings = engine.BnetSettings(mode="mps", allow_classical_rules=True)
-    result = run_in_wsl(tmp_path / "quoted name.bnet", None, settings, True, "Test")
+    settings = engine.BnetSettings(mode=mode, allow_classical_rules=mode=="mps")
+    archive = tmp_path/"cohort with spaces.json" if mode=="native" else None
+    result = run_in_wsl(tmp_path / "quoted name.bnet", None, settings, True, "Test", archive=archive, prefix=16)
     command = commands[-1]
     assert command[:5] == ["wsl.exe", "-d", "Test", "--exec", "timeout"]
     assert "/home/test/.venvs/atlantis-tensornet/bin/python" in command
     assert "/mnt/c/path with spaces" in command
-    assert "--allow-classical-rules" in command and "--plan" in command
-    assert result == {"actual_mode": "mps"}
+    assert ("--allow-classical-rules" in command)==(mode=="mps")
+    assert "--plan" in command and "--compact" in command
+    assert command[command.index("--mode")+1]==mode
+    if archive:
+        assert command[command.index("--archive-prefix")+1]=="16"
+    assert result == {"actual_mode": mode}
 
 
 def test_plan_adapts_group_width_to_gpu_budget(tmp_path, monkeypatch):

@@ -1,11 +1,14 @@
 """Correctness checks for research scheduling and fixed-point elimination."""
 import numpy as np
 import networkx as nx
+import pytest
 from qiskit import QuantumCircuit
 
 from atlantis.basin_trajectories import attractor_id
+from atlantis.bnet import load_bnet
+from atlantis.quantum.bnet_engine import BnetSettings, _validate
 from atlantis.quantum.native_batches import reversible_template
-from tools.benchmark_native_cases import partitions, project, shifted
+from atlantis.quantum.native_schedule import partitions, project, shifted
 from tools.profile_fixed_point_elimination import certify_budget, eliminate, predicate, verify_infeasibility
 
 
@@ -51,3 +54,14 @@ def test_feedback_budget_certificate_covers_every_cycle_branch():
     verify_infeasibility(graph,negative)
     positive = certify_budget(graph,3)
     assert positive["status"]=="feasible" and len(positive["cut"])==3
+
+
+def test_native_admission_rejects_fallback_and_aer_overrides(tmp_path):
+    path = tmp_path/"toggle.bnet"
+    path.write_text("targets, factors\nA, !A\n",encoding="utf-8")
+    net = load_bnet(path)
+    _validate(net,BnetSettings(mode="native",starts=10000,horizon=200),archived=True)
+    with pytest.raises(ValueError,match="strict exact ANF"):
+        _validate(net,BnetSettings(mode="native",allow_classical_rules=True))
+    with pytest.raises(ValueError,match="own calibration"):
+        _validate(net,BnetSettings(mode="native",direct_pack_width=8))

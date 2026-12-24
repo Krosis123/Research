@@ -63,7 +63,8 @@ def run_archive(path, settings, *, planning=False, prefix=0):
         if not 0 < prefix <= len(states):
             raise ValueError("Archived pilot prefix exceeds the cohort")
         states = states[:prefix]
-    settings = replace(settings, mode="direct", starts=len(states), horizon=data["horizon"],
+    settings = replace(settings, mode="native" if settings.mode=="native" else "direct",
+                       starts=len(states), horizon=data["horizon"],
                        audit_samples=0, allow_classical_rules=False)
     context = dict(case=data["case"], condition=data["condition"], condition_index=data["condition_index"],
                    replicate=data["replicate"], original_cohort_starts=data["starts"],

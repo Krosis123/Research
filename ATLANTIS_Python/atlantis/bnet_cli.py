@@ -35,6 +35,7 @@ def main(argv=None):
         if type(field.default) is int:
             parser.add_argument("--"+field.name.replace("_", "-"), type=int, default=field.default)
     parser.add_argument("--plan", action="store_true", help="Show estimates without launching GPU circuits")
+    parser.add_argument("--compact", action="store_true", help="Write compact result JSON")
     parser.add_argument("--output", type=Path, help="Write the complete JSON result to this file")
     args = parser.parse_args(argv)
     try:
@@ -50,7 +51,8 @@ def main(argv=None):
             result = plan_bnet(network, settings) if args.plan else run_bnet(network, settings)
     except (ValueError, OSError, RuntimeError, ImportError) as error:
         parser.error(str(error))
-    data = json.dumps(result, indent=2, default=str)+"\n"
+    formatting = {"separators": (",", ":")} if args.compact else {"indent": 2}
+    data = json.dumps(result, default=str, **formatting)+"\n"
     if args.output:
         args.output.write_text(data, encoding="utf-8")
         print(args.output.resolve())
