@@ -57,7 +57,6 @@ def main():
               *contents(ROOT/"examples", "examples"), *contents(ROOT/"tests", "tests")]
     source.extend((ROOT/name,name) for name in ("pyproject.toml", "LICENSE", "requirements-gpu-phase2a.txt",
                                                 "requirements-gpu-tensornet.txt", "requirements-quantum.txt"))
-    source.append((docs/"README.md", "README.md"))
     source.append((docs/"README.md", "docs/quantum-case-replication/README.md"))
     source.extend((docs/name, f"docs/quantum-case-replication/{name}") for name in
                   ("NATIVE_BATCHING.md", "NATIVE_GATE_AUDIT.md"))
@@ -68,8 +67,15 @@ def main():
     verified = (args.verification,"model-and-cohort-verification.json")
     figures = list(contents(args.report,"report"))
     if args.only != "evidence":
-        create_zip(args.output/"ATLANTIS-Quantum-Case-Study-Desktop.zip",
-                   [*source, *contents(args.bundle,"case-studies"), verified])
+        with TemporaryDirectory() as directory:
+            root_readme = Path(directory)/"README.md"
+            instructions = (docs/"README.md").read_text(encoding="utf-8")
+            instructions = instructions.replace("(NATIVE_BATCHING.md)", "(docs/quantum-case-replication/NATIVE_BATCHING.md)")
+            instructions = instructions.replace("(../atlantis-tison-replication/SOURCES.md)",
+                                                "(docs/atlantis-tison-replication/SOURCES.md)")
+            root_readme.write_text(instructions,encoding="utf-8")
+            create_zip(args.output/"ATLANTIS-Quantum-Case-Study-Desktop.zip",
+                       [(root_readme,"README.md"), *source, *contents(args.bundle,"case-studies"), verified])
     if args.only == "desktop":
         return
     official = [(old/"SOURCES.md", "archived-comparison/SOURCES.md")]

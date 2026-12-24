@@ -21,6 +21,9 @@ def package(raw, figures, destination):
     sources = (
         "docs/quantum-case-replication/NATIVE_BATCHING.md", "docs/quantum-case-replication/NATIVE_CHECKPOINT.md",
         "docs/quantum-case-replication/NATIVE_GATE_AUDIT.md", "docs/quantum-case-replication/README.md",
+        "docs/quantum-case-replication/NATIVE_PROFESSOR_COMPARISON.md",
+        "docs/quantum-case-replication/NATIVE_MATCHED_COMPARISON.md",
+        "docs/quantum-case-replication/native-measurements.csv", "docs/quantum-case-replication/native-cohort-audit.json",
         "docs/atlantis-tison-replication/SOURCES.md", "requirements-gpu-tensornet.txt", "requirements-gpu-phase2a.txt",
         "docs/quantum-case-replication/fixed-point-structure.json", "tools/benchmark_native_cases.py",
         "tools/run_native_archived_cohorts.py", "tools/run_matched_matlab_cases.ps1", "tools/benchmark_matlab_cases.m",
