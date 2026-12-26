@@ -61,18 +61,20 @@ def main():
                                                 "requirements-gpu-tensornet.txt", "requirements-quantum.txt"))
     source.append((docs/"README.md", "docs/quantum-case-replication/README.md"))
     source.extend((docs/name, f"docs/quantum-case-replication/{name}") for name in
-                  ("NATIVE_BATCHING.md", "NATIVE_GATE_AUDIT.md"))
+                  ("NATIVE_BATCHING.md", "NATIVE_GATE_AUDIT.md", "FINAL_VALIDATION.md", "V101_VALIDATION.md",
+                   "original-source-audit.json", "v101-native-validation.json"))
     source.append((old/"SOURCES.md", "docs/atlantis-tison-replication/SOURCES.md"))
     source.extend((ROOT/"tools"/name, f"tools/{name}") for name in
                   ("run_quantum_cases.py", "plot_quantum_cases.py", "replicate_atlantis_cases.py",
-                   "benchmark_native_cases.py"))
+                   "benchmark_native_cases.py", "time_final_desktop.py", "bnet_reference.py"))
     verified = (args.verification,"model-and-cohort-verification.json")
     figures = list(contents(args.report,"report"))
     if args.only != "evidence":
         with TemporaryDirectory() as directory:
             root_readme = Path(directory)/"README.md"
             instructions = (docs/"README.md").read_text(encoding="utf-8")
-            instructions = instructions.replace("(NATIVE_BATCHING.md)", "(docs/quantum-case-replication/NATIVE_BATCHING.md)")
+            for name in ("NATIVE_BATCHING.md", "FINAL_VALIDATION.md", "V101_VALIDATION.md"):
+                instructions = instructions.replace(f"({name})", f"(docs/quantum-case-replication/{name})")
             instructions = instructions.replace("(../atlantis-tison-replication/SOURCES.md)",
                                                 "(docs/atlantis-tison-replication/SOURCES.md)")
             root_readme.write_text(instructions,encoding="utf-8")

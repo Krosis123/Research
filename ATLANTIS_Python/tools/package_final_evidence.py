@@ -1,6 +1,7 @@
 """Package full desktop and MATLAB benchmark ledgers with verifiable checksums."""
 import argparse
 from hashlib import file_digest
+import json
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -23,8 +24,15 @@ def evidence(records, output, destination):
     root = Path(__file__).resolve().parents[1]
     docs = root/"docs/quantum-case-replication"
     for name in ("V101_VALIDATION.md", "FINAL_VALIDATION.md", "original-source-audit.json",
-                 "v101-native-validation.json"):
+                 "v101-native-validation.json", "desktop-zip-smoke.json"):
         files.append((docs/name, "reproduction/"+name))
+    source_inputs = root/"supplementary"/"03_Supplementary Data"
+    audited = json.loads((docs/"original-source-audit.json").read_text(encoding="utf-8"))["source_input_files"]
+    for relative, expected in audited.items():
+        path = source_inputs/relative
+        if digest(path)!=expected:
+            raise RuntimeError(f"Original source fingerprint changed: {relative}")
+        files.append((path,"original-inputs/"+relative))
     draft = destination.with_suffix(".pending")
     manifest = []
     with ZipFile(draft,"w",compression=ZIP_DEFLATED,compresslevel=1) as archive:

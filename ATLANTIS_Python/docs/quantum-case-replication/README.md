@@ -39,7 +39,7 @@ Select **Basin landscape** once the run finds verified attractors. Drag to rotat
 
 Large landscapes plot the 60 largest observed basins with the original cohort denominator. The table and JSON retain every observed attractor, and the cycle labels agree across the views.
 
-The desktop checks archived transitions during discovery. Use the command-line research worker in [the native benchmark guide](NATIVE_BATCHING.md) for the published timing boundaries, which place independent replay after the timed analysis.
+The desktop checks archived transitions during discovery and records verification separately from the analysis clock. See the [final benchmark protocol](FINAL_VALIDATION.md) for timing boundaries and the [v1.01 validation](V101_VALIDATION.md) for the network compatibility results.
 
 The bundle contains one yeast condition, eight MCF-7 treatments, five colorectal stages with three cohorts each, and 17 HCT-116 conditions with three cohorts each. The original stochastic flux analyses and HCT-116 drug-sensitivity regressions are outside this deterministic circuit workflow. The fate rules classify modeled outcomes.
 
@@ -48,7 +48,13 @@ The bundle contains one yeast condition, eight MCF-7 treatments, five colorectal
 Activate the GPU environment and set `PYTHONPATH=.` from the project folder. Set `OPENBLAS_NUM_THREADS=1` and `OMP_NUM_THREADS=1` for comparable measurements.
 
 ```bash
-python -m atlantis.bnet_cli --archive case-studies/case1-00-r2.json --direct-pack-width 12 --direct-batch-size 128 --circuit-budget 50000 --timeout 120 --output yeast-result.json
+python -m atlantis.bnet_cli --archive case-studies/case1-00-r2.json --mode native --compiler auto --circuit-budget 50000 --timeout 120 --output yeast-result.json
+python tools/time_final_desktop.py case-studies/case1-00-r2.json yeast-timing.json --passes 2 --seconds 125
+```
+
+The earlier Aer and coherent experiments use their own commands and settings.
+
+```bash
 python tools/run_quantum_cases.py suite case-studies runs pilots
 python tools/run_quantum_cases.py suite case-studies runs full
 python tools/run_quantum_cases.py suite case-studies runs extra

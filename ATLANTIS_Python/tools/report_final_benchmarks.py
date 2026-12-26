@@ -128,6 +128,10 @@ def workload(records, manifest, original):
                         verification_seconds=sum(row.get(k,0.) for k in ("transition_verification_seconds","attractor_verification_seconds","archive_agreement_seconds")),
                         gpu_peak_mib=row.get("sampled_gpu_peak_mib"), cpu_peak_mib=row.get("peak_process_rss_mib"),
                         width=row.get("max_wires"), circuits=row.get("circuits"),
+                        gates=row.get("compiled_gates"), cx=row.get("compiled_cx"),
+                        compiled_max_depth=row.get("compiled_max_depth"),
+                        verified_transitions=row.get("verified_transition_rows"),
+                        cpu_fallback=row.get("classical_regulatory_rule_fallback"),
                         unresolved=row.get("unresolved_trajectories"),
                         verified_orbits=len(row.get("attractors",[])), diagnostic=row.get("diagnostic",row.get("stop_reason"))))
     matlab = list(matlab_iterations(records,key,data["initial_sha256"],expected if original else latest,original))
@@ -151,6 +155,11 @@ def timing(records, field="analysis_seconds"):
     return f"{np.median(values):.2f} s (n={len(values)})" + (f"\nIQR {q1:.2f}-{q3:.2f}" if len(values)>1 else "")
 
 
+def principal_timing(records, isolated):
+    full = measured(records,"cold_seconds") if isolated else []
+    return timing(records)+(f"\nFull {np.median(full):.2f} s" if full else "")
+
+
 def memory_cell(matlab, native):
     def display(value):
         return str(round(value)) if isinstance(value,(int,float)) else "-"
@@ -167,12 +176,16 @@ def table_pages(pdf, title, headers, rows, widths, note, max_rows):
         part = rows[offset:offset+max_rows]
         ax = fig.add_axes([.04,.10,.92,.72])
         ax.set_axis_off()
-        height = min(1, (.095 if len(widths)==4 else .054)*(len(part)+1))
+        spacing = .095 if len(widths)==4 else .054
+        weights = [1.] + [1.25 if len(widths)!=4 and any(str(value).count("\n")>1 for value in row) else 1.
+                          for row in part]
+        height = min(1, spacing*sum(weights))
         table = ax.table(cellText=part, colLabels=headers, colWidths=widths, cellLoc="left",
                          bbox=[0, 1-height, 1, height])
         table.auto_set_font_size(False)
         table.set_fontsize(8)
         for (row,_), cell in table.get_celld().items():
+            cell.set_height(weights[row])
             cell.set_edgecolor("white")
             cell.set_facecolor("#19415e" if row==0 else ("#eef3f7" if row%2 else "#f9fbfc"))
             if row==0:
@@ -182,15 +195,9 @@ def table_pages(pdf, title, headers, rows, widths, note, max_rows):
         plt.close(fig)
 
 
-def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    for name in ("records","original","models","output"):
-        parser.add_argument(name,type=Path)
-    args=parser.parse_args()
-    original = [workload(args.records,p,True) for p in sorted(args.original.glob("case?-??-r?.json"))]
-    panel = [workload(args.records,p,False) for p in sorted(args.models.glob("*.json")) if not p.stem.endswith("-provenance")]
-    args.output.mkdir(parents=True,exist_ok=True)
-    (args.output/"desktop-benchmark-raw-summary.json").write_text(json.dumps(original+panel,indent=2)+"\n", encoding="utf-8")
+def write_reports(original, panel, output):
+    output.mkdir(parents=True,exist_ok=True)
+    (output/"desktop-benchmark-raw-summary.json").write_text(json.dumps(original+panel,indent=2)+"\n", encoding="utf-8")
     by_condition = defaultdict(list)
     for row in original:
         by_condition[row["case"], row["condition"]].append(row)
@@ -200,14 +207,18 @@ def main():
         gpu = [r for row in rows for r in row["gpu"]]
         completions = [next((r for r in row["gpu"] if r["status"]=="completed"),None) for row in rows]
         count = sum(r is not None for r in completions)
+        matlab_count = sum(any(r["status"]=="completed" for r in row["matlab"]) for row in rows)
         scores = measured(matlab),measured(gpu)
         ratio = (f"{np.median(scores[0])/np.median(scores[1]):.2f}x"
                  if all(row["isolated"] for row in rows) and len(scores[0])>=3 and len(scores[1])>=3 and all(r.get("independent_agreement") is True
                     for r in matlab if r["status"]=="completed") else "-")
         agreement = "Archived exact" if count==len(rows) else "Partial evidence"
+        isolated = all(row["isolated"] for row in rows)
         original_rows.append([f"Case {case}",fill(label,27),rows[0]["variables"],
-            f"{rows[0]['starts']:,}"+(f" x {len(rows)}" if len(rows)>1 else ""),timing(matlab),timing(gpu),ratio,
-            agreement,sum(r["unresolved"] for r in completions if r),f"{count}/{len(rows)} GPU cohorts"])
+            f"{rows[0]['starts']:,}"+(f" x {len(rows)}" if len(rows)>1 else ""),
+            principal_timing(matlab,isolated),principal_timing(gpu,isolated),ratio,
+            agreement,sum(r["unresolved"] for r in completions if r),
+            f"GPU {count}/{len(rows)}\nMATLAB {matlab_count}/{len(rows)}"])
     scale_rows = []
     source_labels = {5:"BBM 211",6:"BBM 247",7:"BBM 263",8:"Covert et al.",9:"BBM 252",
                      10:"BBM 243",11:"Maranas group"}
@@ -228,8 +239,11 @@ def main():
          "Resolved starts and unresolved counts are checked separately. Completed archive outputs match the reference."],
         ["Actual execution","MATLAB deterministic engine", "FP64 cuStateVec X-family gates; CPU assembly and independent checking",
          "Strict GPU coverage, zero CPU regulatory fallback, no cached transition tables or amplitude truncation."],
+        ["v1.01 regression panel", "38 source configurations including the 197-variable case",
+         "Exact ESOP and staged compilation on native cuStateVec",
+         "All 38 completed. Independent replay verified 25,662 synchronous transitions."],
         ["Timing boundary","Preparation and analysis clocks in original worker", "Archive load, compile, analysis, verification and in-memory output clocks",
-         "Analysis excludes independent replay and includes fates. Timings apply to this host. Process logs preserve rejected runs."],
+         "Analysis includes fates and excludes independent replay. Full timing excludes startup and UI. Logs retain failures."],
         ["Published limits","MCF-7 exhaustive stochastic run needed the 128 GB server. BoolNet failed on the larger deterministic workload.",
          "Deterministic circuits and finite-horizon cohorts", "The published stochastic memory constraint concerns a different task."],
         ["TISON","Hosted software from the official distribution", "Same-host GPU measurements on the RTX 4060 laptop",
@@ -237,23 +251,33 @@ def main():
     ]
     tables = (
         ("1. Original ATLANTIS case studies",["Model","Configuration","Boolean\nvariables","Starting states","MATLAB median","GPU median","Speedup","Agreement","Unresolved","Completion"],original_rows,
-         [.065,.176,.077,.083,.115,.115,.06,.098,.085,.126],"Cold analysis on full original cohorts. Speedup ratios use repeated isolated runs with matching outcomes. Other medians are descriptive. Independent verification is in the raw timing ledger.",17),
+         [.065,.176,.077,.083,.115,.115,.06,.098,.085,.126],"Cold analysis on full original cohorts. Completion counts cohorts with a result. Ratios use repeated isolated runs with matching outcomes. Full means cold in-memory turnaround, including native verification.",16),
         ("2. Larger biological network scalability",["Model and source","Distinct genes","Boolean\nvariables","Starts","MATLAB time/status","GPU time/status","Width","Peak memory","Verified cycles"], scale_rows,
          [.134,.085,.08,.067,.166,.157,.056,.175,.08],"Common 200-update cutoff. RAM columns give MATLAB/desktop process peaks. VRAM is device-wide. Source hashes and exact settings appear in the model registry and run ledger.",16),
         ("3. Quantum execution integrity",["Criterion","Original ATLANTIS","Desktop Native cuStateVec","Agreement or discrepancy"],integrity,
          [.157,.276,.268,.299],"Original publication and Supplementary Tables S5-S7. DOI 10.1038/s41598-018-22031-3. TISON source review DOI 10.1016/j.jmb.2026.170025.",14),
     )
-    with PdfPages(args.output/"ATLANTIS-Final-Benchmark.pdf") as pdf:
+    with PdfPages(output/"ATLANTIS-Final-Benchmark.pdf") as pdf:
         for title,headers,rows,widths,note,size in tables:
             if title.startswith("3"):
                 rows = [[fill(str(value), width) for value,width in zip(row,(24,51,50,56),strict=True)] for row in rows]
             table_pages(pdf,title,headers,rows,widths,note,size)
-    with (args.output/"benchmark-runs.csv").open("w", newline="", encoding="utf-8") as stream:
+    with (output/"benchmark-runs.csv").open("w", newline="", encoding="utf-8") as stream:
         flat=[dict(workload=row["key"], variables=row["variables"],starts=row["starts"],method=method,**record)
               for row in original+panel for method in ("matlab","gpu") for record in row[method]]
         writer=csv.DictWriter(stream,sorted({key for row in flat for key in row}))
         writer.writeheader()
         writer.writerows(flat)
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    for name in ("records","original","models","output"):
+        parser.add_argument(name,type=Path)
+    args=parser.parse_args()
+    original = [workload(args.records,p,True) for p in sorted(args.original.glob("case?-??-r?.json"))]
+    panel = [workload(args.records,p,False) for p in sorted(args.models.glob("*.json")) if not p.stem.endswith("-provenance")]
+    write_reports(original,panel,args.output)
 
 
 if __name__=="__main__":

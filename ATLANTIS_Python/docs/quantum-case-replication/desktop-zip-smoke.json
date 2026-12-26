@@ -1,0 +1,23 @@
+{
+  "package_catalog_entries": 141,
+  "variables": 197,
+  "archive": "v101-1-8.json",
+  "backend": "Native cuStateVec FP64",
+  "mode": "native",
+  "status": "complete",
+  "dynamic_rules": 184,
+  "circuits": 30541,
+  "verified_transitions": 577,
+  "fallback": 0,
+  "periods": [
+    40,
+    40,
+    40,
+    40,
+    40,
+    42,
+    48
+  ],
+  "export_enabled": true,
+  "landscape_enabled": true
+}
