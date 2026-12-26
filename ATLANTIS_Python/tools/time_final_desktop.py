@@ -44,13 +44,14 @@ def verify_source(manifest, run, prefix):
 
 
 def worker(args):
-    settings = BnetSettings(mode="native", compiler=args.compiler, circuit_budget=50000, timeout=args.seconds)
+    settings = BnetSettings(mode="native", compiler=args.compiler, circuit_budget=args.batch_budget, timeout=args.seconds)
     passes = []
     for run in range(args.passes):
         before = perf_counter()
         try:
             row = run_archive(args.archive, settings, prefix=args.prefix)
-            row["comparison_status"] = "completed" if row["status"]=="complete" else "timed out"
+            row["comparison_status"] = ("completed" if row["status"]=="complete" else
+                                        "batch limit" if "batch budget" in (row.get("stop_reason") or "") else "timed out")
             if args.verify_source and row["status"]=="complete":
                 verified = perf_counter()
                 row["independent_source_updates"] = verify_source(args.archive,row,args.prefix)
@@ -77,6 +78,7 @@ if __name__ == "__main__":
     cli.add_argument("output", type=Path)
     cli.add_argument("--passes", type=int, choices=(1,2), default=1)
     cli.add_argument("--compiler", choices=("auto","anf"), default="auto")
+    cli.add_argument("--batch-budget", type=int, default=50000)
     cli.add_argument("--verify-source", action="store_true")
     cli.add_argument("--prefix", type=int, default=0)
     cli.add_argument("--seconds", type=int, choices=range(1,286), default=285, metavar="1–285")

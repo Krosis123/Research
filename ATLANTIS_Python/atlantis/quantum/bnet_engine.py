@@ -18,6 +18,7 @@ from ..feedback import Reconstruction, conditioned_graphs, feedback_vertices
 
 MODES = ("auto", "direct", "native", "tables", "grouped", "dense", "tensor", "mps")
 COMPILERS = ("auto", "anf", "adaptive")
+NATIVE_BATCH_LIMIT = 500_000
 
 
 @dataclass(frozen=True)
@@ -90,7 +91,8 @@ def _validate(network, settings, *, archived=False):
             or s.direct_pack_width and s.mode not in ("auto", "direct")):
         raise ValueError("Direct product packing requires a width of zero or 2–12")
     limits = {"starts": (1, 65536 if archived else 256), "horizon": (1, 4096), "memory_mib": (1, 4096),
-              "timeout": (1, 295), "period": (1, 4), "circuit_budget": (1, 50000),
+              "timeout": (1, 295), "period": (1, 4),
+              "circuit_budget": (1, NATIVE_BATCH_LIMIT if s.mode=="native" else 50000),
               "direct_fusion_threshold": (0, 32), "audit_samples": (0, 10000), "seed": (0, (1 << 32)-1),
               "direct_batch_size": (1, 128), "direct_alternative_width": (1, 26)}
     for name, (lo, hi) in limits.items():
@@ -99,8 +101,9 @@ def _validate(network, settings, *, archived=False):
             raise ValueError(f"{name} must be an integer in [{lo}, {hi}]")
     if archived:
         packed_bytes = s.starts * (s.horizon+1) * ((network.n+7)//8)
-        if packed_bytes > 256 * 1024**2:
-            raise ValueError("Packed cohort history exceeds the 256 MiB admission budget")
+        history_mib = 512 if s.mode=="native" else 256
+        if packed_bytes > history_mib * 1024**2:
+            raise ValueError(f"Packed cohort history exceeds the {history_mib} MiB admission budget")
     elif s.starts * s.horizon * network.n > 32 * 1024**2:
         raise ValueError("Trajectory history exceeds the admission budget")
     if network.weights is not None or any(r is not None and not isinstance(r, BnetRule)

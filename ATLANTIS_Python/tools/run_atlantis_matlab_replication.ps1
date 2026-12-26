@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory)] [string] $Output,
     [ValidateSet('deterministic','prune','full','archived','paired')] [string] $Mode = 'deterministic',
     [int] $TimeoutSeconds = 125,
+    [int] $MaxRssMiB = 0,
     [string] $Matlab = 'C:/Program Files/MATLAB/R2016a/bin/matlab.exe'
 )
 $ErrorActionPreference = 'Stop'
@@ -35,11 +36,19 @@ try {
                 $runInfo.max_rss_mib = [Math]::Max($runInfo.max_rss_mib,$observed.WorkingSet64 / 1MB)
             }
         }
+        if ($MaxRssMiB -gt 0 -and $runInfo.max_rss_mib -gt $MaxRssMiB) {
+            $child.Kill($true)
+            $child.WaitForExit()
+            $runInfo.status = 'out_of_memory'
+            break
+        }
     }
     if (!$child.HasExited) {
         $child.Kill($true)
         $child.WaitForExit()
         $runInfo.status = 'worker_timeout'
+    } elseif ($runInfo.status -eq 'out_of_memory') {
+        $runInfo.memory_cap_mib = $MaxRssMiB
     } elseif (Test-Path -LiteralPath "$destination.mat") {
         $runInfo.status = 'matlab_returned'
     } else {

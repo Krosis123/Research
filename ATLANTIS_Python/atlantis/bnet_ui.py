@@ -12,7 +12,7 @@ from .bnet import load_bnet
 from .bnet_cli import configuration
 from .bnet_archive import read_case, run_archive
 from .gui import Job
-from .quantum.bnet_engine import BnetSettings, COMPILERS, MODES, plan_bnet, run_bnet
+from .quantum.bnet_engine import BnetSettings, COMPILERS, MODES, NATIVE_BATCH_LIMIT, plan_bnet, run_bnet
 
 
 def run_in_wsl(source, config, settings, planning, distribution, *, archive=None, prefix=0):
@@ -65,6 +65,7 @@ class BnetDialog(W.QDialog):
         self.resize(800, 580)
         self.job = None
         self.result = None
+        self.scale_cohort = False
         layout = W.QVBoxLayout(self)
         form_area = W.QScrollArea()
         form_area.setWidgetResizable(True)
@@ -156,6 +157,9 @@ class BnetDialog(W.QDialog):
 
     def _mode_changed(self):
         native = self.mode.currentData()=="native"
+        self.options["circuit_budget"].setMaximum(NATIVE_BATCH_LIMIT if native else 50000)
+        if native and self.scale_cohort and self.options["circuit_budget"].value()==50000:
+            self.options["circuit_budget"].setValue(250000)
         if native and self.compiler.currentText()=="adaptive":
             self.compiler.setCurrentText("auto")
         self.compiler.model().item(self.compiler.findText("adaptive")).setEnabled(not native)
@@ -174,6 +178,7 @@ class BnetDialog(W.QDialog):
             self.archive.setText(str(self.catalog_path.parent/selected["manifest"]))
 
     def _archive_changed(self, text):
+        self.scale_cohort = False
         if not text.strip():
             self.archive_status.setText("Choose a cohort manifest from case-studies, or load your own BNET.")
             return
@@ -182,11 +187,13 @@ class BnetDialog(W.QDialog):
         except (ValueError, OSError) as error:
             self.archive_status.setText(str(error))
             return
+        self.scale_cohort = case["schema"]=="atlantis-source-cohort-v1" and case["case"] in range(5,12)
         self.archive_status.setText(f"{case['condition']} · cohort {case['replicate']} · "
                                     f"{case['starts']:,} archived starts · {case['horizon']} updates")
         self.options["direct_pack_width"].setValue(12)
         self.options["direct_batch_size"].setValue(128)
-        self.options["circuit_budget"].setValue(50000)
+        self.options["circuit_budget"].setValue(250000 if self.scale_cohort and self.mode.currentData()=="native"
+                                                else 50000)
         self.fallback.setChecked(False)
 
     def _file(self, form, label, filters):

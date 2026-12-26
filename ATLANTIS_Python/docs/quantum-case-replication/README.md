@@ -22,9 +22,11 @@ python3 -m venv ~/.venvs/atlantis-gpu-phase2a
 /usr/lib/wsl/lib/nvidia-smi
 ```
 
-Open **BNET GPU Discovery** and use **Original case cohort** to choose a manifest from `case-studies`. `CATALOG.json` lists every condition and cohort. Try a prefix of four starts for the 201-variable models. **Full cohort** uses every original start. The manifest pins the inputs and 200-update horizon. Select **Packed width** zero for unpacked GPU circuits. The optional input-profiled grouping control is useful for the large cohorts. Large workloads can reach the time or circuit cap before completing a synchronous update.
+Open **BNET GPU Discovery** and select **Choose a benchmark model**. The bundled chooser lists the original archived cohorts, the seven scalability models and the `v1.01` case-study configurations. **Full cohort** uses every archived start. The manifest pins the fixed inputs and trajectory cutoff. Prefixes are available for a small local check. Large workloads can reach the time or circuit cap before completing a synchronous update.
 
 Choose **Native cuStateVec** under **Execution mode** for the validated native GPU path. On Windows this mode uses `~/.venvs/atlantis-tensornet` in the selected WSL distribution, with `requirements-gpu-tensornet.txt` and NetworkX 3.7. Use the existing **direct** mode to compare the previous Aer backend. The shared limit counts Aer circuit submissions in direct mode and GPU batches in native mode. Native mode calibrates its own exact ANF partitioning, packing and batching. The **Review resource plan** button checks admission before discovery.
+
+The **auto** compiler starts with grouped ANF and compiles rejected rules with exact ESOP or multiple quantum stages as needed. Stages may pass measured intermediate bits forward within a synchronous update. Each stage executes gates and the next update starts from a fresh circuit input. Keep **auto** selected for the 197-variable `v1.01` study.
 
 Set up the native environment from the extracted folder in Ubuntu if this named environment is absent.
 

@@ -31,8 +31,10 @@ try
             n.TargetNodeIndices = num2cell((1:n.NodeCount)');
             n.NodeUpdateLogic = payload.rules;
         end
-        [folder, file, extension] = fileparts(payload.fate_path);
-        assert(logical(parse_CellFateLogic(n, [file extension], folder)), 'Original fate logic could not be loaded');
+        if ~isempty(payload.fate_path)
+            [folder, file, extension] = fileparts(payload.fate_path);
+            assert(logical(parse_CellFateLogic(n, [file extension], folder)), 'Original fate logic could not be loaded');
+        end
         setup_seconds(pass) = toc(setup);
         analysis = tic;
         if strcmp(n.NetworkType,'WeightsBased')
@@ -41,7 +43,9 @@ try
             ok = deterministicEngine_RulesBased(n,1);
         end
         assert(logical(ok), 'Original deterministic engine returned failure');
-        assert(logical(classify_Attractors(n)), 'Original fate classifier returned failure');
+        if ~isempty(payload.fate_path)
+            assert(logical(classify_Attractors(n)), 'Original fate classifier returned failure');
+        end
         attractor_tables{pass} = n.AttractorTable;
         if strcmp(n.NetworkType,'RulesBased')
             resolved(pass) = numel(n.AttractorList);

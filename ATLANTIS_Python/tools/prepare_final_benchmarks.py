@@ -207,22 +207,27 @@ def matlab_input(manifest, output):
     fixed = {network.index(name):bit for name,bit in network.clamped.items()}
     sources = np.empty((network.n,1), dtype=object)
     rules = sources.copy()
-    remaining = 2_000_000
+    remaining = 32_000_000  # 256 MB of MATLAB doubles, plus bounded evaluation batches.
     for i, rule in enumerate(network.rules):
         if i in fixed:
             support, values = (), [fixed[i]]
         else:
             support = tuple(j for j in rule.sources if j not in fixed)
             count = 1 << len(support)
-            if count > min(remaining, 1 << 18):
+            if count > min(remaining, 1 << 24):
                 raise ValueError(f"Truth-table adapter budget at {data['node_names'][i]} ({len(support)} free inputs)")
             remaining -= count
-            rows = np.zeros((count,network.n), dtype=np.uint8)
-            for col, value in fixed.items():
-                rows[:,col] = value
-            if support:
-                rows[:,support] = decimal_to_binary(range(count),len(support))
-            values = np.broadcast_to(rule.evaluate(rows),count)
+            values = np.empty(count,dtype=np.uint8)
+            shifts = np.arange(len(support)-1,-1,-1,dtype=np.uint32)
+            for start in range(0,count,8192):
+                stop = min(start+8192,count)
+                rows = np.zeros((stop-start,network.n), dtype=np.uint8)
+                for col, value in fixed.items():
+                    rows[:,col] = value
+                if support:
+                    labels = np.arange(start,stop,dtype=np.uint32)
+                    rows[:,support] = (labels[:,None] >> shifts) & 1
+                values[start:stop] = rule.evaluate(rows)
         sources[i,0] = (np.asarray(support,dtype=float)+1).reshape(1,-1)
         rules[i,0] = np.asarray(values,dtype=float).reshape(-1,1)
     savemat(output, dict(sources=sources, rules=rules, states=starts,

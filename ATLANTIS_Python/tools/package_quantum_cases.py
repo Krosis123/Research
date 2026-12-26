@@ -46,6 +46,8 @@ def main():
     cli.add_argument("output", type=Path)
     cli.add_argument("verification", type=Path)
     cli.add_argument("--only", choices=("desktop", "evidence"))
+    cli.add_argument("--cohorts", action="append", default=[], type=Path,
+                     help="Add a directory of sourced benchmark manifests to the desktop chooser")
     args = cli.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     catalog = json.loads((args.bundle/"CATALOG.json").read_text(encoding="utf-8"))
@@ -74,8 +76,20 @@ def main():
             instructions = instructions.replace("(../atlantis-tison-replication/SOURCES.md)",
                                                 "(docs/atlantis-tison-replication/SOURCES.md)")
             root_readme.write_text(instructions,encoding="utf-8")
+            combined = Path(directory)/"CATALOG.json"
+            inputs = [(path,name) for path,name in contents(args.bundle,"case-studies") if path.name!="CATALOG.json"]
+            for folder in args.cohorts:
+                for path,name in contents(folder,f"case-studies/{folder.name}"):
+                    inputs.append((path,name))
+                    if path.suffix==".json" and not path.stem.endswith("-provenance"):
+                        model = json.loads(path.read_text(encoding="utf-8"))
+                        if model.get("schema")=="atlantis-source-cohort-v1":
+                            catalog.append(dict(manifest=f"{folder.name}/{path.name}", source_benchmark=True,
+                                                case=model["case"], condition=model["condition"], starts=model["starts"],
+                                                replicate=model["replicate"]))
+            combined.write_text(json.dumps(catalog,indent=2)+"\n",encoding="utf-8")
             create_zip(args.output/"ATLANTIS-Quantum-Case-Study-Desktop.zip",
-                       [(root_readme,"README.md"), *source, *contents(args.bundle,"case-studies"), verified])
+                       [(root_readme,"README.md"), (combined,"case-studies/CATALOG.json"), *source, *inputs, verified])
     if args.only == "desktop":
         return
     official = [(old/"SOURCES.md", "archived-comparison/SOURCES.md")]
