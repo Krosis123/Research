@@ -6,3 +6,28 @@ ATLANTIS desktop updates
 - Added archived starting-state input, basin landscapes, and complete JSON export. Preserved the main desktop's deterministic, probabilistic, and quantum analysis workflows.
 - Imported the v1.01 source models and input configurations. All 38 configurations passed native GPU execution and independent rule replay, including all 184 dynamic rules in the 197-variable case.
 - Fixed the case-study conversion ordering that could swap the HCT-116 PAK1 and p38 intervention indices on Windows. The benchmark verification and raw records are on quantum-case-benchmarks.
+
+2026-12-27
+- Completed the theoretical quantum feasibility assessment in docs/quantum-feasibility-checkpoint.md.
+- For a specified attractor, reversible bounded trajectories and amplitude estimation give O(T/epsilon) transition queries at fixed confidence versus O(T/epsilon^2) for ordinary sampling. Eventual basin probabilities require a tail bound. No gate-level or hardware advantage over structure-aware classical methods has been established.
+- Preserve the native cuStateVec baseline. The next research step is a resource-only crossover analysis using an archived conditioned predicate, a verified basin target, and exact or variance-aware classical baselines.
+
+2026-12-27 - QAE resource comparison
+- Matched 95% resource budgets for the MCF-7 triple-treatment apoptotic basin at errors 0.05, 0.01 and 0.001. See docs/qae-basin-resource-checkpoint.md.
+- Certified that p21=1 and BCL-2=0 at step five mark exactly the 35,271 of 65,536 starts that eventually reach the selected fixed point. The marker predicts the eventual basin before all members arrive.
+- Transition-query savings at 0.01 and 0.001 did not survive the cost of the estimated circuits against optimized classical sampling or exact symbolic counting. Keep the early-marker certificate as a research candidate and do not scale the QAE implementation on this benchmark.
+
+2026-12-27 - Early basin marker investigation
+- Tested the 201-variable conditioned colorectal model using symbolic rule cones, backward-reachability checks and replayed SAT counterexamples. See docs/early-basin-marker-checkpoint.md.
+- Four readouts separated the selected archived 40-cycle from all seven archived rivals. At step four they gave both a false positive and a false negative for the eventual basin. Eight further four-readout choices were refuted, and target entry after step 12 disproved closure at that horizon.
+- The compiled step-four surrogate reduced the initial register to 81 bits but needed 838 clean work bits. It cannot estimate the selected basin without a certificate. Stop QAE scaling on this case.
+
+2026-12-27 - Quantum architecture decision
+- Audited the original deterministic and stochastic engines and charged coherent loading, evolution, uncomputation and output extraction using the Pathwise Lasso methodology. See docs/quantum-architecture-checkpoint.md.
+- Derived a censor-preserving marker for a verified period-lambda target: membership at H-lambda is equivalent to confirming that cycle by search cap H. This reduces both quantum and classical work for the same historical frequency.
+- The original stochastic flux kernel admits exact matrix-free sampling on the full state space and propose-and-stay sampling on pruned sets. Coherent local rotations avoid the dense matrix, but the matched yeast example has no credible gate crossover.
+- Retain deterministic QAE for verified basin aggregates as the strongest conditional architecture. No implementation candidate passed the resource comparison on the audited workloads.
+
+2026-12-27 - Supervisor consolidation
+- Consolidated the validated GPU and biological results, query and gate comparisons, resource limits, and open decisions in docs/atlantis-supervisor-summary.md.
+- The consolidated decision remains to preserve the original ATLANTIS scope and defer a quantum implementation until a matched workload shows a plausible resource crossover. The summary uses the existing checkpoints and archived results.
