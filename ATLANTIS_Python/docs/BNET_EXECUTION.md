@@ -29,7 +29,7 @@ The installed `atlantis-bnet` entry point and `python -m atlantis.cli bnet` acce
 |---|---|
 | `direct` | Runs grouped reversible GPU circuits during every synchronous update. Duplicate local assignments within a batch share a circuit execution. |
 | `tables`, `grouped` | Simulates grouped circuits in a uniform local input superposition. Decodes each deterministic input-output map, then reuses those tables while assembling synchronous trajectories classically. |
-| `auto` | Selects direct for one start and tables for multiple starts. These modes both support arbitrary observed periods. |
+| `auto` | Selects direct execution for any number of starts. Choose `tables` explicitly to reuse GPU-generated maps. Both modes support arbitrary observed periods. |
 | `dense` | Budgeted unknown-count coherent search with a feedback-trace phase oracle and Aer GPU statevector. |
 | `tensor`, `mps` | The same coherent proposal procedure with exact cuTensorNet contraction or uncapped GPU MPS. |
 
@@ -40,6 +40,17 @@ Hybrid trajectories support `--distribution uniform` and `--distribution zero`. 
 The coherent modes are opt-in, cover exact periods 1–4 within the existing oracle limits, and intentionally exclude the sampled frequency field. Explicitly ordered threshold groups require a hybrid mode because the coherent oracle scans unrestricted feedback bits. A failed proposal search supplies no completeness guarantee. Tensor planning uses a conservative admission envelope and the backend's device workspace check. MPS uses its separate resident-payload estimate and the existing uncapped width limit. Dense memory failure does not determine tensor circuit complexity. The computation reports no globally amplified result from grouped local execution.
 
 Use `--audit-samples N` for an independent, fixed-size classical basin audit of the frozen, verified discovery set. Its seed stream is separate from discovery. Unknown or unresolved draws count against the one-sided 95% confidence bound. The coverage is conditional on the stated input settings and audit distribution. Choose uniform explicitly when you need a uniform starting-state basin bound.
+
+## Reversible compiler policies
+
+| `--compiler` | Behaviour |
+|---|---|
+| `auto` | Command-line and desktop default. Uses the grouped ANF circuits, and compiles each rule that ANF rejects as an exact ESOP circuit, or as a sequence of circuits when one circuit cannot hold it. The plan is identical to `anf` when ANF admits every rule. |
+| `anf`, `adaptive` | Unchanged policies from the archived benchmarks. `BnetSettings()` in Python still defaults to `anf`. |
+
+The command line and desktop now start from `INTERACTIVE_PROFILE`: `auto`, a 50,000-circuit budget, batches of 128, 12-wire product packing and a 290 s limit. To replay an archived command that relied on the former defaults, add `--compiler anf --circuit-budget 12000 --direct-batch-size 16 --direct-pack-width 0 --timeout 240`.
+
+A rejected plan lists each function, its reason, the required and available wires, the memory estimate and a compatible setting. See the [197-variable report](strict-197/README.md).
 
 ## Python API
 

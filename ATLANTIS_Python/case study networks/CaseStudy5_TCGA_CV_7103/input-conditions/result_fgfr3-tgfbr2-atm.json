@@ -1,0 +1,1001 @@
+{
+ "requested_mode": "auto",
+ "actual_mode": "direct",
+ "resource_plan": {
+  "requested_mode": "auto",
+  "selected_mode": "direct",
+  "device": {
+   "name": "CPU simulator (no GPU used)"
+  },
+  "effective_memory_mib": 2048,
+  "rejection_reasons": [],
+  "selection_policy": "Auto executes grouped GPU circuits directly. Table execution requires an explicit mode.",
+  "tensor_complexity": "Contraction workspace and MPS rank depend on the compiled circuit.",
+  "largest_scc": 29,
+  "feedback_candidate_size": 6,
+  "max_fanin": 5,
+  "max_two_tick_cone": 14,
+  "module_count": 24,
+  "max_module_wires": 16,
+  "module_width_limit": 16,
+  "compiler_policy": "auto",
+  "compiler_decisions": {},
+  "intermediate_bits": 0,
+  "stage_levels": 1,
+  "retain_fixed_controls": false,
+  "fixed_input_controls": 0,
+  "local_anf_terms": 152,
+  "alternative_width_limit": 21,
+  "classical_rules": {}
+ },
+ "settings": {
+  "mode": "auto",
+  "allow_classical_rules": false,
+  "starts": 64,
+  "horizon": 256,
+  "distribution": "uniform",
+  "seed": 42,
+  "memory_mib": 4096,
+  "timeout": 290,
+  "period": 1,
+  "circuit_budget": 50000,
+  "audit_samples": 0,
+  "compiler": "auto",
+  "confidence": 0.95,
+  "direct_batch_size": 128,
+  "direct_alternative_width": 21,
+  "retain_fixed_controls": false,
+  "direct_pack_width": 12
+ },
+ "execution": "hybrid trajectories",
+ "backend": "Aer statevector on CPU (functional run, no GPU used)",
+ "provenance": {
+  "format": "bnet",
+  "basename": "Network.bnet",
+  "sha256": "5891465131145af68e0c016455c6d2a4ec41fd4d05ed450680b3b4c27b560955"
+ },
+ "state_order": [
+  "akt1",
+  "jun",
+  "atf2",
+  "bcl2",
+  "creb1",
+  "dusp1",
+  "elk1",
+  "mapk1",
+  "fos",
+  "foxo3",
+  "frs2",
+  "gab1",
+  "gadd45a",
+  "grb2",
+  "mapk8",
+  "map3k1",
+  "max",
+  "mdm2",
+  "map2k2",
+  "rps6ka4",
+  "map3k4",
+  "myc",
+  "cdkn2a",
+  "cdkn1a",
+  "mapk11",
+  "tp53",
+  "rps6kb1",
+  "pdk1",
+  "pik3ca",
+  "prkcb",
+  "plcg1",
+  "ppp2ca",
+  "pten",
+  "braf",
+  "kras",
+  "rps6ka1",
+  "smad4",
+  "sos1",
+  "spry2",
+  "map3k7",
+  "taok1",
+  "fgfr3",
+  "egfr",
+  "tgfbr2",
+  "atm"
+ ],
+ "regulatory_edges": [
+  [
+   27,
+   0
+  ],
+  [
+   32,
+   0
+  ],
+  [
+   1,
+   1
+  ],
+  [
+   2,
+   1
+  ],
+  [
+   8,
+   1
+  ],
+  [
+   14,
+   1
+  ],
+  [
+   14,
+   2
+  ],
+  [
+   24,
+   2
+  ],
+  [
+   0,
+   3
+  ],
+  [
+   4,
+   3
+  ],
+  [
+   19,
+   4
+  ],
+  [
+   4,
+   5
+  ],
+  [
+   7,
+   6
+  ],
+  [
+   14,
+   6
+  ],
+  [
+   24,
+   6
+  ],
+  [
+   18,
+   7
+  ],
+  [
+   4,
+   8
+  ],
+  [
+   6,
+   8
+  ],
+  [
+   7,
+   8
+  ],
+  [
+   35,
+   8
+  ],
+  [
+   0,
+   9
+  ],
+  [
+   14,
+   9
+  ],
+  [
+   13,
+   10
+  ],
+  [
+   38,
+   10
+  ],
+  [
+   41,
+   10
+  ],
+  [
+   13,
+   11
+  ],
+  [
+   28,
+   11
+  ],
+  [
+   25,
+   12
+  ],
+  [
+   36,
+   12
+  ],
+  [
+   10,
+   13
+  ],
+  [
+   42,
+   13
+  ],
+  [
+   43,
+   13
+  ],
+  [
+   5,
+   14
+  ],
+  [
+   15,
+   14
+  ],
+  [
+   20,
+   14
+  ],
+  [
+   39,
+   14
+  ],
+  [
+   40,
+   14
+  ],
+  [
+   34,
+   15
+  ],
+  [
+   24,
+   16
+  ],
+  [
+   0,
+   17
+  ],
+  [
+   22,
+   17
+  ],
+  [
+   25,
+   17
+  ],
+  [
+   1,
+   18
+  ],
+  [
+   15,
+   18
+  ],
+  [
+   31,
+   18
+  ],
+  [
+   33,
+   18
+  ],
+  [
+   7,
+   19
+  ],
+  [
+   24,
+   19
+  ],
+  [
+   12,
+   20
+  ],
+  [
+   0,
+   21
+  ],
+  [
+   16,
+   21
+  ],
+  [
+   19,
+   21
+  ],
+  [
+   21,
+   22
+  ],
+  [
+   0,
+   23
+  ],
+  [
+   25,
+   23
+  ],
+  [
+   5,
+   24
+  ],
+  [
+   15,
+   24
+  ],
+  [
+   20,
+   24
+  ],
+  [
+   39,
+   24
+  ],
+  [
+   40,
+   24
+  ],
+  [
+   17,
+   25
+  ],
+  [
+   24,
+   25
+  ],
+  [
+   44,
+   25
+  ],
+  [
+   7,
+   26
+  ],
+  [
+   27,
+   26
+  ],
+  [
+   28,
+   27
+  ],
+  [
+   11,
+   28
+  ],
+  [
+   34,
+   28
+  ],
+  [
+   37,
+   28
+  ],
+  [
+   30,
+   29
+  ],
+  [
+   41,
+   30
+  ],
+  [
+   42,
+   30
+  ],
+  [
+   24,
+   31
+  ],
+  [
+   25,
+   32
+  ],
+  [
+   0,
+   33
+  ],
+  [
+   7,
+   33
+  ],
+  [
+   29,
+   33
+  ],
+  [
+   34,
+   33
+  ],
+  [
+   30,
+   34
+  ],
+  [
+   37,
+   34
+  ],
+  [
+   7,
+   35
+  ],
+  [
+   43,
+   36
+  ],
+  [
+   13,
+   37
+  ],
+  [
+   35,
+   37
+  ],
+  [
+   7,
+   38
+  ],
+  [
+   43,
+   39
+  ],
+  [
+   44,
+   40
+  ]
+ ],
+ "sampling_law": "boolean",
+ "encoding_provenance": null,
+ "fixed_inputs": {
+  "egfr": 0,
+  "fgfr3": 1,
+  "tgfbr2": 1,
+  "atm": 1
+ },
+ "gpu_device": "CPU simulator (no GPU used)",
+ "cpu_rules": {},
+ "quantum_regulatory_coverage": {
+  "dynamic_rules": 41,
+  "gpu_rules": 41,
+  "classical_rules": 0,
+  "strict": true
+ },
+ "planning_seconds": 0.006624248002481181,
+ "sampled_gpu_baseline_mib": null,
+ "sampled_gpu_peak_mib": null,
+ "sampled_gpu_utilization": null,
+ "unresolved_trajectories": 0,
+ "coverage": null,
+ "circuits": 451,
+ "budget": 50000,
+ "max_wires": 15,
+ "compiled_gates": 171,
+ "compiled_cx": 29,
+ "gpu_rules": [
+  "jun",
+  "mapk8",
+  "map2k2",
+  "mapk11",
+  "dusp1",
+  "elk1",
+  "fos",
+  "rps6ka1",
+  "map3k1",
+  "max",
+  "rps6ka4",
+  "braf",
+  "gadd45a",
+  "mdm2",
+  "myc",
+  "pten",
+  "pik3ca",
+  "kras",
+  "akt1",
+  "atf2",
+  "tp53",
+  "ppp2ca",
+  "gab1",
+  "pdk1",
+  "sos1",
+  "creb1",
+  "mapk1",
+  "map3k4",
+  "cdkn2a",
+  "bcl2",
+  "foxo3",
+  "frs2",
+  "grb2",
+  "cdkn1a",
+  "rps6kb1",
+  "prkcb",
+  "plcg1",
+  "smad4",
+  "spry2",
+  "map3k7",
+  "taok1"
+ ],
+ "gpu_seconds": 1.8393888009995862,
+ "compilation_seconds": 0.16794365900204866,
+ "max_output_probability_error": 0.0,
+ "verified_transition_rows": 369,
+ "transition_verification_seconds": 0.0024073979984677862,
+ "compiled_mcx": 39,
+ "compiled_gate_types": {
+  "ccx": 51,
+  "mcx": 39,
+  "cx": 29,
+  "x": 52
+ },
+ "compiled_max_depth": 58,
+ "direct_prepare_seconds": 0.33117653200315544,
+ "gpu_submit_seconds": 0.001267317002202617,
+ "gpu_experiments_by_width": {
+  "15": {
+   "circuits": 149,
+   "reported_seconds": 1.3714975639999996,
+   "timed": 149,
+   "reported_memory_mib": 1
+  },
+  "10": {
+   "circuits": 165,
+   "reported_seconds": 0.019617954,
+   "timed": 165,
+   "reported_memory_mib": 1
+  },
+  "9": {
+   "circuits": 63,
+   "reported_seconds": 0.006731599999999999,
+   "timed": 63,
+   "reported_memory_mib": 1
+  },
+  "12": {
+   "circuits": 62,
+   "reported_seconds": 0.025244103999999996,
+   "timed": 62,
+   "reported_memory_mib": 1
+  },
+  "11": {
+   "circuits": 6,
+   "reported_seconds": 0.001558229,
+   "timed": 6,
+   "reported_memory_mib": 1
+  },
+  "6": {
+   "circuits": 2,
+   "reported_seconds": 0.000179686,
+   "timed": 2,
+   "reported_memory_mib": 1
+  },
+  "7": {
+   "circuits": 1,
+   "reported_seconds": 8.1939e-05,
+   "timed": 1,
+   "reported_memory_mib": 1
+  },
+  "1": {
+   "circuits": 1,
+   "reported_seconds": 6.5237e-05,
+   "timed": 1,
+   "reported_memory_mib": 1
+  },
+  "4": {
+   "circuits": 1,
+   "reported_seconds": 6.541e-05,
+   "timed": 1,
+   "reported_memory_mib": 1
+  },
+  "2": {
+   "circuits": 1,
+   "reported_seconds": 8.391e-05,
+   "timed": 1,
+   "reported_memory_mib": 1
+  }
+ },
+ "metadata": {
+  "device": "CPU"
+ },
+ "gpu_jobs": 10,
+ "largest_gpu_batch": 128,
+ "local_group_instances": 659,
+ "max_submitted_wires": 15,
+ "direct_decode_seconds": 0.01359979500193731,
+ "host_probability_bytes": 53824,
+ "trajectory_seconds": 2.190569577000133,
+ "updates": 369,
+ "transient_lengths": [
+  4,
+  5,
+  5,
+  5,
+  6,
+  5,
+  4,
+  5,
+  4,
+  6,
+  5,
+  5,
+  7,
+  5,
+  5,
+  4,
+  6,
+  5,
+  4,
+  3,
+  5,
+  5,
+  5,
+  4,
+  5,
+  4,
+  5,
+  4,
+  5,
+  4,
+  5,
+  6,
+  4,
+  4,
+  5,
+  5,
+  7,
+  6,
+  7,
+  5,
+  4,
+  4,
+  4,
+  4,
+  5,
+  4,
+  4,
+  6,
+  4,
+  4,
+  5,
+  5,
+  5,
+  4,
+  4,
+  4,
+  4,
+  6,
+  5,
+  5,
+  6,
+  4,
+  3,
+  4
+ ],
+ "transient_summary": {
+  "minimum": 3,
+  "mean": 4.765625,
+  "maximum": 7
+ },
+ "discovery_samples": [
+  {
+   "state_hex": "4fb1e9e89158",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "cf3e6b1894d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "38e8ffb0d8d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "b95b888a0258",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "5e39aa5b20d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "9a4fa81351d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "da4377bbec58",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "b1f47ef850d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "e1f03a3e51d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "3159c96d20d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "cc2caf041dd8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "869d2386ffd8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "00a8a70b2058",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "680a6f35df58",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "e9fabe04d4d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "31b40286bb58",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "d4d410eb3458",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "c13cb50b57d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "8c015db577d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "12fadff93bd8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "f9302f17b158",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "98926d02dad8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "edc90760e5d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "d96b6acbe9d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "c57be20b9f58",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "640866b8f258",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "3377abdc9658",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "41a9c9ebf958",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "d7db8a085c58",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "c4dd42a948d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "a8148f4a82d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "bba5f96a2ad8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "e826ebc04458",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "e9c5adbc5ed8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "81e1153ad0d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "d37ed233b0d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "112825ea4c58",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "380cc463e7d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "3ea877702f58",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "f6c13b6e39d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "a9d584cd4358",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "1ea6a982ab58",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "f0b6829e34d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "8bfb6beb0fd8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "e0e4703c3d58",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "6830ebacc5d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "60b155c0eed8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "008cb001a0d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "5e527de0bfd8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "4c07ffd55b58",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "3b5b6e479758",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "53f8e24702d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "8467e4051ed8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "342aa8ae0658",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "cb1270a51bd8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "9eaedb8f9ed8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "90aa9c820ed8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "1ffce91e6bd8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "8d497c9210d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "c8fd4827f258",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "8e61c54a20d8",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "3c6dea95a558",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "ae1559c56058",
+   "attractor_index": 0
+  },
+  {
+   "state_hex": "26e3b98faa58",
+   "attractor_index": 0
+  }
+ ],
+ "verification": "Classical replay of original synchronous regulatory rules",
+ "attractors": [
+  {
+   "period": 1,
+   "states": [
+    [
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1
+    ]
+   ],
+   "verified": true,
+   "sampled_starts": 64,
+   "sampled_frequency": 1.0
+  }
+ ],
+ "total_seconds": 2.369506987000932,
+ "note": "The strict ATLANTIS circuits ran on a CPU simulator. Fields named gpu_* hold CPU simulator values."
+}

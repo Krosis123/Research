@@ -11,7 +11,9 @@ from PySide6 import QtCore, QtWidgets as W
 from .bnet import load_bnet
 from .bnet_cli import configuration
 from .gui import Job
-from .quantum.bnet_engine import BnetSettings, MODES, plan_bnet, run_bnet
+from .quantum.bnet_engine import (
+    COMPILERS, INTERACTIVE_PROFILE, BnetSettings, MODES, plan_bnet, rejection_message, run_bnet,
+)
 
 
 MODE_LABELS = {
@@ -173,7 +175,9 @@ class BnetDialog(W.QDialog):
         self.distribution.setToolTip("Boolean samples individual bits. Threshold samples declared levels.")
         advanced.addRow("Initial distribution", self.distribution)
         self.compiler = W.QComboBox()
-        self.compiler.addItems(("anf", "adaptive"))
+        self.compiler.addItems(COMPILERS)
+        self.compiler.setToolTip("Auto uses grouped ANF circuits and compiles rules that ANF rejects as exact "
+                                 "ESOP or multi-stage circuits. ANF and adaptive reproduce earlier benchmarks.")
         advanced.addRow("Reversible compiler", self.compiler)
         self.confidence = W.QDoubleSpinBox()
         self.confidence.setDecimals(4)
@@ -186,8 +190,8 @@ class BnetDialog(W.QDialog):
         self.options = {}
         controls = (("starts", "Starts / proposals", 1, 256), ("horizon", "Horizon", 1, 4096),
                     ("seed", "Seed", 0, 2**31-1), ("memory_mib", "GPU memory (MiB)", 1, 4096),
-                    ("period", "Coherent search period", 1, 4), ("audit_samples", "Independent audit starts", 0, 10000))
-        defaults = BnetSettings()
+                    ("period", "Coherent search period", 1, 4), ("circuit_budget", "GPU circuit budget", 1, 50000), ("audit_samples", "Independent audit starts", 0, 10000))
+        defaults = BnetSettings(**INTERACTIVE_PROFILE)
         for name, label, minimum, maximum in controls:
             control = W.QSpinBox()
             control.setRange(minimum, maximum)
@@ -237,6 +241,9 @@ class BnetDialog(W.QDialog):
         settings = BnetSettings(mode=self.mode.currentData(), distribution=self.distribution.currentText(),
                                 compiler=self.compiler.currentText(), confidence=self.confidence.value(),
                                 allow_classical_rules=self.fallback.isChecked(),
+                                direct_batch_size=INTERACTIVE_PROFILE["direct_batch_size"],
+                                direct_pack_width=INTERACTIVE_PROFILE["direct_pack_width"],
+                                timeout=INTERACTIVE_PROFILE["timeout"],
                                 **{name: widget.value() for name, widget in self.options.items()})
         task = plan_bnet if planning else run_bnet
         wsl = self.wsl_distribution.text().strip() if self.wsl_distribution is not None else ""
@@ -334,7 +341,10 @@ class BnetDialog(W.QDialog):
             self.status.setText(summary)
             self.completed.emit(value)
         elif value["rejection_reasons"]:
-            self.status.setText("Plan rejected. Open Details for the reasons.")
+            rejected = len(value.get("rejected_rules", ()))
+            self.status.setText((f"Plan rejected · {rejected} rules have no circuit" if rejected else "Plan rejected")
+                                + ". Open Details for the reasons and suggested settings.")
+            self.output.setPlainText(rejection_message(value)+"\n\n"+self.output.toPlainText())
         else:
             self.status.setText(f"Plan ready · {MODE_LABELS[value['selected_mode']]}")
         self.export.setEnabled(True)

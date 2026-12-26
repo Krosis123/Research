@@ -1,0 +1,58 @@
+ATLANTIS v1.01 - UPDATE LOG
+Updates are listed from oldest to newest. Files and folders named here are inside 'ATLANTIS_Python'.
+
+
+25 December 2026
+----------------
+
+> Found why the 197-node network (Case Study 1) was rejected by the quantum tool: the compiler ran out of its symbolic work budget on 18 rules
+
+> Added a new "auto" compiler that turns those rules into exact quantum circuits, with no classical fallback (all 184 rules now compile)
+
+> Made "auto" the default in BNET GPU Discovery and on the command line; the old "anf" and "adaptive" compilers are unchanged
+
+> Raised the default circuit budget from 12,000 to 50,000, added a control for it, and updated the default batch size, circuit packing and time limit
+
+> Improved error messages: a rejected plan now names each rule, the reason, the wires and memory needed, and a setting that works
+
+> Added a final check that stops a strict run if any rule was not run as a quantum circuit
+
+> Added automatic tests for the new compiler and an independent checker for the results
+
+> Checked older benchmarks for classical fallback: it was used only on the 355-variable and 760-variable models
+
+> Added a technical report in the folder: 'docs/strict-197'
+
+> Added 'benchmark_strict_197.bat' for a GPU benchmark of the 197-node network (not run yet)
+
+
+26 December 2026
+----------------
+
+> Added CPU-Simulated Quantum Analysis Results for each Case Study
+
+> Case study networks added in the folder: 'case study networks'
+
+> Converted the CSV networks of Case Studies 2a, 2b, 3, 4, 5 and 6 to BNET files, and checked every rule against its CSV
+
+> Added input JSON files for Case Studies 5 and 6, covering all 16 input combinations
+
+> Added the converter 'tools/convert_case_networks.py' and tests for it
+
+> Updated the Case Study 1 file paths after its files moved into the folder 'CaseStudy1'
+
+> Added a Word results summary to each case study folder
+
+> Added time and efficiency comparisons (quantum and classical), with graphs, to each results summary
+
+> Renamed the results summaries to 'Results-summary-CPU.docx' and added "(CPU simulation)" to their titles
+
+
+NOTES
+-----
+
+> All case study results so far come from CPU simulation. No GPU results have been added yet.
+
+> Case Study 2b uses the quantum result that was already saved in its folder. It was not run again.
+
+> Case Studies 5 and 6 have identical network files, so Case Study 6 uses the results of Case Study 5.

@@ -1,0 +1,42 @@
+targets, factors
+akt1, pdk1 & !pten
+jun, jun & (fos | atf2) | mapk8
+atf2, mapk8 | mapk11
+bcl2, creb1 & akt1
+creb1, rps6ka4
+dusp1, creb1
+elk1, mapk1 | mapk8 | mapk11
+mapk1, map2k2
+fos, mapk1 & rps6ka1 & (elk1 | creb1)
+foxo3, mapk8 & !akt1
+frs2, fgfr3 & !spry2 & !grb2
+gab1, grb2 | pik3ca
+gadd45a, smad4 | tp53
+grb2, egfr | frs2 | tgfbr2
+mapk8, (taok1 & map3k1) | (map3k1 & map3k4) | (taok1 & map3k4) | (map3k7 & map3k4) | (map3k7 & map3k1) | (map3k7 & taok1) | ((taok1 | map3k4 | map3k1 | map3k7) & !dusp1)
+map3k1, kras
+max, mapk11
+mdm2, (tp53 | akt1) & !cdkn2a
+map2k2, (braf | map3k1) & !(ppp2ca | jun)
+rps6ka4, mapk1 | mapk11
+map3k4, gadd45a
+myc, (rps6ka4 & max) | (rps6ka4 & akt1)
+cdkn2a, myc
+cdkn1a, !akt1 & tp53
+mapk11, (taok1 & map3k1) | (map3k1 & map3k4) | (taok1 & map3k4) | (map3k7 & map3k4) | (map3k7 & map3k1) | (map3k7 & taok1) | ((taok1 | map3k4 | map3k1 | map3k7) & !dusp1)
+tp53, (atm & mapk11) | ((atm | mapk11) & !mdm2)
+rps6kb1, pdk1 & mapk1
+pdk1, pik3ca
+pik3ca, gab1 | (kras & sos1)
+prkcb, plcg1
+plcg1, egfr | fgfr3
+ppp2ca, mapk11
+pten, tp53
+braf, (kras | prkcb) & !(mapk1 | akt1)
+kras, sos1 | plcg1
+rps6ka1, mapk1
+smad4, tgfbr2
+sos1, grb2 & !rps6ka1
+spry2, mapk1
+map3k7, tgfbr2
+taok1, atm

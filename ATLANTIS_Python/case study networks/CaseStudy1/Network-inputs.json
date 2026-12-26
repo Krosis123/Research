@@ -1,0 +1,17 @@
+{
+  "inputs": {
+    "egf": 1,
+    "ecm": 1,
+    "alphaqlig": 0,
+    "alphailig": 0,
+    "alphaslig": 0,
+    "alphaonetwoonethreelig": 0,
+    "stress": 0,
+    "ilonetnf": 0,
+    "extpump": 0,
+    "fas": 0,
+    "wnt": 1,
+    "tgfb": 0,
+    "dnadamage": 0
+  }
+}

@@ -3,9 +3,12 @@ import argparse
 from dataclasses import fields
 import json
 from pathlib import Path
+import sys
 
 from .bnet import load_bnet
-from .quantum.bnet_engine import BnetSettings, MODES, plan_bnet, run_bnet
+from .quantum.bnet_engine import (
+    COMPILERS, INTERACTIVE_PROFILE, BnetSettings, MODES, plan_bnet, rejection_message, run_bnet,
+)
 
 
 def configuration(path):
@@ -23,14 +26,14 @@ def main(argv=None):
     parser.add_argument("--config", help="JSON with explicit inputs and optional threshold_groups")
     parser.add_argument("--mode", choices=MODES, default="auto")
     parser.add_argument("--distribution", choices=("uniform", "zero", "boolean", "threshold"), default="uniform")
-    parser.add_argument("--compiler", choices=("anf", "adaptive"), default="anf")
+    parser.add_argument("--compiler", choices=COMPILERS, default=INTERACTIVE_PROFILE["compiler"])
     parser.add_argument("--confidence", type=float, default=.95)
     for field in fields(BnetSettings):
         flag = "--" + field.name.replace("_", "-")
         if type(field.default) is bool:
             parser.add_argument(flag, action="store_true", default=field.default)
         elif type(field.default) is int:
-            parser.add_argument(flag, type=int, default=field.default)
+            parser.add_argument(flag, type=int, default=INTERACTIVE_PROFILE.get(field.name, field.default))
     parser.add_argument("--plan", action="store_true", help="Show estimates without launching GPU circuits")
     parser.add_argument("--output", type=Path, help="Write the complete JSON result to this file")
     args = parser.parse_args(argv)
@@ -43,6 +46,8 @@ def main(argv=None):
             result = run_bnet(network, settings)
     except (ValueError, OSError, RuntimeError, ImportError) as error:
         parser.error(str(error))
+    if args.plan and result.get("rejection_reasons"):
+        print(rejection_message(result), file=sys.stderr)
     data = json.dumps(result, indent=2, default=str)+"\n"
     if args.output:
         args.output.write_text(data, encoding="utf-8")
