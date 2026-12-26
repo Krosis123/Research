@@ -31,3 +31,9 @@ ATLANTIS desktop updates
 2026-12-27 - Supervisor consolidation
 - Consolidated the validated GPU and biological results, query and gate comparisons, resource limits, and open decisions in docs/atlantis-supervisor-summary.md.
 - The consolidated decision remains to preserve the original ATLANTIS scope and defer a quantum implementation until a matched workload shows a plausible resource crossover. The summary uses the existing checkpoints and archived results.
+
+2026-12-27 - Coherent quantum discovery
+- Published the existing checkpoints to main above the validated native GPU baseline. Archived and pruned three fully merged GitHub branches and three fully merged local refs. Preserved unique validation branches and other worktrees.
+- The coherent cutoff oracle uses terminal-to-earlier comparisons. Proper-divisor tests prove the requested least period without intermediate measurement. Binary checkpointing reduces stored history at the expense of additional transition calls.
+- On a closed 10-bit yeast subcube, the exact period-two oracle marked 104 of 1,024 starts by step three. One simulated Grover round reached 68.33% success with clean scratch. The 50-wire phase block used 3,505 elementary gates at depth 1,720. No gate-level advantage over matched structure-aware classical discovery was established.
+- See docs/coherent-quantum-discovery-checkpoint.md. Stop at analytical comparison and this minimal validation.
