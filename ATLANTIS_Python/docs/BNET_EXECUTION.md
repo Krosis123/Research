@@ -13,7 +13,7 @@ Use a JSON file to supply those values and optional ordered threshold groups. Th
 
 ## Run from WSL
 
-Use the existing Aer GPU environment for local or dense execution and the cuTensorNet environment for `tensor` and `mps`. Run from `ATLANTIS_Python` with `PYTHONPATH=.` if the package is not installed. Replace the example model and configuration paths with your files.
+Use the Aer GPU environment for `direct` and `dense`. Use the cuQuantum environment for `native`, `tensor` and `mps`. Run from `ATLANTIS_Python` with `PYTHONPATH=.` if the package is not installed. Replace the example model and configuration paths with your files.
 
 ```bash
 export PYTHONPATH=.
@@ -23,11 +23,21 @@ timeout 295s "$aer" -m atlantis.bnet_cli model.bnet --config run-inputs.json \
   --mode auto --starts 8 --horizon 256 --seed 42 --memory-mib 4096 --output result.json
 ```
 
-The installed `atlantis-bnet` entry point and `python -m atlantis.cli bnet` accept the same arguments. In the desktop app, open **BNET GPU Discovery** from the main window. Select the model and any configuration file, then check the plan or run discovery. **Details** contains the full record, which you can save with **Export JSON**. On Windows the dialog defaults to the Ubuntu WSL distribution and sends the job to the same CLI in the existing WSL Aer or cuTensorNet environment. To use the local Python process, clear the WSL field in **Advanced**. The command line is available without the desktop dependencies.
+The installed `atlantis-bnet` entry point and `python -m atlantis.cli bnet` accept the same arguments. In the desktop app, open **BNET GPU Discovery** from the main window. Select the model and any configuration file, then check the plan or run discovery. **Details** previews the report. **Export JSON** saves the full record. **Basin landscape** opens the observed basin sizes and attractor periods. On Windows the dialog sends the job to the selected WSL distribution. Clear the WSL field in **Advanced** to use the local Python process.
+
+To set up **Native cuStateVec**, use NVIDIA GPU access in WSL2 and create its named environment from `ATLANTIS_Python`.
+
+```bash
+python3 -m venv ~/.venvs/atlantis-tensornet
+~/.venvs/atlantis-tensornet/bin/python -m pip install -r requirements-gpu-tensornet.txt networkx==3.7
+```
+
+For the repaired 197-variable case, browse to `case study networks/CaseStudy1/Network-corrected.bnet` and select `case study networks/CaseStudy1/Network-inputs.json` as the configuration. Choose **Native cuStateVec**, eight starts, a horizon of 256 and seed 42. Leave the reversible compiler on `auto`. To replay a packaged cohort, browse for its manifest under **Archived benchmark cohort**. A zero prefix runs the full cohort. [v1.01 validation](https://github.com/Krosis123/Research/blob/0d862c0/ATLANTIS_Python/docs/quantum-case-replication/V101_VALIDATION.md)
 
 | Mode | Work performed |
 |---|---|
 | `direct` | Runs grouped reversible GPU circuits during every synchronous update. Duplicate local assignments within a batch share a circuit execution. |
+| `native` | Runs reversible FP64 statevector gates through cuStateVec, including exact staged synthesis when needed. CPU regulatory-rule fallback is disabled. |
 | `tables`, `grouped` | Simulates grouped circuits in a uniform local input superposition. Decodes each deterministic input-output map, then reuses those tables while assembling synchronous trajectories classically. |
 | `auto` | Selects direct for one start and tables for multiple starts. These modes both support arbitrary observed periods. |
 | `dense` | Budgeted unknown-count coherent search with a feedback-trace phase oracle and Aer GPU statevector. |

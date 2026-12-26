@@ -1,0 +1,8 @@
+ATLANTIS desktop updates
+
+2026-12-26
+- Fixed the 197-variable network rejection. Exact staged reversible compilation handles rules that exceeded the ANF budget.
+- Added strict native FP64 cuStateVec execution to BNET GPU Discovery, with explicit limits and backend reporting. Aer remains available.
+- Added archived starting-state input, basin landscapes, and complete JSON export. Preserved the main desktop's deterministic, probabilistic, and quantum analysis workflows.
+- Imported the v1.01 source models and input configurations. All 38 configurations passed native GPU execution and independent rule replay, including all 184 dynamic rules in the 197-variable case.
+- Fixed the case-study conversion ordering that could swap the HCT-116 PAK1 and p38 intervention indices on Windows. The benchmark verification and raw records are on quantum-case-benchmarks.

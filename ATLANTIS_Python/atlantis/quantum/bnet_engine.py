@@ -11,12 +11,14 @@ from types import SimpleNamespace
 import networkx as nx
 import numpy as np
 
-from ..basin_trajectories import batch_cycle_details, canonical
+from ..basin_trajectories import archived_cycle_details, batch_cycle_details, canonical
 from ..bnet import BnetRule, regulatory_edges
 from ..coverage import Stratum, audit, verify_proposals
 from ..feedback import Reconstruction, conditioned_graphs, feedback_vertices
 
-MODES = ("auto", "direct", "tables", "grouped", "dense", "tensor", "mps")
+MODES = ("auto", "direct", "native", "tables", "grouped", "dense", "tensor", "mps")
+COMPILERS = ("auto", "anf", "adaptive")
+NATIVE_BATCH_LIMIT = 500_000
 
 
 @dataclass(frozen=True)
@@ -37,10 +39,18 @@ class BnetSettings:
     direct_batch_size: int = 16
     direct_alternative_width: int = 21
     retain_fixed_controls: bool = False
+    direct_pack_width: int = 0
+    direct_fusion_threshold: int = 0
+    direct_packed_keys: bool = False
+    direct_split_diverse_groups: bool = False
 
 
 class ExecutionUnavailable(RuntimeError):
     """A request yielded no admissible GPU execution."""
+
+
+class ExecutionLimit(ExecutionUnavailable):
+    """A run reached a configured time or circuit limit."""
 
 
 def _device():
@@ -58,25 +68,43 @@ def _device():
         return None
 
 
-def _validate(network, settings):
+def _validate(network, settings, *, archived=False):
     s = settings
     if s.mode not in MODES or s.distribution not in ("uniform", "zero", "boolean", "threshold"):
         raise ValueError("Unsupported execution mode or initial distribution")
-    if s.compiler not in ("anf", "adaptive"):
+    if s.compiler not in COMPILERS:
         raise ValueError("Unsupported BNET compiler policy")
     if not .5 <= s.confidence < 1:
         raise ValueError("Confidence must be at least 0.5 and below 1")
     if s.distribution == "threshold" and not network.metadata.get("threshold_groups"):
         raise ValueError("Threshold sampling requires a declared encoding")
-    limits = {"starts": (1, 256), "horizon": (1, 4096), "memory_mib": (1, 4096),
-              "timeout": (1, 295), "period": (1, 4), "circuit_budget": (1, 50000),
-              "audit_samples": (0, 10000), "seed": (0, (1 << 32)-1),
+    if archived and (s.mode not in ("auto", "direct", "native") or s.audit_samples
+                     or s.allow_classical_rules):
+        raise ValueError("Archived cohorts require strict direct GPU execution without a sampling audit")
+    if s.mode == "native" and (s.allow_classical_rules or s.compiler == "adaptive"):
+        raise ValueError("Native cuStateVec requires strict exact auto or ANF compilation")
+    if s.mode == "native" and (s.direct_pack_width or s.direct_fusion_threshold or s.direct_split_diverse_groups):
+        raise ValueError("Native cuStateVec selects packing, partitioning and batching from its own calibration")
+    if s.direct_split_diverse_groups and not archived:
+        raise ValueError("Input-profiled grouping requires an explicit archived cohort")
+    if (type(s.direct_pack_width) is not int or s.direct_pack_width not in (0, *range(2, 13))
+            or s.direct_pack_width and s.mode not in ("auto", "direct")):
+        raise ValueError("Direct product packing requires a width of zero or 2–12")
+    limits = {"starts": (1, 65536 if archived else 256), "horizon": (1, 4096), "memory_mib": (1, 4096),
+              "timeout": (1, 295), "period": (1, 4),
+              "circuit_budget": (1, NATIVE_BATCH_LIMIT if s.mode=="native" else 50000),
+              "direct_fusion_threshold": (0, 32), "audit_samples": (0, 10000), "seed": (0, (1 << 32)-1),
               "direct_batch_size": (1, 128), "direct_alternative_width": (1, 26)}
     for name, (lo, hi) in limits.items():
         value = getattr(s, name)
         if type(value) is not int or not lo <= value <= hi:
             raise ValueError(f"{name} must be an integer in [{lo}, {hi}]")
-    if s.starts * s.horizon * network.n > 32 * 1024**2:
+    if archived:
+        packed_bytes = s.starts * (s.horizon+1) * ((network.n+7)//8)
+        history_mib = 512 if s.mode=="native" else 256
+        if packed_bytes > history_mib * 1024**2:
+            raise ValueError(f"Packed cohort history exceeds the {history_mib} MiB admission budget")
+    elif s.starts * s.horizon * network.n > 32 * 1024**2:
         raise ValueError("Trajectory history exceeds the admission budget")
     if network.weights is not None or any(r is not None and not isinstance(r, BnetRule)
                                           for r in network.rules):
@@ -96,6 +124,7 @@ def _local_plan(network, max_width=16, *, compiler="anf", alternative_width=21, 
     fixed = {network.names.index(name): bit for name, bit in network.clamped.items()}
     folded_inputs = {} if retain_fixed_controls else fixed
     rules, fallback, alternatives, decisions = [], {}, {}, {}
+    levels, wires = {}, network.n
     for target, rule in enumerate(network.rules):
         if target in fixed:
             rules.append(Rule("", (), (), (0,) if fixed[target] else ()))
@@ -120,14 +149,41 @@ def _local_plan(network, max_width=16, *, compiler="anf", alternative_width=21, 
                 alternatives[target] = choice
                 fallback.pop(target, None)
                 terms = ()
+        if compiler == "auto" and target in fallback:
+            from .staged import stages
+
+            profile = {"anf_rejection": fallback[target]}
+            try:
+                compiled = stages(target, rule, folded_inputs, alternative_width, wires)
+            except ValueError as error:
+                fallback[target] = str(error)
+                profile.update(selected="classical", rejected={"staged": str(error)})
+            else:
+                fallback.pop(target)
+                for stage in compiled:
+                    alternatives[stage.output] = stage.lowering
+                    levels[stage.output] = stage.level
+                    wires = max(wires, stage.output+1)
+                profile.update(selected="esop", stages=len(compiled),
+                               wires=max(stage.lowering.width for stage in compiled))
+            decisions[network.names[target]] = profile
         rules.append(Rule("", tuple(rule.sources), (), terms))
-    net = SimpleNamespace(rules=rules, n=network.n, alternatives=alternatives)
+    net = SimpleNamespace(rules=rules, n=network.n, alternatives=alternatives, levels=levels, wires=wires)
     modules = tuple(m for m in grouped_plan(net, max_width=max_width)
                     if all(i not in fixed and i not in fallback and i not in alternatives for i in m.outputs))
     modules += tuple(Module(rule.inputs, (i,)) for i, rule in alternatives.items())
     deps = list(supports(net))
     for i, rule in alternatives.items():
-        deps[i] = frozenset(rule.inputs)
+        if i < network.n:
+            pending, seen = list(rule.inputs), set()
+            while pending:
+                index = pending.pop()
+                if index in seen:
+                    continue
+                seen.add(index)
+                if index >= network.n:
+                    pending.extend(alternatives[index].inputs)
+            deps[i] = frozenset(index for index in seen if index < network.n)
     for i in fallback:
         deps[i] = frozenset(network.rules[i].sources)-fixed.keys()
     graph = graph_from_supports(deps)
@@ -143,6 +199,7 @@ def _local_plan(network, max_width=16, *, compiler="anf", alternative_width=21, 
             min(max_width, max((m.width+1 for m in modules if m.outputs[0] not in alternatives), default=0))),
         module_width_limit=max_width,
         compiler_policy=compiler, compiler_decisions=decisions,
+        intermediate_bits=wires-network.n, stage_levels=1+max(levels.values(), default=0),
         retain_fixed_controls=retain_fixed_controls,
         fixed_input_controls=sum(len(set(module.inputs) & fixed.keys()) for module in modules),
         local_anf_terms=sum(len(r.anf_terms) for r in rules),
@@ -184,9 +241,9 @@ def _coherent_plan(network, period, memory, mode):
                                  mps_resident_bytes=payload if mode == "mps" else None)
 
 
-def plan_bnet(network, settings=BnetSettings()):
+def plan_bnet(network, settings=BnetSettings(), *, archived=False):
     """Return estimates and rejection reasons without launching quantum circuits."""
-    _validate(network, settings)
+    _validate(network, settings, archived=archived)
     device = _device()
     memory = min(settings.memory_mib, device["free_mib"]) if device else settings.memory_mib
     return _plan(network, settings, device, memory)[0]
@@ -205,23 +262,33 @@ def _plan(network, s, device, memory):
         reasons.append("NVIDIA device telemetry is unavailable")
     if memory < 1:
         reasons.append("No available GPU working memory")
-    dependencies = ("cupy", "cuquantum") if mode in ("tensor", "mps") else ("qiskit_aer",)
+    dependencies = ("cupy", "cuquantum") if mode in ("tensor", "mps", "native") else ("qiskit_aer",)
     if any(find_spec(name) is None for name in dependencies):
         reasons.append(f"Install the existing isolated GPU environment with {', '.join(dependencies)}")
-    if mode in ("direct", "tables"):
+    if mode in ("direct", "tables", "native"):
         budget_width = max(1, (memory*1024**2//48).bit_length()-1)
         max_width = min(16, budget_width)
         alternative_width = min(s.direct_alternative_width if mode == "direct" else 21, budget_width)
+        if mode == "native":
+            block_bytes = min(128, memory//3)*1024**2
+            alternative_width = min(alternative_width, max(1, (block_bytes//16).bit_length()-1))
         local = _local_plan(network, max_width, compiler=s.compiler,
                             alternative_width=alternative_width,
                             retain_fixed_controls=s.retain_fixed_controls)
         _, modules, fallback, stats = local
         details.update(stats, alternative_width_limit=alternative_width,
                        classical_rules={network.names[i]: reason for i, reason in fallback.items()})
+        if mode == "native":
+            details.update(budget_unit="native GPU batches", native_block_mib=min(128, memory//3),
+                           native_policy="Cohort-profiled exact partitions and cuStateVec batches")
+            if memory < 3:
+                reasons.append("Native cuStateVec requires at least 3 MiB of working memory")
         if not modules:
             reasons.append("No regulatory rule passed grouped GPU compilation")
         if fallback and not s.allow_classical_rules:
-            reasons.append("Partial classical regulatory evaluation is prohibited")
+            rejected = "; ".join(f"{network.names[index]}: {reason}" for index,reason in fallback.items())
+            remedy = " Try the exact auto compiler." if s.compiler == "anf" else ""
+            reasons.extend(("Partial classical regulatory evaluation is prohibited", rejected+"."+remedy))
         if len(modules) > s.circuit_budget:
             reasons.append("Grouped compilation exceeds the requested circuit budget")
         if 48 * (1 << stats["max_module_wires"]) > memory * 1024**2:
@@ -265,7 +332,7 @@ def _encoding(network, distribution="uniform"):
 
 def _timed_statevectors(backend, circuits, wait, stats):
     if stats["circuits"] + len(circuits) > stats["budget"]:
-        raise ExecutionUnavailable("GPU circuit budget reached")
+        raise ExecutionLimit("GPU circuit budget reached")
     timeout = wait()
     started = perf_counter()
     job = backend.run(circuits, shots=1)
@@ -274,7 +341,7 @@ def _timed_statevectors(backend, circuits, wait, stats):
         result = job.result(timeout=timeout)
     except TimeoutError as error:
         job.cancel()
-        raise ExecutionUnavailable("GPU job exceeded the deadline") from error
+        raise ExecutionLimit("GPU job exceeded the deadline") from error
     stats["gpu_seconds"] += perf_counter()-started
     stats["gpu_submit_seconds"] = stats.get("gpu_submit_seconds", 0.) + submitted-started
     if not result.success or len(result.results) != len(circuits):
@@ -284,6 +351,8 @@ def _timed_statevectors(backend, circuits, wait, stats):
         meta = item.metadata or {}
         if meta.get("device") != "GPU" or meta.get("cuStateVec_enable") is not True:
             raise ExecutionUnavailable("Aer metadata did not confirm GPU cuStateVec execution")
+        if (meta.get("fusion") or {}).get("applied"):
+            stats["gpu_fused_experiments"] = stats.get("gpu_fused_experiments", 0) + 1
         width = str(meta.get("num_qubits", "unknown"))
         bucket = by_width.setdefault(width, dict(circuits=0, reported_seconds=0., timed=0, reported_memory_mib=0))
         bucket["circuits"] += 1
@@ -339,19 +408,81 @@ def _pack_direct_circuits(queue, pack_width):
     return circuits, locations
 
 
-def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_batch_size=16, *, pack_width=0):
+def _numeric_input_keys(inputs):
+    width = inputs.shape[1]
+    return inputs @ (1 << np.arange(width-1, -1, -1, dtype=np.uint32))
+
+
+def _direct_input_groups(inputs, packed_keys):
+    if len(inputs) == 1:
+        yield inputs[0], (0,)
+        return
+    if packed_keys:
+        if not inputs.shape[1]:
+            yield inputs[0], np.arange(len(inputs))
+            return
+        keys = _numeric_input_keys(inputs)
+        order = np.argsort(keys, kind="stable")
+        boundaries = np.flatnonzero(np.diff(keys[order]))+1
+        for group in np.split(order, boundaries):
+            yield inputs[group[0]], group
+        return
+    combinations, inverse = np.unique(inputs, axis=0, return_inverse=True)
+    for index, assignment in enumerate(combinations):
+        yield assignment, np.flatnonzero(inverse == index)
+
+
+def _split_diverse_groups(local, initial, stats):
+    """Split when separate target supports require fewer initial basis preparations."""
+    from .ross.modular import Module, supports
+
+    net, modules, fallback, plan = local
+    dependencies = supports(net)
+    groups = []
+    stats.update(initial_groups=len(modules), split_groups=0, projected_instances_before=0,
+                 projected_instances_after=0)
+
+    def instances(module):
+        return len(np.unique(_numeric_input_keys(initial[:, module.inputs])))
+
+    for module in modules:
+        if any(i >= initial.shape[1] for i in module.inputs):
+            groups.append(module)
+            continue
+        original = instances(module)
+        separate = tuple(Module(tuple(sorted(dependencies[target])), (target,))
+                         for target in module.outputs)
+        individual = sum(map(instances, separate)) if len(separate) > 1 else original
+        if 5*individual < 4*original:
+            groups.extend(separate)
+            stats["split_groups"] += 1
+            stats["projected_instances_after"] += individual
+        else:
+            groups.append(module)
+            stats["projected_instances_after"] += original
+        stats["projected_instances_before"] += original
+    stats["executed_groups"] = len(groups)
+    return net, tuple(groups), fallback, plan
+
+
+def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_batch_size=16, *, pack_width=0, fusion_threshold=0, packed_keys=False):
     from qiskit import QuantumCircuit, transpile
     from .ross.grouped import grouped_circuit
     from .ross.modular import decode_joint, step
 
     net, modules, fallback, plan = local
-    planned_targets = [i for module in modules for i in module.outputs]
+    total_wires = getattr(net, "wires", network.n)
+    levels = getattr(net, "levels", {})
+    written = [i for module in modules for i in module.outputs]
+    planned_targets = [i for i in written if i < network.n]
     held = {i: network.clamped[name] for i, name in enumerate(network.names) if name in network.clamped}
-    if Counter(planned_targets + list(fallback) + list(held)) != Counter(range(network.n)):
+    if Counter(written + list(fallback) + list(held)) != Counter(range(total_wires)):
         raise ExecutionUnavailable("The circuit plan must account for every regulatory target exactly once")
     if pack_width and (mode != "direct" or not 2 <= pack_width <= 12 or 48 * (1 << pack_width) > memory*1024**2):
         raise ExecutionUnavailable("Product packing exceeds the direct mode width or memory budget")
     backend = _local_gpu_backend(memory)
+    if fusion_threshold:
+        backend.set_options(fusion_enable=True, fusion_threshold=fusion_threshold)
     if "GPU" not in backend.available_devices():
         raise ExecutionUnavailable("Qiskit Aer GPU is unavailable in this environment")
     started = perf_counter()
@@ -380,6 +511,9 @@ def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_
     stats["compiled_gate_types"] = dict(sum((Counter(c.count_ops()) for c in circuits), Counter()))
     stats["compiled_max_depth"] = max(c.depth() for c in circuits)
     stats["gpu_rules"] = [network.names[i] for i in planned_targets]
+    schedule = {}
+    for index, module in enumerate(modules):
+        schedule.setdefault(levels.get(module.outputs[0], 0), []).append(index)
     tables = None
     if mode == "tables":
         tables = []
@@ -394,10 +528,17 @@ def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_
 
     def transition(rows):
         wait()
+        source = (np.pad(rows, ((0, 0), (0, total_wires-network.n)))
+                  if total_wires > network.n else rows)
+        result = np.empty_like(source)
         if mode == "tables":
-            result = step(rows, modules, tables)
+            for _, indices in sorted(schedule.items()):
+                partial = step(source, [modules[i] for i in indices], [tables[i] for i in indices])
+                outputs = [out for i in indices for out in modules[i].outputs]
+                result[:,outputs] = partial[:,outputs]
+                intermediate = [i for i in outputs if i >= network.n]
+                source[:,intermediate] = result[:,intermediate]
         else:
-            result = np.empty_like(rows)
             queue = []
             pending = perf_counter()
 
@@ -410,7 +551,7 @@ def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_
                 stats["local_group_instances"] = stats.get("local_group_instances", 0) + len(queue)
                 stats["max_submitted_wires"] = max(stats.get("max_submitted_wires", 0),
                                                    max(circuit.num_qubits for circuit in packed))
-                if plan.get("retain_fixed_controls"):
+                if plan.get("retain_fixed_controls") or stats.get("record_submitted_resources"):
                     for circuit in packed:
                         counts = stats.setdefault("submitted_gate_types", Counter())
                         counts.update({name: count for name, count in circuit.count_ops().items()
@@ -432,23 +573,24 @@ def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_
                 stats["direct_decode_seconds"] = stats.get("direct_decode_seconds", 0.) + pending-received
                 stats["host_probability_bytes"] = stats.get("host_probability_bytes", 0) + payload
 
-            for circuit, m in zip(circuits, modules, strict=True):
-                local_inputs = rows[:, m.inputs]
-                if len(rows) == 1:
-                    combinations, inverse = local_inputs, (0,)
-                else:
-                    combinations, inverse = np.unique(local_inputs, axis=0, return_inverse=True)
-                for i, assignment in enumerate(combinations):
-                    prepared = circuit.copy_empty_like()
-                    wires = np.flatnonzero(assignment).tolist()
-                    if wires:
-                        prepared.x(wires)
-                    prepared.compose(circuit, inplace=True)
-                    queue.append((prepared, m, (0,) if len(rows) == 1 else np.flatnonzero(inverse == i)))
-                    if len(queue) == direct_batch_size:
-                        flush()
-            if queue:
-                flush()
+            for _, chosen in sorted(schedule.items()):
+                for index in chosen:
+                    circuit, module = circuits[index], modules[index]
+                    local_inputs = source[:,module.inputs]
+                    for assignment, indices in _direct_input_groups(local_inputs, packed_keys):
+                        prepared = circuit.copy_empty_like()
+                        wires = np.flatnonzero(assignment).tolist()
+                        if wires:
+                            prepared.x(wires)
+                        prepared.compose(circuit, inplace=True)
+                        queue.append((prepared, module, indices))
+                        if len(queue) == direct_batch_size:
+                            flush()
+                if queue:
+                    flush()
+                intermediate = [out for index in chosen for out in modules[index].outputs if out >= network.n]
+                source[:,intermediate] = result[:,intermediate]
+        result = result[:, :network.n]
         for target in fallback:
             result[:, target] = network.rules[target].evaluate(rows)
         for target, bit in held.items():
@@ -458,9 +600,20 @@ def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_
     return transition
 
 
-def _hybrid(network, local, mode, s, memory, initial, validate, wait, stats, verify_transitions):
-    gpu_transition = _prepare_hybrid(network, local, mode, memory, validate, wait, stats,
-                                     s.direct_batch_size)
+def _hybrid(network, local, mode, s, memory, initial, validate, wait, stats, verify_transitions, archived,
+            native=None):
+    if s.direct_split_diverse_groups:
+        started = perf_counter()
+        local = _split_diverse_groups(local, initial, stats)
+        stats["group_selection_seconds"] = perf_counter()-started
+    if native is None:
+        gpu_transition = _prepare_hybrid(network, local, mode, memory, validate, wait, stats,
+                                         s.direct_batch_size, pack_width=s.direct_pack_width,
+                                         fusion_threshold=s.direct_fusion_threshold, packed_keys=s.direct_packed_keys)
+    else:
+        from .native_schedule import prepare_discovery
+
+        gpu_transition = prepare_discovery(network, local, initial, native, validate, wait, stats)
 
     def transition(rows):
         result = gpu_transition(rows)
@@ -475,8 +628,15 @@ def _hybrid(network, local, mode, s, memory, initial, validate, wait, stats, ver
 
     started = perf_counter()
     proxy = SimpleNamespace(step=transition, clamped=network.clamped, names=network.names)
-    cycles, updates, transients = batch_cycle_details(proxy, initial, s.horizon)
+    if archived:
+        cycles, updates, transients, ticks, stopped = archived_cycle_details(
+            network, initial, s.horizon, transition, (ExecutionLimit,))
+        stats.update(completed_cohort_updates=ticks, stop_reason=stopped,
+                     status="censored" if stopped else "complete")
+    else:
+        cycles, updates, transients = batch_cycle_details(proxy, initial, s.horizon)
     stats["trajectory_seconds"] = perf_counter()-started
+    stats["analysis_seconds"] = stats["trajectory_seconds"]-stats["transition_verification_seconds"]
     stats["updates"] = updates
     resolved = [value for value in transients if value is not None]
     stats["transient_lengths"] = transients
@@ -485,7 +645,9 @@ def _hybrid(network, local, mode, s, memory, initial, validate, wait, stats, ver
                                       maximum=max(resolved, default=None))
     found = Counter(cycle for cycle in cycles if cycle is not None)
     rows = [_unpack(cycle, network.n) for cycle in found]
+    verification_started = perf_counter()
     result, rejected = verify_proposals(network, rows)
+    stats["attractor_verification_seconds"] = perf_counter()-verification_started
     if rejected or set(result) != set(found):
         raise RuntimeError("Independent attractor verification failed")
     indices = {cycle: index for index, cycle in enumerate(found)}
@@ -546,6 +708,8 @@ def _coherent(network, plan, mode, s, memory, rng, validate, wait, stats):
         stats["max_wires"] = max(stats["max_wires"], meta["transpiled_qubits"])
         stats["compiled_gates"] += meta["compiled_size"]
         stats["compiled_cx"] += meta["compiled_2q_count"]
+        if meta.get("compiled_depth") is not None:
+            stats["compiled_max_depth"] = max(stats.get("compiled_max_depth", 0), meta["compiled_depth"])
         if meta.get("mps_final_bonds") is not None:
             stats["max_mps_bond"] = max(stats.get("max_mps_bond", 0), *meta["mps_final_bonds"])
         return int(next(iter(counts)), 2)
@@ -558,10 +722,13 @@ def _coherent(network, plan, mode, s, memory, rng, validate, wait, stats):
     return list(found.values()), [None]*len(found), None
 
 
-def run_bnet(network, settings=BnetSettings(), *, initial_states=None, verify_transitions=False):
+def run_bnet(network, settings=BnetSettings(), *, initial_states=None, verify_transitions=False,
+             archived=False):
     """Run strict GPU discovery with an explicit partial-classical policy."""
     started = perf_counter()
-    _validate(network, settings)
+    if archived and initial_states is None:
+        raise ValueError("Archived execution requires explicit starting states")
+    _validate(network, settings, archived=archived)
     device = _device()
     memory = min(settings.memory_mib, device["free_mib"]) if device else settings.memory_mib
     plan, local, coherent = _plan(network, settings, device, memory)
@@ -572,7 +739,7 @@ def run_bnet(network, settings=BnetSettings(), *, initial_states=None, verify_tr
     def wait():
         remaining = deadline-perf_counter()
         if remaining <= 0:
-            raise ExecutionUnavailable("Quantum execution deadline reached")
+            raise ExecutionLimit("Quantum execution deadline reached")
         return remaining
 
     validate, draw = _encoding(network, settings.distribution)
@@ -580,9 +747,9 @@ def run_bnet(network, settings=BnetSettings(), *, initial_states=None, verify_tr
     discovery_seed, audit_seed = np.random.SeedSequence(settings.seed).spawn(2)
     rng = np.random.default_rng(discovery_seed)
     mode = plan["selected_mode"]
-    if verify_transitions and mode != "direct":
+    if verify_transitions and mode not in ("direct", "native"):
         raise ValueError("Independent per-update replay requires direct execution")
-    if initial_states is not None and mode not in ("direct", "tables"):
+    if initial_states is not None and mode not in ("direct", "tables", "native"):
         raise ValueError("Explicit initial states require a hybrid execution mode")
     if initial_states is None:
         initial = draw(rng, settings.starts, settings.distribution == "zero")
@@ -599,6 +766,9 @@ def run_bnet(network, settings=BnetSettings(), *, initial_states=None, verify_tr
                  compiled_cx=0, gpu_rules=[], gpu_seconds=0., compilation_seconds=0.,
                  max_output_probability_error=0., verified_transition_rows=0,
                  transition_verification_seconds=0.)
+    if archived:
+        stats["record_submitted_resources"] = True
+        law = "archived cohort"
     stop = Event()
     samples = [device]
     def sample_device():
@@ -610,18 +780,32 @@ def run_bnet(network, settings=BnetSettings(), *, initial_states=None, verify_tr
     monitor = Thread(target=sample_device, daemon=True)
     monitor.start()
     try:
-        if mode in ("direct", "tables"):
+        if mode == "native":
+            from .native_batches import NativeBatches
+
+            with NativeBatches(memory_mib=memory) as runner:
+                cycles, counts, unresolved = _hybrid(network, local, mode, settings, memory, initial,
+                                                     validate, wait, stats, verify_transitions, archived, runner)
+        elif mode in ("direct", "tables"):
             cycles, counts, unresolved = _hybrid(network, local, mode, settings,
-                                                 memory, initial, validate, wait, stats, verify_transitions)
+                                                 memory, initial, validate, wait, stats, verify_transitions, archived)
         else:
             cycles, counts, unresolved = _coherent(network, coherent, mode, settings,
                                                    memory, rng, validate, wait, stats)
-        wait()
+        if not archived:
+            wait()
     finally:
         stop.set()
         monitor.join(timeout=3.5)
-    if not stats["circuits"]:
+    if not stats["circuits"] and stats.get("status") != "censored":
         raise ExecutionUnavailable("No verified GPU circuits executed")
+    if local:
+        declared, scheduled = set(network.names)-set(network.clamped), set(stats["gpu_rules"])
+        strict = scheduled==declared and not plan["classical_rules"]
+        if not settings.allow_classical_rules and not strict:
+            raise RuntimeError("Strict execution did not cover every dynamic regulatory function")
+        stats["quantum_regulatory_coverage"] = dict(dynamic_rules=len(declared), gpu_rules=len(scheduled),
+                                                  classical_rules=len(plan["classical_rules"]), strict=strict)
     coverage = None
     if settings.audit_samples:
         def audited_step(rows):
@@ -637,13 +821,16 @@ def run_bnet(network, settings=BnetSettings(), *, initial_states=None, verify_tr
     return dict(requested_mode=settings.mode, actual_mode=mode, resource_plan=plan,
                 settings=asdict(settings),
                 execution=("hybrid trajectories" if local else "global coherent proposals"),
-                backend={"dense": "Aer cuStateVec", "tensor": "cuTensorNet", "mps": "cuTensorNet MPS"}
+                backend={"dense": "Aer cuStateVec", "tensor": "cuTensorNet", "mps": "cuTensorNet MPS",
+                         "native": "Native cuStateVec FP64"}
                         .get(mode, "Aer cuStateVec"),
                 provenance=network.metadata.get("source"), state_order=network.names,
                 regulatory_edges=regulatory_edges(network),
                 sampling_law=law, encoding_provenance=network.metadata.get("encoding_provenance"),
                 fixed_inputs=network.clamped, gpu_device=device["name"],
-                cpu_rules=plan["classical_rules"], sampled_gpu_baseline_mib=device["used_mib"],
+                cpu_rules=plan["classical_rules"],
+                classical_regulatory_rule_fallback=len(plan["classical_rules"]),
+                transition_tables_used=mode == "tables", sampled_gpu_baseline_mib=device["used_mib"],
                 sampled_gpu_peak_mib=max(sample["used_mib"] for sample in samples),
                 sampled_gpu_utilization=max(sample["utilization"] for sample in samples),
                 unresolved_trajectories=unresolved, coverage=coverage, **stats,
