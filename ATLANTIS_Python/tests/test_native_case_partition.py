@@ -61,7 +61,7 @@ def test_native_admission_rejects_fallback_and_aer_overrides(tmp_path):
     path.write_text("targets, factors\nA, !A\n",encoding="utf-8")
     net = load_bnet(path)
     _validate(net,BnetSettings(mode="native",starts=10000,horizon=200),archived=True)
-    with pytest.raises(ValueError,match="strict exact ANF"):
+    with pytest.raises(ValueError,match="strict exact auto or ANF"):
         _validate(net,BnetSettings(mode="native",allow_classical_rules=True))
     with pytest.raises(ValueError,match="own calibration"):
         _validate(net,BnetSettings(mode="native",direct_pack_width=8))

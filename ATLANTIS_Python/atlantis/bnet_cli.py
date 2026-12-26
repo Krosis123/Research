@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .bnet import load_bnet
 from .bnet_archive import run_archive
-from .quantum.bnet_engine import BnetSettings, MODES, plan_bnet, run_bnet
+from .quantum.bnet_engine import BnetSettings, COMPILERS, MODES, plan_bnet, run_bnet
 
 
 def configuration(path):
@@ -21,23 +21,29 @@ def configuration(path):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("network", type=Path, nargs="?")
-    parser.add_argument("--archive", type=Path, help="Select an original ATLANTIS case-study cohort")
+    parser.add_argument("--archive", type=Path, help="Select a fingerprinted ATLANTIS benchmark cohort")
     parser.add_argument("--archive-prefix", type=int, default=0, help="Preview first N archived starts")
     parser.add_argument("--config", help="JSON with explicit inputs and optional threshold_groups")
     parser.add_argument("--mode", choices=MODES, default="auto")
     parser.add_argument("--distribution", choices=("uniform", "zero", "boolean", "threshold"), default="uniform")
-    parser.add_argument("--compiler", choices=("anf", "adaptive"), default="anf")
+    parser.add_argument("--compiler", choices=COMPILERS)
     parser.add_argument("--confidence", type=float, default=.95)
     for field in fields(BnetSettings):
         if type(field.default) is bool:
             parser.add_argument("--"+field.name.replace("_", "-"), action="store_true")
     for field in fields(BnetSettings):
         if type(field.default) is int:
-            parser.add_argument("--"+field.name.replace("_", "-"), type=int, default=field.default)
+            profile = {"circuit_budget": 50000, "direct_batch_size": 128, "timeout": 290, "direct_pack_width": None}
+            parser.add_argument("--"+field.name.replace("_", "-"), type=int,
+                                default=profile.get(field.name, field.default))
     parser.add_argument("--plan", action="store_true", help="Show estimates without launching GPU circuits")
     parser.add_argument("--compact", action="store_true", help="Write compact result JSON")
     parser.add_argument("--output", type=Path, help="Write the complete JSON result to this file")
     args = parser.parse_args(argv)
+    if args.compiler is None:
+        args.compiler = "anf" if args.archive else "auto"
+    if args.direct_pack_width is None:
+        args.direct_pack_width = 12 if args.mode in ("auto", "direct") else 0
     try:
         settings = BnetSettings(**{field.name: getattr(args, field.name) for field in fields(BnetSettings)})
         if args.archive:

@@ -1,0 +1,53 @@
+targets, factors
+cdx2, (cdx2 & !oct) | (cdx2 & !nanog)
+pbx1, nanog | pbx1
+gata6, (gata6 & !prdm14 & !lmcd1 & !nanog & !oct) | (gata6 & !gata4 & !lmcd1 & !nanog & !oct) | (gata6 & !gata4 & !prdm14 & !nanog & !oct) | (gata6 & !gata4 & !prdm14 & !lmcd1 & !oct) | (gata6 & !gata4 & !prdm14 & !lmcd1 & !nanog)
+e2f4, e2f4
+tdgf1, nanog | oct | sox2 | tdgf1
+foxa2, foxa2 | (sox17 & !oct4foxd3) | (!oct4foxd3 & foxd3) | (sox17 & foxd3)
+sox17, !oct & !zic3 & sox17
+oct4foxd3, oct | foxd3 | oct4foxd3
+foxa1, foxa1 | (!oct4foxd3 & foxd3)
+afp, foxa2 | foxa1 | afp
+sumo1, e2f4 | nanog | sumo1
+gata4, (sumo1 & !nanog & !oct) | (pias1 & !nanog & !oct) | (sumo1 & pias1 & !oct) | (sumo1 & pias1 & !nanog) | (!nanog & !oct & gata4) | (sumo1 & !oct & gata4) | (sumo1 & !nanog & gata4) | (pias1 & !oct & gata4) | (pias1 & !nanog & gata4) | (sumo1 & pias1 & gata4)
+pias1, e2f4 | pias1
+prdm14, nanog | oct | sox2 | prdm14
+lmcd1, (!camp & nanog) | (!camp & lmcd1) | (nanog & lmcd1)
+t, !e2f4 & !prdm14 & !nanog & !oct & t
+csh1, !prdm14 & csh1
+gata2, !sumo1 & !piasy & !nanog & !sox2 & gata2
+piasy, pias1 | piasy
+gata3, !nanog & gata3
+hcga, (gata2 & !oct) | (gata3 & !oct) | (gata2 & gata3) | (camp & !oct) | (gata2 & camp) | (gata3 & camp) | (!oct & hcga) | (gata2 & hcga) | (gata3 & hcga) | (camp & hcga)
+camp, camp
+sp1, (sp1 & !mycsp1) | (sp1 & !sp3) | (e2f4 & sp1) | (sp1 & cebp) | (sp1 & nfya) | (e2f4 & !sp3 & !mycsp1) | (!sp3 & cebp & !mycsp1) | (e2f4 & cebp & !mycsp1) | (e2f4 & !sp3 & cebp) | (!sp3 & !mycsp1 & nfya) | (e2f4 & !mycsp1 & nfya) | (e2f4 & !sp3 & nfya) | (cebp & !mycsp1 & nfya) | (!sp3 & cebp & nfya) | (e2f4 & cebp & nfya)
+hcgb, (camp & !oct) | (sp1 & !oct) | (camp & sp1) | (sp3 & !oct) | (camp & sp3) | (sp1 & sp3) | (!oct & hcgb) | (camp & hcgb) | (sp1 & hcgb) | (sp3 & hcgb)
+sp3, !sumo1 & !pias1 & sp3
+bmp2k, hnf4a | bmp2k
+bmp2, (bmp2k & !nanog & !sox2) | (!nanog & !sox2 & bmp2) | (bmp2k & !sox2 & bmp2) | (bmp2k & !nanog & bmp2)
+hnf4a, gata6 | bcat | hnf4a
+bcat, bcat
+cebp, !e2f4 & !sp1 & cebp
+foxo1a, nanog | oct | sox2 | foxo1a
+lef1, !nanog & !oct & lef1
+lef1bcat, bcat | lef1 | lef1bcat
+mad, mad
+madmx, mad | mx | madmx
+mx, mx
+myc, (e2f4 & !tcf3) | (prdm14 & !tcf3) | (e2f4 & prdm14) | (lef1bcat & !tcf3) | (e2f4 & lef1bcat) | (prdm14 & lef1bcat) | (!tcf3 & myc) | (e2f4 & myc) | (prdm14 & myc) | (lef1bcat & myc)
+tcf3, e2f4 | tcf3
+mycmx, mx | myc | mycmx
+mycsp1, sp1 | myc | mycsp1
+nfya, e2f4 | sox2 | nfya
+sall4, lef1 | nanog | sox2 | sall4
+znf206, nanog | znf206
+nanog, nanog | (pbx1 & !gata6) | (!gata6 & oct4sox2) | (pbx1 & oct4sox2) | (!gata6 & zic3) | (pbx1 & zic3) | (oct4sox2 & zic3) | (!gata6 & klf4) | (pbx1 & klf4) | (oct4sox2 & klf4) | (zic3 & klf4)
+oct, (!cdx2 & nanog) | (!cdx2 & oct4sox2) | (nanog & oct4sox2) | (!cdx2 & oct) | (nanog & oct) | (oct4sox2 & oct)
+oct4sox2, oct | sox2 | oct4sox2
+sox2, nanog | oct4sox2 | sox2
+zic3, nanog | sox2 | zic3
+klf4, nanog | oct | sox2 | klf4
+foxd3, e2f4 | nanog | oct | sox2 | foxd3
+zfp42, nanog | oct | zfp42
+gdf3, sox2 | gdf3

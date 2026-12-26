@@ -1,0 +1,14 @@
+targets, factors
+atm, (!wip1 & e2f1) | (!wip1 & atm)
+p53, (!mdm2 & !mdmx) | (atm & !mdm2) | (atm & !mdmx & p53)
+mdm2, (!atm & !cyce & !rb) | (p53 & !cyce & !rb) | (!atm & p53 & !rb) | (!atm & p53 & !cyce) | (mdmx & !cyce & !rb) | (!atm & mdmx & !rb) | (!atm & mdmx & !cyce) | (p53 & mdmx & !rb) | (p53 & mdmx & !cyce) | (!atm & p53 & mdmx) | (wip1 & !cyce & !rb) | (!atm & wip1 & !rb) | (!atm & wip1 & !cyce) | (mdmx & wip1 & !rb) | (mdmx & wip1 & !cyce) | (!atm & mdmx & wip1) | (akt & !cyce & !rb) | (!atm & akt & !rb) | (!atm & akt & !cyce) | (mdmx & akt & !rb) | (mdmx & akt & !cyce) | (!atm & mdmx & akt) | (!cyce & !rb & mdm2) | (!atm & !rb & mdm2) | (!atm & !cyce & mdm2) | (mdmx & !rb & mdm2) | (mdmx & !cyce & mdm2) | (!atm & mdmx & mdm2) | (p53 & wip1 & akt & !rb) | (p53 & wip1 & akt & !cyce) | (!atm & p53 & wip1 & akt) | (p53 & mdmx & wip1 & akt) | (p53 & wip1 & !rb & mdm2) | (p53 & wip1 & !cyce & mdm2) | (!atm & p53 & wip1 & mdm2) | (p53 & mdmx & wip1 & mdm2) | (p53 & akt & !rb & mdm2) | (p53 & akt & !cyce & mdm2) | (!atm & p53 & akt & mdm2) | (p53 & mdmx & akt & mdm2) | (wip1 & akt & !rb & mdm2) | (wip1 & akt & !cyce & mdm2) | (!atm & wip1 & akt & mdm2) | (mdmx & wip1 & akt & mdm2)
+mdmx, (!atm & !mdm2) | (!mdm2 & akt) | (!mdm2 & wip1 & mdmx) | (!atm & wip1 & akt & mdmx)
+wip1, p53
+p21, (p53 & !akt) | (p53 & !mdm2) | (p53 & p21)
+akt, 1
+cyce, !p21
+rb, (atm & !cyce & !caspases) | (atm & !mdm2 & !caspases) | (atm & !caspases & rb) | (!mdm2 & !cyce & !caspases & rb)
+e2f1, !rb | atm | mdm2 | e2f1
+bcl2, (!p53 & akt) | (!p53 & !caspases & bcl2) | (akt & !caspases & bcl2)
+bax, (p53 & !bcl2) | (p53 & bax)
+caspases, (!akt & !bcl2 & bax) | (!p21 & !bcl2 & bax) | (!p21 & !akt & bax) | (e2f1 & !bcl2 & bax) | (!akt & e2f1 & bax) | (!p21 & e2f1 & bax) | (!bcl2 & bax & caspases) | (!akt & bax & caspases) | (!p21 & bax & caspases) | (e2f1 & bax & caspases) | (!p21 & !akt & e2f1 & !bcl2 & caspases)

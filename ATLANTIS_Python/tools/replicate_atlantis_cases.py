@@ -69,7 +69,9 @@ def load_case(number, condition, replicate, starts):
         assert not orphan_idx.intersection(load_fate_logic(fate, network).nodes)
         assert not any(orphan_idx.intersection(rule.sources) for rule in network.rules if rule)
         network.clamped.update(dict.fromkeys(sorted(placeholders), 0))
-        mutation = sorted((folder / "Mutation Files").glob("*.txt"))[condition]
+        # Path objects sort case-insensitively on Windows. Archived condition indices
+        # were assigned by filename on Linux and must select the same intervention.
+        mutation = sorted((folder / "Mutation Files").glob("*.txt"), key=lambda path: path.name)[condition]
         network = network.mutate(load_mutations(mutation))
         archive = folder / "Network State Lists" / f"Simulation {replicate}.mat"
         states = load_states(archive, network.n)

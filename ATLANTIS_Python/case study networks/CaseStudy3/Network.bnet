@@ -1,0 +1,12 @@
+targets, factors
+cln3, 0
+mbf, (cln3 & !clb12) | (!clb12 & mbf) | (cln3 & mbf)
+sbf, (cln3 & !clb12) | (!clb12 & sbf) | (cln3 & sbf)
+cln12, sbf
+cdh1, (!cln12 & cdc20 & !clb56 & !clb12) | (!cln12 & !clb56 & !clb12 & cdh1) | (cdc20 & !clb56 & !clb12 & cdh1) | (!cln12 & cdc20 & !clb12 & cdh1) | (!cln12 & cdc20 & !clb56 & cdh1)
+swi5, (cdc20 & !clb12) | (!clb12 & mcm1) | (cdc20 & mcm1)
+cdc20, clb12 | mcm1
+clb56, (mbf & !cdc20 & !sic1) | (!cdc20 & !sic1 & clb56) | (mbf & !sic1 & clb56) | (mbf & !cdc20 & clb56)
+sic1, (!cln12 & swi5 & !clb56 & !clb12) | (!cln12 & cdc20 & !clb56 & !clb12) | (swi5 & cdc20 & !clb56 & !clb12) | (!cln12 & swi5 & cdc20 & !clb12) | (!cln12 & swi5 & cdc20 & !clb56) | (!cln12 & !clb56 & !clb12 & sic1) | (swi5 & !clb56 & !clb12 & sic1) | (!cln12 & swi5 & !clb12 & sic1) | (!cln12 & swi5 & !clb56 & sic1) | (cdc20 & !clb56 & !clb12 & sic1) | (!cln12 & cdc20 & !clb12 & sic1) | (!cln12 & cdc20 & !clb56 & sic1) | (swi5 & cdc20 & !clb12 & sic1) | (swi5 & cdc20 & !clb56 & sic1) | (!cln12 & swi5 & cdc20 & sic1)
+clb12, (!cdh1 & !cdc20 & clb56 & !sic1) | (!cdh1 & !cdc20 & !sic1 & mcm1) | (!cdc20 & clb56 & !sic1 & mcm1) | (!cdh1 & clb56 & !sic1 & mcm1) | (!cdh1 & !cdc20 & clb56 & mcm1) | (!cdh1 & !cdc20 & !sic1 & clb12) | (!cdc20 & clb56 & !sic1 & clb12) | (!cdh1 & clb56 & !sic1 & clb12) | (!cdh1 & !cdc20 & clb56 & clb12) | (!cdc20 & !sic1 & mcm1 & clb12) | (!cdh1 & !sic1 & mcm1 & clb12) | (!cdh1 & !cdc20 & mcm1 & clb12) | (clb56 & !sic1 & mcm1 & clb12) | (!cdc20 & clb56 & mcm1 & clb12) | (!cdh1 & clb56 & mcm1 & clb12)
+mcm1, clb56 | clb12

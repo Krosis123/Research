@@ -16,6 +16,7 @@ class Template:
     width: int
     gates: tuple
     depth: int
+    level: int = 0
 
 
 def project(rows, inputs):
@@ -77,19 +78,30 @@ def calibrate(runner, wait=lambda: None):
 
 def schedule(initial, runner, local, policy, coefficients, wait=lambda: None, *, batch_limit=512, force_pack=False):
     net, seed_groups, fallback, details = local
-    if fallback or net.alternatives:
+    if fallback:
         raise ValueError("Native schedules require complete exact X-family compilation")
     deps = supports(net)
     plans = []
 
     def options(outputs):
-        inputs = tuple(sorted(set().union(*(deps[i] for i in outputs))))
+        lowering = net.alternatives.get(outputs[0])
+        inputs = lowering.inputs if lowering else tuple(sorted(set().union(*(deps[i] for i in outputs))))
         module = Module(inputs, outputs)
-        circuit = grouped_circuit(net, module, max_width=details["module_width_limit"])
-        gates = reversible_template(circuit, len(inputs), len(outputs))
-        depth = circuit.depth()-bool(inputs)
-        template = Template(module, circuit.num_qubits, gates, max(depth, 1))
-        instances = len(np.unique(project(initial, inputs)))
+        if lowering:
+            from qiskit import QuantumCircuit
+
+            circuit = QuantumCircuit(lowering.width)
+            lowering.append(circuit, range(lowering.width))
+            gates = reversible_template(circuit, 0, 0) if circuit.size() else ((len(inputs), (), "i"),)
+            depth = circuit.depth()
+        else:
+            circuit = grouped_circuit(net, module, max_width=details["module_width_limit"])
+            gates = reversible_template(circuit, len(inputs), len(outputs))
+            depth = circuit.depth()-bool(inputs)
+        template = Template(module, circuit.num_qubits, gates, max(depth, 1),
+                            getattr(net, "levels", {}).get(outputs[0], 0))
+        instances = (min(len(initial), 1 << len(inputs)) if any(i >= initial.shape[1] for i in inputs)
+                     else len(np.unique(project(initial, inputs))))
         choices = []
         packable = instances>1 and template.width*2<=14 and (16 << (template.width*2))<=runner.block_bytes
         packing = ((2,) if force_pack else (1,2)) if packable and (force_pack or policy=="adaptive") else (1,)
@@ -108,15 +120,18 @@ def schedule(initial, runner, local, policy, coefficients, wait=lambda: None, *,
         blocks = {block: options(block) for block in {b for choice in candidates for b in choice}}
         plans.extend(min(([blocks[b] for b in choice] for choice in candidates),
                          key=lambda entries: sum(item[0] for item in entries)))
-    return plans
+    return sorted(plans, key=lambda plan: plan[1].level)
 
 
 def transition(rows, plans, runner, held, wait):
-    result = np.empty_like(rows)
+    width = rows.shape[1]
+    scratch = max((i+1 for _, template, _, _, _ in plans for i in template.module.outputs), default=width)-width
+    source = np.pad(rows, ((0, 0), (0, scratch))) if scratch > 0 else rows
+    result = np.empty_like(source)
     for _, template, pack, batch, _ in plans:
         wait()
         module, width, gates = template.module, template.width, template.gates
-        ids, inverse = np.unique(project(rows, module.inputs), return_inverse=True)
+        ids, inverse = np.unique(project(source, module.inputs), return_inverse=True)
         output = np.empty(len(ids), dtype=np.int32)
         read = tuple(range(len(module.inputs), module.width))
         for offset in range(0, len(ids), pack*batch):
@@ -135,9 +150,12 @@ def transition(rows, plans, runner, held, wait):
             else:
                 output[offset:offset+len(subset)] = deterministic(runner.run(subset, width, gates, read))
         result[:, module.outputs] = (output[inverse, None] >> np.arange(len(read))) & 1
+        for index in module.outputs:
+            if index >= rows.shape[1]:
+                source[:, index] = result[:, index]
     for index, bit in held:
         result[:, index] = bit
-    return result
+    return result[:, :rows.shape[1]]
 
 
 def deterministic(probabilities):
@@ -160,9 +178,9 @@ def prepare_discovery(network, local, initial, runner, validate, wait, stats):
     stats["compilation_seconds"] = perf_counter()-started
     held = [(i, bit) for i,name in enumerate(network.names) if (bit := network.clamped.get(name)) is not None]
     targets = [target for _,template,_,_,_ in plans for target in template.module.outputs]
-    if Counter(targets+[i for i,_ in held]) != Counter(range(network.n)):
+    if Counter(targets+[i for i,_ in held]) != Counter(range(getattr(local[0], "wires", network.n))):
         raise RuntimeError("Native execution requires one exact scheduled circuit per target or group")
-    stats.update(gpu_rules=[network.names[i] for i in targets],
+    stats.update(gpu_rules=[network.names[i] for i in targets if i < network.n],
                  native_groups=len(plans), native_packed_groups=sum(pack>1 for _,_,pack,_,_ in plans),
                  max_wires=max(t.width*pack for _,t,pack,_,_ in plans),
                  compiled_gates=sum(len(t.gates) for _,t,_,_,_ in plans),

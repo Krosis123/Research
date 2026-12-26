@@ -17,6 +17,7 @@ from ..coverage import Stratum, audit, verify_proposals
 from ..feedback import Reconstruction, conditioned_graphs, feedback_vertices
 
 MODES = ("auto", "direct", "native", "tables", "grouped", "dense", "tensor", "mps")
+COMPILERS = ("auto", "anf", "adaptive")
 
 
 @dataclass(frozen=True)
@@ -70,7 +71,7 @@ def _validate(network, settings, *, archived=False):
     s = settings
     if s.mode not in MODES or s.distribution not in ("uniform", "zero", "boolean", "threshold"):
         raise ValueError("Unsupported execution mode or initial distribution")
-    if s.compiler not in ("anf", "adaptive"):
+    if s.compiler not in COMPILERS:
         raise ValueError("Unsupported BNET compiler policy")
     if not .5 <= s.confidence < 1:
         raise ValueError("Confidence must be at least 0.5 and below 1")
@@ -79,8 +80,8 @@ def _validate(network, settings, *, archived=False):
     if archived and (s.mode not in ("auto", "direct", "native") or s.audit_samples
                      or s.allow_classical_rules):
         raise ValueError("Archived cohorts require strict direct GPU execution without a sampling audit")
-    if s.mode == "native" and (s.allow_classical_rules or s.compiler != "anf"):
-        raise ValueError("Native cuStateVec requires strict exact ANF compilation")
+    if s.mode == "native" and (s.allow_classical_rules or s.compiler == "adaptive"):
+        raise ValueError("Native cuStateVec requires strict exact auto or ANF compilation")
     if s.mode == "native" and (s.direct_pack_width or s.direct_fusion_threshold or s.direct_split_diverse_groups):
         raise ValueError("Native cuStateVec selects packing, partitioning and batching from its own calibration")
     if s.direct_split_diverse_groups and not archived:
@@ -120,6 +121,7 @@ def _local_plan(network, max_width=16, *, compiler="anf", alternative_width=21, 
     fixed = {network.names.index(name): bit for name, bit in network.clamped.items()}
     folded_inputs = {} if retain_fixed_controls else fixed
     rules, fallback, alternatives, decisions = [], {}, {}, {}
+    levels, wires = {}, network.n
     for target, rule in enumerate(network.rules):
         if target in fixed:
             rules.append(Rule("", (), (), (0,) if fixed[target] else ()))
@@ -144,14 +146,41 @@ def _local_plan(network, max_width=16, *, compiler="anf", alternative_width=21, 
                 alternatives[target] = choice
                 fallback.pop(target, None)
                 terms = ()
+        if compiler == "auto" and target in fallback:
+            from .staged import stages
+
+            profile = {"anf_rejection": fallback[target]}
+            try:
+                compiled = stages(target, rule, folded_inputs, alternative_width, wires)
+            except ValueError as error:
+                fallback[target] = str(error)
+                profile.update(selected="classical", rejected={"staged": str(error)})
+            else:
+                fallback.pop(target)
+                for stage in compiled:
+                    alternatives[stage.output] = stage.lowering
+                    levels[stage.output] = stage.level
+                    wires = max(wires, stage.output+1)
+                profile.update(selected="esop", stages=len(compiled),
+                               wires=max(stage.lowering.width for stage in compiled))
+            decisions[network.names[target]] = profile
         rules.append(Rule("", tuple(rule.sources), (), terms))
-    net = SimpleNamespace(rules=rules, n=network.n, alternatives=alternatives)
+    net = SimpleNamespace(rules=rules, n=network.n, alternatives=alternatives, levels=levels, wires=wires)
     modules = tuple(m for m in grouped_plan(net, max_width=max_width)
                     if all(i not in fixed and i not in fallback and i not in alternatives for i in m.outputs))
     modules += tuple(Module(rule.inputs, (i,)) for i, rule in alternatives.items())
     deps = list(supports(net))
     for i, rule in alternatives.items():
-        deps[i] = frozenset(rule.inputs)
+        if i < network.n:
+            pending, seen = list(rule.inputs), set()
+            while pending:
+                index = pending.pop()
+                if index in seen:
+                    continue
+                seen.add(index)
+                if index >= network.n:
+                    pending.extend(alternatives[index].inputs)
+            deps[i] = frozenset(index for index in seen if index < network.n)
     for i in fallback:
         deps[i] = frozenset(network.rules[i].sources)-fixed.keys()
     graph = graph_from_supports(deps)
@@ -167,6 +196,7 @@ def _local_plan(network, max_width=16, *, compiler="anf", alternative_width=21, 
             min(max_width, max((m.width+1 for m in modules if m.outputs[0] not in alternatives), default=0))),
         module_width_limit=max_width,
         compiler_policy=compiler, compiler_decisions=decisions,
+        intermediate_bits=wires-network.n, stage_levels=1+max(levels.values(), default=0),
         retain_fixed_controls=retain_fixed_controls,
         fixed_input_controls=sum(len(set(module.inputs) & fixed.keys()) for module in modules),
         local_anf_terms=sum(len(r.anf_terms) for r in rules),
@@ -236,6 +266,9 @@ def _plan(network, s, device, memory):
         budget_width = max(1, (memory*1024**2//48).bit_length()-1)
         max_width = min(16, budget_width)
         alternative_width = min(s.direct_alternative_width if mode == "direct" else 21, budget_width)
+        if mode == "native":
+            block_bytes = min(128, memory//3)*1024**2
+            alternative_width = min(alternative_width, max(1, (block_bytes//16).bit_length()-1))
         local = _local_plan(network, max_width, compiler=s.compiler,
                             alternative_width=alternative_width,
                             retain_fixed_controls=s.retain_fixed_controls)
@@ -250,7 +283,9 @@ def _plan(network, s, device, memory):
         if not modules:
             reasons.append("No regulatory rule passed grouped GPU compilation")
         if fallback and not s.allow_classical_rules:
-            reasons.append("Partial classical regulatory evaluation is prohibited")
+            rejected = "; ".join(f"{network.names[index]}: {reason}" for index,reason in fallback.items())
+            remedy = " Try the exact auto compiler." if s.compiler == "anf" else ""
+            reasons.extend(("Partial classical regulatory evaluation is prohibited", rejected+"."+remedy))
         if len(modules) > s.circuit_budget:
             reasons.append("Grouped compilation exceeds the requested circuit budget")
         if 48 * (1 << stats["max_module_wires"]) > memory * 1024**2:
@@ -408,6 +443,9 @@ def _split_diverse_groups(local, initial, stats):
         return len(np.unique(_numeric_input_keys(initial[:, module.inputs])))
 
     for module in modules:
+        if any(i >= initial.shape[1] for i in module.inputs):
+            groups.append(module)
+            continue
         original = instances(module)
         separate = tuple(Module(tuple(sorted(dependencies[target])), (target,))
                          for target in module.outputs)
@@ -430,9 +468,12 @@ def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_
     from .ross.modular import decode_joint, step
 
     net, modules, fallback, plan = local
-    planned_targets = [i for module in modules for i in module.outputs]
+    total_wires = getattr(net, "wires", network.n)
+    levels = getattr(net, "levels", {})
+    written = [i for module in modules for i in module.outputs]
+    planned_targets = [i for i in written if i < network.n]
     held = {i: network.clamped[name] for i, name in enumerate(network.names) if name in network.clamped}
-    if Counter(planned_targets + list(fallback) + list(held)) != Counter(range(network.n)):
+    if Counter(written + list(fallback) + list(held)) != Counter(range(total_wires)):
         raise ExecutionUnavailable("The circuit plan must account for every regulatory target exactly once")
     if pack_width and (mode != "direct" or not 2 <= pack_width <= 12 or 48 * (1 << pack_width) > memory*1024**2):
         raise ExecutionUnavailable("Product packing exceeds the direct mode width or memory budget")
@@ -467,6 +508,9 @@ def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_
     stats["compiled_gate_types"] = dict(sum((Counter(c.count_ops()) for c in circuits), Counter()))
     stats["compiled_max_depth"] = max(c.depth() for c in circuits)
     stats["gpu_rules"] = [network.names[i] for i in planned_targets]
+    schedule = {}
+    for index, module in enumerate(modules):
+        schedule.setdefault(levels.get(module.outputs[0], 0), []).append(index)
     tables = None
     if mode == "tables":
         tables = []
@@ -481,10 +525,17 @@ def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_
 
     def transition(rows):
         wait()
+        source = (np.pad(rows, ((0, 0), (0, total_wires-network.n)))
+                  if total_wires > network.n else rows)
+        result = np.empty_like(source)
         if mode == "tables":
-            result = step(rows, modules, tables)
+            for _, indices in sorted(schedule.items()):
+                partial = step(source, [modules[i] for i in indices], [tables[i] for i in indices])
+                outputs = [out for i in indices for out in modules[i].outputs]
+                result[:,outputs] = partial[:,outputs]
+                intermediate = [i for i in outputs if i >= network.n]
+                source[:,intermediate] = result[:,intermediate]
         else:
-            result = np.empty_like(rows)
             queue = []
             pending = perf_counter()
 
@@ -519,19 +570,24 @@ def _prepare_hybrid(network, local, mode, memory, validate, wait, stats, direct_
                 stats["direct_decode_seconds"] = stats.get("direct_decode_seconds", 0.) + pending-received
                 stats["host_probability_bytes"] = stats.get("host_probability_bytes", 0) + payload
 
-            for circuit, m in zip(circuits, modules, strict=True):
-                local_inputs = rows[:, m.inputs]
-                for assignment, indices in _direct_input_groups(local_inputs, packed_keys):
-                    prepared = circuit.copy_empty_like()
-                    wires = np.flatnonzero(assignment).tolist()
-                    if wires:
-                        prepared.x(wires)
-                    prepared.compose(circuit, inplace=True)
-                    queue.append((prepared, m, indices))
-                    if len(queue) == direct_batch_size:
-                        flush()
-            if queue:
-                flush()
+            for _, chosen in sorted(schedule.items()):
+                for index in chosen:
+                    circuit, module = circuits[index], modules[index]
+                    local_inputs = source[:,module.inputs]
+                    for assignment, indices in _direct_input_groups(local_inputs, packed_keys):
+                        prepared = circuit.copy_empty_like()
+                        wires = np.flatnonzero(assignment).tolist()
+                        if wires:
+                            prepared.x(wires)
+                        prepared.compose(circuit, inplace=True)
+                        queue.append((prepared, module, indices))
+                        if len(queue) == direct_batch_size:
+                            flush()
+                if queue:
+                    flush()
+                intermediate = [out for index in chosen for out in modules[index].outputs if out >= network.n]
+                source[:,intermediate] = result[:,intermediate]
+        result = result[:, :network.n]
         for target in fallback:
             result[:, target] = network.rules[target].evaluate(rows)
         for target, bit in held.items():
@@ -586,7 +642,9 @@ def _hybrid(network, local, mode, s, memory, initial, validate, wait, stats, ver
                                       maximum=max(resolved, default=None))
     found = Counter(cycle for cycle in cycles if cycle is not None)
     rows = [_unpack(cycle, network.n) for cycle in found]
+    verification_started = perf_counter()
     result, rejected = verify_proposals(network, rows)
+    stats["attractor_verification_seconds"] = perf_counter()-verification_started
     if rejected or set(result) != set(found):
         raise RuntimeError("Independent attractor verification failed")
     return rows, list(found.values()), len(cycles)-sum(found.values())
@@ -733,6 +791,13 @@ def run_bnet(network, settings=BnetSettings(), *, initial_states=None, verify_tr
         monitor.join(timeout=3.5)
     if not stats["circuits"] and stats.get("status") != "censored":
         raise ExecutionUnavailable("No verified GPU circuits executed")
+    if local:
+        declared, scheduled = set(network.names)-set(network.clamped), set(stats["gpu_rules"])
+        strict = scheduled==declared and not plan["classical_rules"]
+        if not settings.allow_classical_rules and not strict:
+            raise RuntimeError("Strict execution did not cover every dynamic regulatory function")
+        stats["quantum_regulatory_coverage"] = dict(dynamic_rules=len(declared), gpu_rules=len(scheduled),
+                                                  classical_rules=len(plan["classical_rules"]), strict=strict)
     coverage = None
     if settings.audit_samples:
         def audited_step(rows):

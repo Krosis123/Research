@@ -12,7 +12,7 @@ from .bnet import load_bnet
 from .bnet_cli import configuration
 from .bnet_archive import read_case, run_archive
 from .gui import Job
-from .quantum.bnet_engine import BnetSettings, MODES, plan_bnet, run_bnet
+from .quantum.bnet_engine import BnetSettings, COMPILERS, MODES, plan_bnet, run_bnet
 
 
 def run_in_wsl(source, config, settings, planning, distribution, *, archive=None, prefix=0):
@@ -50,7 +50,11 @@ def run_in_wsl(source, config, settings, planning, distribution, *, archive=None
     args.append("--compact")
     result = subprocess.run(args, timeout=settings.timeout+12, **options)
     if result.returncode:
-        raise RuntimeError(result.stderr.strip() or f"WSL discovery exited with status {result.returncode}")
+        diagnostic = result.stderr.strip()
+        _, separator, message = diagnostic.rpartition("atlantis.bnet_cli: error:")
+        if separator:
+            diagnostic = message.strip()
+        raise RuntimeError(diagnostic or f"WSL discovery exited with status {result.returncode}")
     return json.loads(result.stdout.lstrip("\ufeff"))
 
 
@@ -68,14 +72,14 @@ class BnetDialog(W.QDialog):
         form = W.QFormLayout(controls_widget)
         form_area.setWidget(controls_widget)
         layout.addWidget(form_area, 2)
-        self.archive = self._file(form, "Original case cohort", "JSON (*.json)")
+        self.archive = self._file(form, "Archived benchmark cohort", "JSON (*.json)")
         self.archive.textChanged.connect(self._archive_changed)
-        self.archive_status = W.QLabel("Choose a cohort manifest from case-studies, or load your own BNET.")
+        self.archive_status = W.QLabel("Choose a benchmark cohort or load your own BNET.")
         self.archive_status.setWordWrap(True)
         form.addRow(self.archive_status)
         self.catalog_path = Path(__file__).resolve().parents[1]/"case-studies"/"CATALOG.json"
         if self.catalog_path.is_file():
-            choose_case = W.QPushButton("Choose an original case study…")
+            choose_case = W.QPushButton("Choose a benchmark model…")
             choose_case.clicked.connect(self._choose_case)
             form.addRow(choose_case)
         self.prefix = W.QSpinBox()
@@ -106,7 +110,7 @@ class BnetDialog(W.QDialog):
         self.distribution.setToolTip("Boolean samples individual bits. Threshold samples declared levels.")
         form.addRow("Initial distribution", self.distribution)
         self.compiler = W.QComboBox()
-        self.compiler.addItems(("anf", "adaptive"))
+        self.compiler.addItems(COMPILERS)
         form.addRow("Reversible compiler", self.compiler)
         self.confidence = W.QDoubleSpinBox()
         self.confidence.setDecimals(4)
@@ -127,7 +131,8 @@ class BnetDialog(W.QDialog):
         for name, label, minimum, maximum in controls:
             control = W.QSpinBox()
             control.setRange(minimum, maximum)
-            control.setValue(getattr(defaults, name))
+            control.setValue({"circuit_budget": 50000, "direct_batch_size": 128, "timeout": 290,
+                              "direct_pack_width": 12}.get(name, getattr(defaults, name)))
             self.options[name] = control
             form.addRow(label, control)
         buttons = W.QHBoxLayout()
@@ -151,15 +156,19 @@ class BnetDialog(W.QDialog):
 
     def _mode_changed(self):
         native = self.mode.currentData()=="native"
-        for widget in (self.compiler,self.fallback,self.optimize_cohort,self.options["direct_batch_size"],
-                       self.options["direct_pack_width"]):
+        if native and self.compiler.currentText()=="adaptive":
+            self.compiler.setCurrentText("auto")
+        self.compiler.model().item(self.compiler.findText("adaptive")).setEnabled(not native)
+        for widget in (self.fallback, self.optimize_cohort, self.options["direct_batch_size"]):
             widget.setEnabled(not native)
+        self.options["direct_pack_width"].setEnabled(self.mode.currentData() in ("auto", "direct"))
 
     def _choose_case(self):
         cases = json.loads(self.catalog_path.read_text(encoding="utf-8"))
-        labels = [f"Case {case['case']} · {case['condition']} · cohort {case['replicate']}" for case in cases]
+        labels = [f"{case['condition']} · {case['starts']:,} starts" if case.get("source_benchmark") else
+                  f"Case {case['case']} · {case['condition']} · cohort {case['replicate']}" for case in cases]
         label, choose = W.QInputDialog.getItem(
-            self, "Original case studies", "Condition and cohort", labels, 0, False)
+            self, "Benchmark models", "Condition and cohort", labels, 0, False)
         if choose:
             selected = cases[labels.index(label)]
             self.archive.setText(str(self.catalog_path.parent/selected["manifest"]))
@@ -209,7 +218,9 @@ class BnetDialog(W.QDialog):
                                 allow_classical_rules=self.fallback.isChecked(),
                                 **{name: widget.value() for name, widget in self.options.items()})
         if settings.mode=="native":
-            settings = replace(settings, compiler="anf", allow_classical_rules=False, direct_pack_width=0)
+            settings = replace(settings, allow_classical_rules=False, direct_pack_width=0)
+        elif settings.mode not in ("auto", "direct"):
+            settings = replace(settings, direct_pack_width=0)
         if archive:
             native = settings.mode=="native"
             settings = replace(settings, mode="native" if native else "direct", audit_samples=0,

@@ -3,6 +3,7 @@ from dataclasses import replace
 from hashlib import sha256
 import json
 from pathlib import Path
+from time import perf_counter
 from types import SimpleNamespace
 
 import numpy as np
@@ -17,8 +18,8 @@ from .quantum.bnet_engine import plan_bnet, run_bnet
 def read_case(path):
     path = Path(path)
     data = json.loads(path.read_text(encoding="utf-8"))
-    if data.get("schema") != "atlantis-original-cohort-v1":
-        raise ValueError("Select an original ATLANTIS cohort manifest")
+    if data.get("schema") not in ("atlantis-original-cohort-v1", "atlantis-source-cohort-v1"):
+        raise ValueError("Select an ATLANTIS cohort manifest")
     return data
 
 
@@ -36,7 +37,8 @@ def checked_file(path, data, key):
 def load_archive(path, *, include_reference=True):
     data = read_case(path)
     inputs = data["fixed_inputs"]
-    network = load_bnet(checked_file(path,data,"model"), inputs=inputs)
+    network = load_bnet(checked_file(path,data,"model"), inputs=inputs,
+                        threshold_groups=data.get("threshold_groups", ()))
     names = data["node_names"]
     if len(names) != network.n or network.names != [f"v{i}" for i in range(len(names))]:
         raise ValueError("Archived BNET does not match the original ordered coordinates")
@@ -52,13 +54,17 @@ def load_archive(path, *, include_reference=True):
         raise ValueError("Fixed-input cohort fingerprint does not match the reference")
     positions = {name.casefold(): index for index, name in enumerate(names)}
     original_names = SimpleNamespace(index=lambda name: positions[name.strip().casefold()])
-    fate = load_fate_logic(checked_file(path,data,"fates"), original_names)
-    reference = json.loads(checked_file(path,data,"reference").read_text(encoding="utf-8")) if include_reference else None
+    original = data["schema"] == "atlantis-original-cohort-v1"
+    fate = load_fate_logic(checked_file(path,data,"fates"), original_names) if original else None
+    reference = (json.loads(checked_file(path,data,"reference").read_text(encoding="utf-8"))
+                 if original and include_reference else None)
     return data, network, states, fate, reference
 
 
 def run_archive(path, settings, *, planning=False, prefix=0):
+    started = perf_counter()
     data, network, states, fate, reference = load_archive(path)
+    load_seconds = perf_counter()-started
     if prefix:
         if not 0 < prefix <= len(states):
             raise ValueError("Archived pilot prefix exceeds the cohort")
@@ -69,7 +75,7 @@ def run_archive(path, settings, *, planning=False, prefix=0):
     context = dict(case=data["case"], condition=data["condition"], condition_index=data["condition_index"],
                    replicate=data["replicate"], original_cohort_starts=data["starts"],
                    initial_sha256=sha256(states.tobytes()).hexdigest(), pilot_prefix=prefix,
-                   biological_state_order=data["node_names"])
+                   biological_state_order=data["node_names"], model_sha256=data["model"]["sha256"])
     if planning:
         return {**plan_bnet(network, settings, archived=True), **context}
     result = run_bnet(network, settings, initial_states=states, verify_transitions=True, archived=True)
@@ -79,14 +85,19 @@ def run_archive(path, settings, *, planning=False, prefix=0):
         at = cycle.index(min(cycle))
         return cycle[at:]+cycle[:at]
 
-    expected = {cycle_key(row["states"], False): row for row in reference["attractors"]}
+    expected = {cycle_key(row["states"], False): row for row in reference["attractors"]} if reference else {}
+    fate_seconds = 0.
     for row in result["attractors"]:
         row["attractor_id"] = attractor_id(row["states"])
-        row["fate"] = fate.associate(Attractor(np.asarray(row["states"]), 0).stratified) or "unclassified"
+        before = perf_counter()
+        row["fate"] = (fate.associate(Attractor(np.asarray(row["states"]), 0).stratified)
+                       if fate else "") or "unclassified"
+        fate_seconds += perf_counter()-before
         original = expected.get(cycle_key(row["states"], True))
         row["reference_full_cohort_basin_count"] = original["count"] if original else None
     result.update(context)
-    if not prefix:
+    comparison_started = perf_counter()
+    if reference and not prefix:
         observed = {cycle_key(row["states"], True): (row["sampled_starts"], row["fate"], row["period"])
                     for row in result["attractors"]}
         expected = {key: (row["count"], row["fate"], row["period"]) for key, row in expected.items()}
@@ -101,4 +112,15 @@ def run_archive(path, settings, *, planning=False, prefix=0):
         result["reference_partial_agreement"] = consistent if observed else None
         if not consistent:
             raise RuntimeError("Quantum cycle or basin evidence disagrees with the original-rule reference")
+    result.update(archive_load_seconds=load_seconds, archive_fate_seconds=fate_seconds,
+                  archive_agreement_seconds=perf_counter()-comparison_started,
+                  archive_end_to_end_seconds=perf_counter()-started)
+    try:
+        import resource
+    except ImportError:
+        pass  # The Windows desktop normally runs archive discovery in WSL.
+    else:
+        import sys
+        divisor = 1024**2 if sys.platform == "darwin" else 1024
+        result["peak_process_rss_mib"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/divisor
     return result

@@ -3,3 +3,6 @@ tools/run_ecoli924_benchmark.sh text eol=lf
 tools/run_atlantis_replication.sh text eol=lf
 tools/run_atlantis_replication_extension.sh text eol=lf
 tools/run_native_resume.sh text eol=lf
+tools/run_final_native.sh text eol=lf
+tools/run_v101_native.sh text eol=lf
+"case study networks/**" -text

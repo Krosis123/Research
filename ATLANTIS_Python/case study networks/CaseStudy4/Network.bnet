@@ -1,0 +1,53 @@
+targets, factors
+cdx2, cdx2 | (!nanog & !oct)
+pbx1, 1
+gata6, (gata6 & !lmcd1 & !nanog & !oct) | (gata6 & !prdm14 & !nanog & !oct) | (gata6 & !gata4 & !nanog & !oct) | (gata6 & !prdm14 & !lmcd1 & !oct) | (gata6 & !gata4 & !lmcd1 & !oct) | (gata6 & !gata4 & !prdm14 & !oct) | (gata6 & !prdm14 & !lmcd1 & !nanog) | (gata6 & !gata4 & !lmcd1 & !nanog) | (gata6 & !gata4 & !prdm14 & !nanog) | (gata6 & !gata4 & !prdm14 & !lmcd1) | (!gata4 & !prdm14 & !lmcd1 & !nanog & !oct)
+e2f4, 1
+tdgf1, 1
+foxa2, !oct4foxd3 | foxa2 | sox17 | foxd3
+sox17, (!oct & !zic3) | (!zic3 & sox17) | (!oct & sox17)
+oct4foxd3, 1
+foxa1, !oct4foxd3 | foxa1 | foxd3
+afp, 1
+sumo1, 1
+gata4, (!nanog & !oct) | (sumo1 & !oct) | (sumo1 & !nanog) | (pias1 & !oct) | (pias1 & !nanog) | (sumo1 & pias1) | (!oct & gata4) | (!nanog & gata4) | (sumo1 & gata4) | (pias1 & gata4)
+pias1, 1
+prdm14, 1
+lmcd1, !camp | nanog | lmcd1
+t, (!e2f4 & !prdm14 & !nanog & !oct) | (!prdm14 & !nanog & !oct & t) | (!e2f4 & !nanog & !oct & t) | (!e2f4 & !prdm14 & !oct & t) | (!e2f4 & !prdm14 & !nanog & t)
+csh1, !prdm14 | csh1
+gata2, (!sumo1 & !piasy & !nanog & !sox2) | (!piasy & !nanog & !sox2 & gata2) | (!sumo1 & !nanog & !sox2 & gata2) | (!sumo1 & !piasy & !sox2 & gata2) | (!sumo1 & !piasy & !nanog & gata2)
+piasy, 1
+gata3, !nanog | gata3
+hcga, !oct | gata2 | gata3 | camp | hcga
+camp, 1
+sp1, sp1 | (!sp3 & !mycsp1) | (e2f4 & !mycsp1) | (e2f4 & !sp3) | (cebp & !mycsp1) | (!sp3 & cebp) | (e2f4 & cebp) | (!mycsp1 & nfya) | (!sp3 & nfya) | (e2f4 & nfya) | (cebp & nfya)
+hcgb, !oct | camp | sp1 | sp3 | hcgb
+sp3, (!sumo1 & !pias1) | (!pias1 & sp3) | (!sumo1 & sp3)
+bmp2k, 1
+bmp2, (!nanog & !sox2) | (bmp2k & !sox2) | (bmp2k & !nanog) | (!sox2 & bmp2) | (!nanog & bmp2) | (bmp2k & bmp2)
+hnf4a, 1
+bcat, 1
+cebp, (!e2f4 & !sp1) | (!sp1 & cebp) | (!e2f4 & cebp)
+foxo1a, 1
+lef1, (!nanog & !oct) | (!oct & lef1) | (!nanog & lef1)
+lef1bcat, 1
+mad, 1
+madmx, 1
+mx, 1
+myc, !tcf3 | e2f4 | prdm14 | lef1bcat | myc
+tcf3, 1
+mycmx, 1
+mycsp1, 1
+nfya, 1
+sall4, 1
+znf206, 1
+nanog, !gata6 | pbx1 | nanog | oct4sox2 | zic3 | klf4
+oct, !cdx2 | nanog | oct4sox2 | oct
+oct4sox2, 1
+sox2, 1
+zic3, 1
+klf4, 1
+foxd3, 1
+zfp42, 1
+gdf3, 1
