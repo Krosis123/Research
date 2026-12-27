@@ -1,14 +1,15 @@
 """Resource admission and terminal sampling for coherent recurrence circuits."""
 from importlib.util import find_spec
 
-import numpy as np
+from qiskit import ClassicalRegister
 
 from .backend_policy import worst_case_mps_bytes
+from .recurrence_sparse import sparse_sample, workspace_bytes
 from .ross.circuits import qiskit_counts
 from .sparse_statevector import MIB
 
 BACKENDS = ("auto", "dense", "sparse", "mps", "tensor")
-MAX_SPARSE_VISITS = 12_000_000
+MAX_SPARSE_VISITS = 1_500_000_000
 MAX_DENSE_VISITS = 256_000_000
 MAX_ELEMENTARY = 150_000
 MAX_MPS_WIRES = 20
@@ -17,18 +18,18 @@ MAX_TENSOR_WIRES = 22
 MAX_TENSOR_GATES = 2000
 
 
-def choose_backend(unitary, input_wires, memory_mib, requested, attempts, elementary_gates):
+def choose_backend(unitary, input_wires, memory_mib, requested, attempts, elementary_gates,
+                   campaign_native_gates):
     """Admit the largest configured attempt before executing any proposal."""
     width = unitary.num_qubits
     support = 1 << input_wires
-    # A conservative allowance for two Python dictionaries, contributions and sampling arrays.
     dense = 48 * (1 << width)
-    sparse = 512 * support
+    sparse = workspace_bytes(width, input_wires)
     mps = worst_case_mps_bytes(width)
     has_aer = find_spec("qiskit_aer") is not None
     has_tensor = find_spec("cupy") is not None and find_spec("cuquantum") is not None
     budget = memory_mib * MIB
-    visits = support * unitary.size() * attempts
+    visits = support * campaign_native_gates
     dense_visits = (1 << width) * elementary_gates * attempts
     dense_reason = (f'campaign bound {dense_visits:,} basis visits exceeds {MAX_DENSE_VISITS:,}'
                     if has_aer else 'requires Qiskit Aer')
@@ -54,68 +55,25 @@ def choose_backend(unitary, input_wires, memory_mib, requested, attempts, elemen
     return selected, decisions, visits
 
 
-def sparse_sample(circuit, support_limit, rng):
-    """Execute the recurrence gate set and draw one terminal Born sample."""
-    amplitudes = {0: 1.0 + 0.0j}
-    for item in circuit.data:
-        gate = item.operation
-        masks = [1 << circuit.find_bit(qubit).index for qubit in item.qubits]
-        target = masks[-1]
-        control = sum(masks[:-1])
-        if gate.name in ("x", "cx", "ccx"):
-            amplitudes = {
-                label ^ target if label & control == control else label: value
-                for label, value in amplitudes.items()
-            }
-        elif gate.name == "z":
-            amplitudes = {label: -value if label & target else value
-                          for label, value in amplitudes.items()}
-        elif gate.name in ("h", "ry", "cry"):
-            if gate.name == "h":
-                h = 1 / np.sqrt(2)
-                low, high = (h, h), (h, -h)
-            else:
-                half = float(gate.params[0]) / 2
-                c, s = np.cos(half), np.sin(half)
-                low, high = (c, -s), (s, c)
-            updated = {}
-            for label, value in amplitudes.items():
-                if label & control != control:
-                    updated[label] = updated.get(label, 0) + value
-                    continue
-                one = int(bool(label & target))
-                zero_label = label & ~target
-                updated[zero_label] = updated.get(zero_label, 0) + low[one] * value
-                one_label = zero_label | target
-                updated[one_label] = updated.get(one_label, 0) + high[one] * value
-            amplitudes = {label: value for label, value in updated.items() if value != 0}
-        else:
-            raise ValueError(f"Sparse recurrence execution does not support {gate.name}")
-        if len(amplitudes) > support_limit:
-            raise RuntimeError("Live sparse support exceeded the admitted recurrence bound")
-    # The circuit's global phase cancels in terminal probabilities.
-    labels = tuple(amplitudes)
-    weights = np.array([abs(value)**2 for value in amplitudes.values()])
-    norm = weights.sum()
-    if not np.isclose(norm, 1, rtol=0, atol=1e-9):
-        raise RuntimeError(f"Output sparse state lost normalization ({norm})")
-    return labels[int(rng.choice(len(labels), p=weights / norm))]
-
-
-def sample(circuit, backend, input_wires, memory_mib, rng):
+def sample(circuit, backend, input_wires, memory_mib, rng, readout):
+    """Sample the same selected quantum wires on every backend."""
+    stats = {}
     if backend == "sparse":
-        return sparse_sample(circuit, 1 << input_wires, rng)
+        full_label = sparse_sample(circuit, 1 << input_wires, rng, stats=stats)
+        mask = sum(1 << wire for wire in readout)
+        return full_label & mask, stats
     measured = circuit.copy()
-    measured.measure_all(add_bits=True)
+    measured.add_register(ClassicalRegister(len(readout), "witness"))
+    measured.measure(readout, range(len(readout)))
     seed = int(rng.integers(1, 1 << 31))
     if backend == "tensor":
         from .tensornet import tensornet_counts
 
-        counts, _ = tensornet_counts(measured, 1, seed=seed, max_memory_mb=memory_mib,
-                                    max_gates=MAX_ELEMENTARY + circuit.num_qubits + 1)
+        counts, stats = tensornet_counts(measured, 1, seed=seed, max_memory_mb=memory_mib,
+                                        max_gates=MAX_ELEMENTARY + len(readout))
     else:
         method = "matrix_product_state" if backend == "mps" else "statevector"
-        counts, _ = qiskit_counts(measured, 1, method=method, seed=seed, max_memory_mb=memory_mib,
-                                 max_gates=MAX_ELEMENTARY + circuit.num_qubits + 1,
-                                 mps_truncation_threshold=0.0)
-    return int(next(iter(counts)), 2)
+        counts, stats = qiskit_counts(measured, 1, method=method, seed=seed, max_memory_mb=memory_mib,
+                                     max_gates=MAX_ELEMENTARY + len(readout), mps_truncation_threshold=0.0)
+    label = int(next(iter(counts)), 2)
+    return sum(((label >> bit) & 1) << wire for bit, wire in enumerate(readout)), stats

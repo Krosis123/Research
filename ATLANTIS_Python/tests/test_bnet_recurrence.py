@@ -10,7 +10,7 @@ from qiskit.quantum_info import Statevector
 from atlantis.bnet import load_bnet
 from atlantis.bnet_cli import main
 from atlantis.quantum.bnet_recurrence import RecurrenceSettings, compile_recurrence, run_recurrence
-from atlantis.quantum.recurrence_backend import sparse_sample
+from atlantis.quantum.recurrence_sparse import sparse_sample
 
 
 def model(tmp_path, rules, **options):
@@ -26,7 +26,9 @@ def test_unknown_period_and_fixed_input(tmp_path, backend):
     network = model(tmp_path, "A, E & A & !B\nB, !A & !B\n", inputs={"E": 1})
     result = run_recurrence(network, RecurrenceSettings(3, distribution="zero", backend=backend))
     assert result["status"] == "verified_witness"
-    assert result["period"] == 2
+    assert result["period"] == result["quantum_period"] == 2
+    assert result["quantum_cycle"] == [[0, 1, 1], [0, 0, 1]]
+    assert result["terminal_measurement_bits"] == 10
     assert result["attractor"] == [[0, 0, 1], [0, 1, 1]]
     assert result["verification_steps"] == result["forward_transition_calls"] == 3
     assert result["inverse_transition_calls"] == 0
@@ -34,6 +36,7 @@ def test_unknown_period_and_fixed_input(tmp_path, backend):
     fixed = run_recurrence(network, RecurrenceSettings(3, period=1, backend=backend, attempts=16, seed=7))
     assert fixed["status"] == "verified_witness"
     assert fixed["attractor"] == [[1, 0, 1]]
+    assert fixed["quantum_period"] == 1
 
 
 def test_coherent_phase_and_transient_cutoff(tmp_path, monkeypatch):
@@ -73,11 +76,42 @@ def test_one_round_amplifies_an_unknown_period_mark(tmp_path):
     probability = []
     for rounds in (0, 1):
         output = Statevector.from_instruction(circuit.attempt(rounds)).probabilities()
-        probability.append(sum(value for i, value in enumerate(output) if i & (1 << circuit.flags[0])))
+        probability.append(sum(value for i, value in enumerate(output) if circuit.measured_period(i)))
     np.testing.assert_allclose(probability, [0.25, 1], atol=1e-12)
     sample = sparse_sample(circuit.attempt(1), 4, np.random.default_rng(1))
-    assert sample & (1 << circuit.flags[0])
+    assert circuit.measured_period(sample) == 1
     assert sample & 3 == 0
+
+
+def test_binary_period_uses_smallest_matching_lag(tmp_path):
+    network = model(tmp_path, "A, A\nB, !B\n")
+    for period, expected in ((None, 2), (2, 2), (4, 0)):
+        circuit = compile_recurrence(network, RecurrenceSettings(4, period=period, distribution="zero"))
+        label = sparse_sample(circuit.attempt(0), 4, np.random.default_rng(0))
+        assert circuit.measured_period(label) == expected
+        assert all((label >> flag) & 1 == 0 for flag in circuit.flags)
+
+
+def test_packed_sparse_high_wire_and_mixing_boundary():
+    from qiskit import QuantumCircuit
+
+    circuit = QuantumCircuit(77)
+    circuit.h(0)
+    circuit.cx(0, 76)
+    circuit.z(76)
+    circuit.cx(0, 76)
+    circuit.h(0)
+    circuit.cx(0, 76)
+    stats = {}
+    label = sparse_sample(circuit, 2, np.random.default_rng(1), stats=stats)
+    assert label == (1 << 76) | 1
+    assert stats["peak_live_entries"] == 2
+    assert stats["support_visits"] >= 7
+    with pytest.raises(RuntimeError, match="nonzero workspace"):
+        invalid = QuantumCircuit(77)
+        invalid.x(76)
+        invalid.h(0)
+        sparse_sample(invalid, 2, np.random.default_rng(1))
 
 
 def test_legal_threshold_superposition_and_closure(tmp_path):

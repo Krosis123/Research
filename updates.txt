@@ -43,3 +43,9 @@ Solution-independent coherent BNET discovery
 - Validated small unmodified BNETs, exact threshold preparation, transient and cyclic witnesses, and CPU dense, sparse and MPS sampling. No GUI or existing GPU executor changes.
 - Planned the full 15-variable synchronous yeast projection with all 32,768 starts and no additional clamps. At horizon three the 77-wire workload failed backend admission under the configured limits, so no yeast simulation was run.
 - See docs/coherent-bnet-discovery-checkpoint.md for the matched resource accounting and remaining limitations.
+
+Unrestricted coherent yeast witness
+- Added a measured binary period word and orbit decoding from measured history. Source-rule replay only verifies the measured witness.
+- Replaced the sparse dictionary hot path with packed multiword gate propagation and clean-boundary mixing. The admission estimate now charges the total BBHT call budget across the campaign.
+- Executed the archived 15-variable synchronous projection over all 32,768 starts with horizon three and no extra clamps or supplied period. The first bounded campaign returned no witness. The second returned and verified the period-one state 100000000000110 on the 79-wire circuit.
+- Recorded both campaigns, all forward and inverse updates, terminal extraction, the resource profiles and the simulator limits in docs/coherent-bnet-discovery-checkpoint.md. Thirty-nine targeted tests passed.
