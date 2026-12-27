@@ -55,3 +55,6 @@ Coherent exclusion and progressive full-domain discovery
 - On all 32,768 starts of the original 15-variable yeast projection, recovered two distinct attractors by cutoff four and another by cutoff six. Cutoff 12 ran with all five orbit phases excluded and exhausted its search budget. The cutoff-eight exclusion campaign and the cutoff-16 circuit failed separate work and gate guards.
 - Reused exact adaptive rule lowering for the unmodified 16-variable Case Study 2a BNET. Two cutoff-two coherent attempts covered the full 65,536-label preparation and returned no witness. The 52-variable BNET remained outside input admission.
 - Recorded per-stage gates, depth, queries, memory, and runtime in docs/coherent-bnet-discovery-checkpoint.md. No completeness or advantage claim.
+
+Full-domain benchmark handoff
+- Preserved the new unrestricted benchmark CSV, plot, worker and recorded tensor admission failures before switching to sampled-domain discovery.

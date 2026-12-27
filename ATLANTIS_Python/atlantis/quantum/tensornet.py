@@ -24,7 +24,7 @@ def terminal_measurements(circuit):
 
 def tensornet_counts(qc, shots, *, method='statevector', seed=0, max_depth=200000,
                      max_gates=500000, max_memory_mb=1024, noise_probability=0, precision='double',
-                     mps=False, mps_max_bond_dimension=None, mps_truncation_threshold=0):
+                     mps=False, mps_max_bond_dimension=None, mps_truncation_threshold=0, mps_exact=False):
     if method != 'statevector' or noise_probability:
         raise ValueError('cuTensorNet executor supports ideal quantum circuits')
     if not 1 <= max_memory_mb <= 4096:
@@ -46,6 +46,13 @@ def tensornet_counts(qc, shots, *, method='statevector', seed=0, max_depth=20000
     unitary, modes = terminal_measurements(compiled)
     if mps and unitary.num_qubits < 2:
         raise ValueError('cuTensorNet MPS requires at least two qubits')
+    if mps_exact:
+        if not mps or mps_truncation_threshold:
+            raise ValueError("Untruncated MPS requires zero discarded-weight cutoff")
+        if mps_max_bond_dimension is not None and mps_max_bond_dimension < 1 << (unitary.num_qubits//2):
+            raise ValueError("Explicit exact MPS extent must cover the full Schmidt-rank bound")
+    cutoffs = dict(abs_cutoff=0, rel_cutoff=0, discarded_weight_cutoff=0) if mps_exact else dict(
+        discarded_weight_cutoff=mps_truncation_threshold or None)
     config = (MPSConfig(max_extent=mps_max_bond_dimension,
                         discarded_weight_cutoff=mps_truncation_threshold or None,
                         mpo_application='exact') if mps else TNConfig())

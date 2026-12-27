@@ -1,6 +1,7 @@
 """Bounded coherent recurrence discovery from a supplied Boolean model."""
 from dataclasses import dataclass, replace
 from math import asin, ceil, sqrt
+from time import perf_counter
 
 import numpy as np
 from qiskit import QuantumCircuit, transpile
@@ -343,7 +344,7 @@ def compile_recurrence(network, settings, *, reserve_exclusion=False):
 def gate_profile(circuit):
     lowered = transpile(circuit, basis_gates=["u", "cx"], optimization_level=0)
     return dict(gates=lowered.size(), depth=lowered.depth(), cx=lowered.count_ops().get("cx", 0),
-                native_gates=circuit.size())
+                native_gates=circuit.size(), toffolis=circuit.count_ops().get("ccx", 0))
 
 
 def plan_recurrence(network, settings, *, reserve_exclusion=False):
@@ -425,11 +426,15 @@ def execute_stage(network, settings, circuits, plan, rng):
     outcome = {}
     profiles = {}
     simulation = []
+    compilation_s = 0.
 
     def measure(attempt):
+        nonlocal compilation_s
+        started = perf_counter()
         circuit = circuits.attempt(attempt.depth)
         if attempt.depth not in profiles:
             profiles[attempt.depth] = gate_profile(circuit)
+        compilation_s += perf_counter()-started
         label, stats = sample(circuit, plan["backend"], len(circuits.dynamic), settings.memory_mib, rng, circuits.readout)
         simulation.append(stats)
         period = circuits.measured_period(label)
@@ -446,9 +451,15 @@ def execute_stage(network, settings, circuits, plan, rng):
     attempts = controller["attempts"]
     for row in attempts:
         row["marked_by_circuit"] = row.pop("verified")
+    verify_started = perf_counter()
     witness = (verify_witness(network, circuits, outcome["label"], outcome["period"])
                if controller["success"] else None)
     return dict(plan=plan, attempts=attempts, phase_oracle_calls=controller["oracle_calls"], simulation=simulation,
+                compilation_seconds=compilation_s+sum(row.get("transpilation_s", 0) for row in simulation),
+                simulation_seconds=sum(row.get("execution_s", row.get("seconds", 0)) for row in simulation),
+                verification_seconds=perf_counter()-verify_started if witness is not None else 0.,
+                executed_gate_profiles=profiles,
+                toffoli_total=sum(profiles[row["depth"]]["toffolis"] for row in attempts),
                 elementary_gate_equivalent_total=sum(profiles[row["depth"]]["gates"] for row in attempts),
                 executed_depth_by_rounds={depth: profile["depth"] for depth, profile in profiles.items()},
                 witness=witness)
@@ -477,7 +488,9 @@ def run_recurrence_series(network, schedule):
 
 
 def _run_recurrence(network, settings, observed, *, planning=False):
+    started = perf_counter()
     base, plan = plan_recurrence(network, settings, reserve_exclusion=bool(observed))
+    planning_s = perf_counter()-started
     if planning:
         return plan
     if plan["backend"] is None:
@@ -494,8 +507,12 @@ def _run_recurrence(network, settings, observed, *, planning=False):
         residual = replace(settings, attempts=attempts_left, oracle_budget=calls_left)
         if observed:
             try:
-                circuits = base.with_exclusions(observed)
-                stage_plan = plan_stage(network, residual, circuits, sparse_left)
+                plan_started = perf_counter()
+                try:
+                    circuits = base.with_exclusions(observed)
+                    stage_plan = plan_stage(network, residual, circuits, sparse_left)
+                finally:
+                    planning_s += perf_counter()-plan_started
             except RecurrenceResourceLimit as error:
                 stop = "resource_limit"
                 limitation = str(error)
@@ -540,6 +557,10 @@ def _run_recurrence(network, settings, observed, *, planning=False):
                   simulation=[row for stage in stages for row in stage["simulation"]],
                   forward_transition_calls=steps*(queries+len(attempts)), inverse_transition_calls=steps*queries,
                   verification_steps=sum(item["verification_steps"] for item in witnesses),
+                  compilation_seconds=planning_s+sum(stage["compilation_seconds"] for stage in stages),
+                  simulation_seconds=sum(stage["simulation_seconds"] for stage in stages),
+                  verification_seconds=sum(stage["verification_seconds"] for stage in stages),
+                  toffoli_total=sum(stage["toffoli_total"] for stage in stages),
                   elementary_gate_equivalent_total=sum(stage["elementary_gate_equivalent_total"] for stage in stages),
                   max_executed_depth=max((max(stage["executed_depth_by_rounds"].values(), default=0)
                                           for stage in stages), default=0))
@@ -553,4 +574,5 @@ def _run_recurrence(network, settings, observed, *, planning=False):
         result["resource_limitation"] = limitation
     if blocked_stage_plan is not None:
         result["blocked_stage_plan"] = blocked_stage_plan
+    result["end_to_end_seconds"] = perf_counter()-started
     return result
