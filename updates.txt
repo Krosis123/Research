@@ -49,3 +49,9 @@ Unrestricted coherent yeast witness
 - Replaced the sparse dictionary hot path with packed multiword gate propagation and clean-boundary mixing. The admission estimate now charges the total BBHT call budget across the campaign.
 - Executed the archived 15-variable synchronous projection over all 32,768 starts with horizon three and no extra clamps or supplied period. The first bounded campaign returned no witness. The second returned and verified the period-one state 100000000000110 on the 79-wire circuit.
 - Recorded both campaigns, all forward and inverse updates, terminal extraction, the resource profiles and the simulator limits in docs/coherent-bnet-discovery-checkpoint.md. Thirty-nine targeted tests passed.
+
+Coherent exclusion and progressive full-domain discovery
+- Added distinct-witness search and reversible terminal membership exclusion using only previously quantum-measured and independently verified orbit phases. Increasing cutoffs carry those phases in process with the same initial law.
+- On all 32,768 starts of the original 15-variable yeast projection, recovered two distinct attractors by cutoff four and another by cutoff six. Cutoff 12 ran with all five orbit phases excluded and exhausted its search budget. The cutoff-eight exclusion campaign and the cutoff-16 circuit failed separate work and gate guards.
+- Reused exact adaptive rule lowering for the unmodified 16-variable Case Study 2a BNET. Two cutoff-two coherent attempts covered the full 65,536-label preparation and returned no witness. The 52-variable BNET remained outside input admission.
+- Recorded per-stage gates, depth, queries, memory, and runtime in docs/coherent-bnet-discovery-checkpoint.md. No completeness or advantage claim.

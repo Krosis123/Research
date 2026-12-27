@@ -12,7 +12,8 @@ class Attempt:
     oracle_calls: int
 
 
-def adaptive_search(method, wires, measure, verify, rng, *, call_budget=80, attempt_budget=12):
+def adaptive_search(method, wires, measure, verify, rng, *, call_budget=80, attempt_budget=12,
+                    continue_at_zero=False):
     """Use only the domain size, budgets, sampled candidates and their verification."""
     if method not in ("bbht", "fixed-point") or not 1 <= wires <= 24:
         raise ValueError("Choose an adaptive method and 1 to 24 search wires")
@@ -36,7 +37,7 @@ def adaptive_search(method, wires, measure, verify, rng, *, call_budget=80, atte
         found = bool(verify(label))
         calls += attempt.oracle_calls
         history.append(dict(depth=attempt.depth, oracle_calls=attempt.oracle_calls, label=label, verified=found))
-        if found or calls == call_budget:
+        if found or (calls == call_budget and not continue_at_zero):
             break
     return dict(success=bool(history and history[-1]["verified"]), oracle_calls=calls,
                 verifications=len(history), attempts=history)

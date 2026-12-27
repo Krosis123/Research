@@ -9,7 +9,9 @@ from qiskit.quantum_info import Statevector
 
 from atlantis.bnet import load_bnet
 from atlantis.bnet_cli import main
-from atlantis.quantum.bnet_recurrence import RecurrenceSettings, compile_recurrence, run_recurrence
+from atlantis.quantum.bnet_recurrence import (
+    RecurrenceSettings, compile_recurrence, run_recurrence, run_recurrence_series,
+)
 from atlantis.quantum.recurrence_sparse import sparse_sample
 
 
@@ -142,3 +144,65 @@ def test_cli_and_resource_report(tmp_path, capsys):
     assert plan["prepared_labels"] == 256
     with pytest.raises(ValueError, match="No coherent simulation backend"):
         run_recurrence(network, RecurrenceSettings(2, backend="dense", memory_mib=1))
+
+
+def test_multiple_targets_use_only_measured_unique_cycles(tmp_path, monkeypatch):
+    network = model(tmp_path, "A, A & !B\nB, !A & !B\n")
+    original = type(network).step
+    replays = []
+
+    def verify_only(self, rows):
+        replays.append(len(rows))
+        return original(self, rows)
+
+    monkeypatch.setattr(type(network), "step", verify_only)
+    result = run_recurrence(network, RecurrenceSettings(3, targets=3, attempts=8, oracle_budget=0,
+                                                       backend="sparse", seed=42))
+    assert result["status"] == "partial_witnesses"
+    assert result["stop_reason"] == "search_budget"
+    assert [stage["excluded_orbit_states"] for stage in result["stages"]] == [0, 2, 3]
+    assert {item["quantum_period"] for item in result["witnesses"]} == {1, 2}
+    assert replays == [3, 3]
+    assert len(result["attempts"]) == 8
+    assert result["forward_transition_calls"] == 24
+    assert result["inverse_transition_calls"] == 0
+
+
+def test_exclusion_marks_terminal_cycle_not_start_or_rotation(tmp_path):
+    network = model(tmp_path, "A, A & !B\nB, !A & !B\n")
+    measured = run_recurrence(network, RecurrenceSettings(3, distribution="zero", backend="sparse"))
+    base = compile_recurrence(network, RecurrenceSettings(3, targets=2))
+    stage = base.with_exclusions(measured["quantum_cycle"])
+    vector = Statevector.from_instruction(stage.initial.compose(stage.oracle)).data
+    # Only the undiscovered fixed point remains marked. Both phases and their transient start are excluded.
+    np.testing.assert_allclose(vector[:4], [0.5, -0.5, 0.5, 0.5], atol=1e-12)
+    assert np.count_nonzero(np.abs(vector[4:]) > 1e-12) == 0
+    measured = sparse_sample(stage.attempt(1), 4, np.random.default_rng(1))
+    assert stage.measured_period(measured) == 1
+    assert measured & 3 == 1
+
+
+def test_progressive_cutoffs_carry_only_measured_orbits(tmp_path):
+    network = model(tmp_path, "A, A & !B\nB, !A & !B\n")
+    schedule = [RecurrenceSettings(h, backend="sparse", attempts=8, seed=42) for h in (2, 3)]
+    first, second = run_recurrence_series(network, schedule)
+    assert first["status"] == second["status"] == "verified_witness"
+    assert first["preexisting_excluded_orbit_states"] == 0
+    assert second["preexisting_excluded_orbit_states"] == first["quantum_period"]
+    assert {first["quantum_period"], second["quantum_period"]} == {1, 2}
+    assert first["prepared_labels"] == second["prepared_labels"] == 4
+    with pytest.raises(ValueError, match="increasing unknown-period horizons"):
+        run_recurrence_series(network, schedule[::-1])
+
+
+def test_anf_budget_falls_through_to_an_exact_reversible_writer(tmp_path, monkeypatch):
+    network = model(tmp_path, "A, !A\n")
+
+    def exceed_budget(*args, **kwargs):
+        raise ValueError("Symbolic ANF product budget exceeded")
+
+    monkeypatch.setattr(type(network.rules[0]), "anf", exceed_budget)
+    result = run_recurrence(network, RecurrenceSettings(2, backend="sparse"))
+    assert result["rule_synthesis"] == "adaptive_reversible"
+    assert result["quantum_period"] == 2
+    assert result["attractor"] == [[0], [1]]

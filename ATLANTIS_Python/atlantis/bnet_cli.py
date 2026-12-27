@@ -22,7 +22,7 @@ def configuration(path):
 def recurrence_main(argv):
     parser = argparse.ArgumentParser(
         prog="atlantis-bnet recurrence",
-        description="Find one verified attractor reached from a legal start within a coherent cutoff.",
+        description="Find distinct verified attractors reached within a coherent cutoff.",
     )
     try:
         from .quantum.bnet_recurrence import RecurrenceSettings, run_recurrence
@@ -36,7 +36,8 @@ def recurrence_main(argv):
     parser.add_argument("--distribution", choices=("uniform", "zero", "boolean", "threshold"), default="uniform")
     parser.add_argument("--backend", choices=BACKENDS, default="auto")
     parser.add_argument("--memory-mib", type=int, default=128)
-    parser.add_argument("--attempts", type=int, default=8)
+    parser.add_argument("--targets", type=int, default=1, help="Stop after this many distinct witnesses")
+    parser.add_argument("--attempts", type=int, default=8, help="Total attempt budget across all witnesses")
     parser.add_argument("--oracle-budget", type=int, default=8)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--plan", action="store_true", help="Compile and estimate without simulating")

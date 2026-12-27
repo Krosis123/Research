@@ -19,7 +19,7 @@ MAX_TENSOR_GATES = 2000
 
 
 def choose_backend(unitary, input_wires, memory_mib, requested, attempts, elementary_gates,
-                   campaign_native_gates):
+                   campaign_native_gates, *, sparse_budget=MAX_SPARSE_VISITS):
     """Admit the largest configured attempt before executing any proposal."""
     width = unitary.num_qubits
     support = 1 << input_wires
@@ -35,8 +35,8 @@ def choose_backend(unitary, input_wires, memory_mib, requested, attempts, elemen
                     if has_aer else 'requires Qiskit Aer')
     estimates = {
         "dense": (dense, has_aer and dense_visits <= MAX_DENSE_VISITS, dense_reason),
-        "sparse": (sparse, visits <= MAX_SPARSE_VISITS,
-                   f"campaign bound {visits:,} support visits exceeds {MAX_SPARSE_VISITS:,}"),
+        "sparse": (sparse, visits <= sparse_budget,
+                   f"campaign bound {visits:,} support visits exceeds {sparse_budget:,}"),
         "mps": (mps, has_aer and width <= MAX_MPS_WIRES and elementary_gates*attempts <= MAX_MPS_CAMPAIGN_GATES,
                 f"requires Aer and at most {MAX_MPS_WIRES} wires and "
                 f"{MAX_MPS_CAMPAIGN_GATES:,} elementary gates across the campaign"),

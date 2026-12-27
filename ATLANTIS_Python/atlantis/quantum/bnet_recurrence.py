@@ -14,7 +14,11 @@ from .recurrence_backend import BACKENDS, MAX_ELEMENTARY, MAX_SPARSE_VISITS, cho
 
 MAX_INPUTS = 24
 MAX_HORIZON = 16
-MAX_WIRES = 256
+MAX_WIRES = 384
+
+
+class RecurrenceResourceLimit(ValueError):
+    """A coherent workload exceeded construction or backend admission limits."""
 
 
 @dataclass(frozen=True)
@@ -27,6 +31,7 @@ class RecurrenceSettings:
     attempts: int = 8
     oracle_budget: int = 8
     seed: int = 42
+    targets: int = 1
 
 
 def toggle(circuit, controls, target, scratch):
@@ -63,10 +68,10 @@ def phase_all(circuit, controls, target, scratch):
     toggle(circuit, controls, target, scratch)
 
 
-def encode_period(circuit, flags, lags, period_wires, selector, scratch, exact):
+def encode_period(circuit, flags, lags, period_wires, selector, scratch, exact, excluded=()):
     """Write the smallest marked lag, or the requested exact period, into a binary register."""
     for i, lag in enumerate(lags[:1] if exact else lags):
-        absent = flags[1:] if exact else flags[:i]
+        absent = (flags[1:] if exact else flags[:i]) + excluded
         controls = (flags[i], *absent)
         if absent:
             circuit.x(absent)
@@ -156,15 +161,22 @@ def prepare(network, dynamic, groups, width, distribution):
 @dataclass
 class RecurrenceCircuit:
     initial: QuantumCircuit
-    oracle: QuantumCircuit
+    oracle: QuantumCircuit | None
     diffuser: QuantumCircuit
-    witness: QuantumCircuit
+    witness: QuantumCircuit | None
     history: tuple
     flags: tuple
     lags: tuple
     period_wires: tuple
     dynamic: tuple
     cardinality: int
+    evolve: QuantumCircuit
+    equality: QuantumCircuit
+    selector: int
+    scratch: tuple
+    exact: bool
+    exclusion: int | None
+    rule_synthesis: str
 
     @property
     def readout(self):
@@ -173,6 +185,50 @@ class RecurrenceCircuit:
 
     def measured_period(self, label):
         return sum(((label >> wire) & 1) << bit for bit, wire in enumerate(self.period_wires))
+
+    def with_exclusions(self, observed):
+        """Build the next stage from measured, independently verified orbit phases."""
+        if not observed:
+            return self
+        if self.exclusion is None:
+            raise ValueError("This circuit does not reserve a coherent exclusion flag")
+        membership = self.equality.copy_empty_like()
+        terminal = self.history[-1]
+        patterns = sorted({tuple(row[i] for i in self.dynamic) for row in observed})
+        for pattern in patterns:
+            zeros = tuple(q for q, bit in zip(terminal, pattern, strict=True) if not bit)
+            if zeros:
+                membership.x(zeros)
+            toggle(membership, terminal, self.exclusion, self.scratch)
+            if zeros:
+                membership.x(zeros)
+        return self.build_predicates(membership)
+
+    def build_predicates(self, membership=None):
+        recurrence = self.evolve.compose(self.equality)
+        excluded = () if membership is None else (self.exclusion,)
+        if membership is not None:
+            recurrence.compose(membership, inplace=True)
+        oracle = recurrence.copy()
+        inverted = (self.flags if not self.exact else self.flags[1:]) + excluded
+        if inverted:
+            oracle.x(inverted)
+        if not self.exact:
+            if excluded:
+                phase_all(oracle, excluded, self.selector, self.scratch)
+            else:
+                oracle.global_phase += np.pi
+        phase_all(oracle, self.flags + excluded, self.selector, self.scratch)
+        if inverted:
+            oracle.x(inverted)
+        oracle.compose(recurrence.inverse(), inplace=True)
+        witness = recurrence.copy()
+        encode_period(witness, self.flags, self.lags, self.period_wires,
+                      self.selector, self.scratch, self.exact, excluded)
+        if membership is not None:
+            witness.compose(membership.inverse(), inplace=True)
+        witness.compose(self.equality.inverse(), inplace=True)
+        return replace(self, oracle=oracle, witness=witness)
 
     def attempt(self, rounds):
         circuit = self.initial.copy()
@@ -183,7 +239,7 @@ class RecurrenceCircuit:
         return circuit
 
 
-def compile_recurrence(network, settings):
+def compile_recurrence(network, settings, *, reserve_exclusion=False):
     horizon, period = settings.horizon, settings.period
     if type(horizon) is not int or not 1 <= horizon <= MAX_HORIZON:
         raise ValueError(f"Coherent recurrence admits horizons 1 through {MAX_HORIZON}")
@@ -206,24 +262,45 @@ def compile_recurrence(network, settings):
         raise ValueError("Threshold sampling requires a declared encoding")
     dynamic = tuple(i for i, name in enumerate(network.names) if name not in network.clamped)
     n = len(dynamic)
-    if n > MAX_INPUTS or (horizon+1)*n > MAX_WIRES:
-        raise ValueError(f"Full history admits at most {MAX_INPUTS} dynamic bits and {MAX_WIRES} wires")
+    if n > MAX_INPUTS:
+        raise RecurrenceResourceLimit(f"Model has {n} dynamic bits, above the {MAX_INPUTS}-bit coherent input limit")
+    if (horizon+1)*n > MAX_WIRES:
+        raise RecurrenceResourceLimit(f"History alone needs {(horizon+1)*n} wires, above {MAX_WIRES}")
     validate_threshold_closure(network, groups)
     # The existing binary writer sees the identical update equations. The domain is prepared separately.
     metadata = {key: value for key, value in network.metadata.items() if key != "threshold_groups"}
-    writer = compile_evolution(replace(network, metadata=metadata), 1) if n else None
+    writer = None
+    synthesis = "identity"
+    if n:
+        binary = replace(network, metadata=metadata)
+        try:
+            writer = compile_evolution(binary, 1)
+            synthesis = "shared_anf"
+        except ValueError as error:
+            if "budget" not in str(error).lower() and "requires" not in str(error).lower():
+                raise
+            try:
+                # At one tick this reuses the exact adaptive rule compiler, without a history checkpoint.
+                writer = compile_evolution(binary, 1, method="checkpoint")
+                synthesis = "adaptive_reversible"
+            except ValueError as adaptive_error:
+                raise RecurrenceResourceLimit(
+                    f"No one-step reversible writer admitted: shared: {error}; adaptive: {adaptive_error}"
+                ) from adaptive_error
     history = tuple(tuple(range(t*n, (t+1)*n)) for t in range(horizon+1))
     lags = tuple(range(1, horizon+1)) if period is None else (period, *maximal_divisors(period))
     first_flag = (horizon+1)*n
     flags = tuple(range(first_flag, first_flag+len(lags)))
     phase = flags[-1]+1
-    writer_scratch = tuple(range(phase+1, phase+1+(writer.scratch if writer else 0)))
-    first_scratch = phase+1+len(writer_scratch)
-    first_period = first_scratch+max(0, n-2, len(flags)-2)
+    exclusion = phase+1 if settings.targets > 1 or reserve_exclusion else None
+    first_writer_scratch = phase+1+int(exclusion is not None)
+    first_scratch = first_writer_scratch+(writer.scratch if writer else 0)
+    writer_scratch = tuple(range(first_writer_scratch, first_scratch))
+    first_period = first_scratch+max(0, n-2, len(flags)+int(exclusion is not None)-2)
     period_wires = tuple(range(first_period, first_period+horizon.bit_length()))
     width = period_wires[-1]+1
     if width > MAX_WIRES:
-        raise ValueError(f"Coherent recurrence requires {width} logical wires, above {MAX_WIRES}")
+        raise RecurrenceResourceLimit(f"Coherent recurrence requires {width} logical wires, above {MAX_WIRES}")
     scratch = tuple(range(first_scratch, first_period))
 
     evolve = QuantumCircuit(width)
@@ -236,7 +313,7 @@ def compile_recurrence(network, settings):
         # Check the full expanded writer cost before materializing H copies.
         writer_cost = sum(max(1, 2*(len(item.qubits)-1)-3) for item in writer.circuit.data)
         if horizon*writer_cost > MAX_GATES:
-            raise ValueError("Full-history writer exceeds the native gate budget")
+            raise RecurrenceResourceLimit("Full-history writer exceeds the native gate budget")
         for previous, following in zip(history[:-1], history[1:], strict=True):
             mapping = workspace | {q: previous[i] for q, i in inputs.items()}
             mapping.update({q: following[i] for q, i in outputs.items()})
@@ -249,21 +326,6 @@ def compile_recurrence(network, settings):
     equality = QuantumCircuit(width)
     for lag, flag in zip(lags, flags, strict=True):
         compare(equality, history[-1], history[horizon-lag], flag, scratch)
-    recurrence = evolve.compose(equality)
-    oracle = recurrence.copy()
-    inverted = flags if period is None else flags[1:]
-    if inverted:
-        oracle.x(inverted)
-    phase_all(oracle, flags, phase, scratch)
-    if inverted:
-        oracle.x(inverted)
-    if period is None:
-        oracle.global_phase += np.pi
-    oracle.compose(recurrence.inverse(), inplace=True)
-    witness = recurrence.copy()
-    encode_period(witness, flags, lags, period_wires, phase, scratch, period is not None)
-    witness.compose(equality.inverse(), inplace=True)
-
     initial, cardinality = prepare(network, dynamic, groups, width, settings.distribution)
     diffuser = initial.inverse()
     if history[0]:
@@ -273,7 +335,9 @@ def compile_recurrence(network, settings):
         diffuser.x(history[0])
     diffuser.compose(initial, inplace=True)
     diffuser.global_phase += np.pi
-    return RecurrenceCircuit(initial, oracle, diffuser, witness, history, flags, lags, period_wires, dynamic, cardinality)
+    base = RecurrenceCircuit(initial, None, diffuser, None, history, flags, lags, period_wires,
+                             dynamic, cardinality, evolve, equality, phase, scratch, period is not None, exclusion, synthesis)
+    return base.build_predicates()
 
 
 def gate_profile(circuit):
@@ -282,12 +346,16 @@ def gate_profile(circuit):
                 native_gates=circuit.size())
 
 
-def plan_recurrence(network, settings):
+def plan_recurrence(network, settings, *, reserve_exclusion=False):
     if (settings.backend not in BACKENDS or not 1 <= settings.memory_mib <= 4096
             or not 1 <= settings.attempts <= 32 or not 0 <= settings.oracle_budget <= 64
-            or not 0 <= settings.seed < 1 << 32):
+            or not 0 <= settings.seed < 1 << 32 or not 1 <= settings.targets <= 16):
         raise ValueError("Use a supported backend, 1–4096 MiB, 1–32 attempts and 0–64 oracle calls")
-    circuits = compile_recurrence(network, settings)
+    circuits = compile_recurrence(network, settings, reserve_exclusion=reserve_exclusion)
+    return circuits, plan_stage(network, settings, circuits, MAX_SPARSE_VISITS)
+
+
+def plan_stage(network, settings, circuits, sparse_budget):
     input_wires = len(circuits.dynamic)
     search_wires = max(1, input_wires)
     window = 1.
@@ -302,20 +370,21 @@ def plan_recurrence(network, settings):
     worst_size = per_attempt+rounds*per_round
     campaign_gates = settings.attempts*per_attempt+call_bound*per_round
     if worst_size > MAX_GATES:
-        raise ValueError(f"Largest attempt would contain {worst_size:,} native gates, above {MAX_GATES:,}")
+        raise RecurrenceResourceLimit(f"Largest attempt would contain {worst_size:,} native gates, above {MAX_GATES:,}")
     worst = circuits.attempt(rounds)
     resources = gate_profile(worst)
     if resources["gates"] > MAX_ELEMENTARY:
-        raise ValueError(f"Largest attempt exceeds {MAX_ELEMENTARY:,} elementary gates")
+        raise RecurrenceResourceLimit(f"Largest attempt has {resources['gates']:,} elementary gates, above {MAX_ELEMENTARY:,}")
     selected, decisions, visits = choose_backend(
         worst, input_wires, settings.memory_mib, settings.backend, settings.attempts, resources["gates"],
-        campaign_gates,
+        campaign_gates, sparse_budget=sparse_budget,
     )
     steps = settings.horizon if input_wires else 0
-    plan = dict(task="find_one_bounded_recurrence_witness", source=network.metadata.get("source"),
+    task = "find_one_bounded_recurrence_witness" if settings.targets == 1 else "find_distinct_bounded_recurrence_witnesses"
+    plan = dict(task=task, target_attractors=settings.targets, source=network.metadata.get("source"),
                 names=network.names, fixed_inputs=network.clamped, horizon=settings.horizon,
                 requested_period=settings.period, distribution=settings.distribution,
-                prepared_labels=circuits.cardinality, dynamic_bits=input_wires,
+                prepared_labels=circuits.cardinality, dynamic_bits=input_wires, rule_synthesis=circuits.rule_synthesis,
                 threshold_closure="proved" if network.metadata.get("threshold_groups") else "not_required",
                 logical_wires=worst.num_qubits, terminal_measurement_bits=len(circuits.readout),
                 quantum_period_bits=len(circuits.period_wires),
@@ -327,35 +396,42 @@ def plan_recurrence(network, settings):
                 sparse_campaign_support_visits_bound=visits, backend=selected, backends=decisions,
                 transition_calls_per_oracle={"forward": steps, "inverse": steps},
                 transition_calls_per_witness=steps)
-    return circuits, plan
+    return plan
 
 
-def run_recurrence(network, settings, *, planning=False):
-    circuits, plan = plan_recurrence(network, settings)
-    if planning:
-        return plan
-    backend = plan["backend"]
-    if backend is None:
-        allowed = BACKENDS[1:] if settings.backend == "auto" else (settings.backend,)
-        reasons = "; ".join(f"{key}: {plan['backends'][key]['reason']}" for key in allowed)
-        raise ValueError(f"No coherent simulation backend admitted this workload ({reasons})")
+def backend_rejection(plan, requested):
+    candidates = BACKENDS[1:] if requested == "auto" else (requested,)
+    reasons = "; ".join(f"{key}: {plan['backends'][key]['reason']}" for key in candidates)
+    return f"No coherent simulation backend admitted this workload ({reasons})"
 
-    rng = np.random.default_rng(settings.seed)
+
+def verify_witness(network, circuits, label, period):
+    row = [network.clamped.get(name, 0) for name in network.names]
+    trajectory = [row.copy() for _ in circuits.history]
+    for state, wires in zip(trajectory, circuits.history, strict=True):
+        for i, q in zip(circuits.dynamic, wires, strict=True):
+            state[i] = (label >> q) & 1
+    cycle = trajectory[-period-1:-1]
+    # The measured history and period specify the orbit before replay.
+    expected = network.step(np.asarray(trajectory[:-1], dtype=np.uint8))
+    if expected.tolist() != trajectory[1:] or trajectory[-1] != cycle[0] or len(set(map(tuple, cycle))) != period:
+        raise RuntimeError("Independent source-rule replay rejected the measured recurrence witness")
+    first = min(range(period), key=cycle.__getitem__)
+    return dict(initial_state=trajectory[0], trajectory=trajectory, quantum_period=period, quantum_cycle=cycle,
+                attractor=cycle[first:]+cycle[:first], period=period, verification_steps=len(trajectory)-1)
+
+
+def execute_stage(network, settings, circuits, plan, rng):
     outcome = {}
     profiles = {}
     simulation = []
-    sparse_visits = 0
 
     def measure(attempt):
-        nonlocal sparse_visits
         circuit = circuits.attempt(attempt.depth)
         if attempt.depth not in profiles:
             profiles[attempt.depth] = gate_profile(circuit)
-        label, stats = sample(circuit, backend, len(circuits.dynamic), settings.memory_mib, rng, circuits.readout)
+        label, stats = sample(circuit, plan["backend"], len(circuits.dynamic), settings.memory_mib, rng, circuits.readout)
         simulation.append(stats)
-        sparse_visits += stats.get("support_visits", 0)
-        if sparse_visits > MAX_SPARSE_VISITS:
-            raise RuntimeError("Sparse execution exceeded its admitted campaign work limit")
         period = circuits.measured_period(label)
         if period > settings.horizon or (settings.period is not None and period not in (0, settings.period)):
             raise RuntimeError(f"Invalid quantum period readout: {period}")
@@ -365,33 +441,116 @@ def run_recurrence(network, settings, *, planning=False):
     controller = adaptive_search(
         "bbht", max(1, len(circuits.dynamic)), measure, lambda _: outcome["period"] != 0, rng,
         call_budget=settings.oracle_budget if circuits.cardinality > 1 else 0,
-        attempt_budget=settings.attempts,
+        attempt_budget=settings.attempts, continue_at_zero=circuits.exclusion is not None,
     )
     attempts = controller["attempts"]
     for row in attempts:
         row["marked_by_circuit"] = row.pop("verified")
-    queries = controller["oracle_calls"]
+    witness = (verify_witness(network, circuits, outcome["label"], outcome["period"])
+               if controller["success"] else None)
+    return dict(plan=plan, attempts=attempts, phase_oracle_calls=controller["oracle_calls"], simulation=simulation,
+                elementary_gate_equivalent_total=sum(profiles[row["depth"]]["gates"] for row in attempts),
+                executed_depth_by_rounds={depth: profile["depth"] for depth, profile in profiles.items()},
+                witness=witness)
+
+
+def run_recurrence(network, settings, *, planning=False):
+    return _run_recurrence(network, settings, set(), planning=planning)
+
+
+def run_recurrence_series(network, schedule):
+    """Carry only in-process verified quantum witnesses across increasing unknown-period cutoffs."""
+    schedule = tuple(schedule)
+    if (not schedule or any(item.period is not None or item.distribution != schedule[0].distribution
+                            for item in schedule)
+            or any(a.horizon >= b.horizon for a, b in zip(schedule, schedule[1:]))):
+        raise ValueError("Use increasing unknown-period horizons with one unchanged starting law")
+    observed = set()
+    results = []
+    for settings in schedule:
+        try:
+            results.append(_run_recurrence(network, settings, observed))
+        except RecurrenceResourceLimit as error:
+            results.append(dict(horizon=settings.horizon, status="not_admitted", stop_reason="resource_limit",
+                                resource_limitation=str(error), preexisting_excluded_orbit_states=len(observed)))
+    return results
+
+
+def _run_recurrence(network, settings, observed, *, planning=False):
+    base, plan = plan_recurrence(network, settings, reserve_exclusion=bool(observed))
+    if planning:
+        return plan
+    if plan["backend"] is None:
+        raise RecurrenceResourceLimit(backend_rejection(plan, settings.backend))
+
+    rng = np.random.default_rng(settings.seed)
+    stages, witnesses = [], []
+    initial_exclusions = len(observed)
+    attempts_left, calls_left, sparse_left = settings.attempts, settings.oracle_budget, MAX_SPARSE_VISITS
+    stop, limitation, blocked_stage_plan = "search_budget", None, None
+    for _ in range(settings.targets):
+        if not attempts_left:
+            break
+        residual = replace(settings, attempts=attempts_left, oracle_budget=calls_left)
+        if observed:
+            try:
+                circuits = base.with_exclusions(observed)
+                stage_plan = plan_stage(network, residual, circuits, sparse_left)
+            except RecurrenceResourceLimit as error:
+                stop = "resource_limit"
+                limitation = str(error)
+                break
+            if stage_plan["backend"] is None:
+                stop = "resource_limit"
+                limitation = backend_rejection(stage_plan, settings.backend)
+                blocked_stage_plan = stage_plan
+                break
+        else:
+            circuits, stage_plan = base, plan
+        stage = execute_stage(network, residual, circuits, stage_plan, rng)
+        stage["excluded_orbit_states"] = len(observed)
+        stages.append(stage)
+        attempts_left -= len(stage["attempts"])
+        calls_left -= stage["phase_oracle_calls"]
+        sparse_left -= sum(row.get("support_visits", 0) for row in stage["simulation"])
+        if sparse_left < 0:
+            raise RuntimeError("Sparse execution exceeded its admitted campaign work limit")
+        if stage["witness"] is None:
+            break
+        witness = stage["witness"]
+        states = set(map(tuple, witness["quantum_cycle"]))
+        if states & observed:
+            raise RuntimeError("Coherent exclusion returned a previously measured cycle")
+        witnesses.append(witness)
+        observed.update(states)
+
+    attempts = [row for stage in stages for row in stage["attempts"]]
+    queries = settings.oracle_budget-calls_left
     steps = plan["transition_calls_per_witness"]
-    result = dict(plan, status="not_found_within_budget", attempts=attempts, phase_oracle_calls=queries, simulation=simulation,
-                  forward_transition_calls=steps*(queries+len(attempts)),
-                  inverse_transition_calls=steps*queries, verification_steps=0,
-                  elementary_gate_equivalent_total=sum(profiles[row["depth"]]["gates"] for row in attempts),
-                  executed_depth_by_rounds={depth: profile["depth"] for depth, profile in profiles.items()})
-    if controller["success"]:
-        period = outcome["period"]
-        row = [network.clamped.get(name, 0) for name in network.names]
-        trajectory = [row.copy() for _ in circuits.history]
-        for state, wires in zip(trajectory, circuits.history, strict=True):
-            for i, q in zip(circuits.dynamic, wires, strict=True):
-                state[i] = (outcome["label"] >> q) & 1
-        cycle = trajectory[-period-1:-1]
-        # The measured period and history already specify the orbit. Replay only verifies it.
-        expected = network.step(np.asarray(trajectory[:-1], dtype=np.uint8))
-        if expected.tolist() != trajectory[1:] or trajectory[-1] != cycle[0] or len(set(map(tuple, cycle))) != period:
-            raise RuntimeError("Independent source-rule replay rejected the measured recurrence witness")
-        first = min(range(period), key=cycle.__getitem__)
-        result.update(status="verified_witness", initial_state=trajectory[0], trajectory=trajectory,
-                      quantum_period=period, quantum_cycle=cycle,
-                      attractor=cycle[first:]+cycle[:first], period=period,
-                      verification_steps=settings.horizon)
+    complete = len(witnesses) == settings.targets
+    if complete:
+        status = "verified_witness" if settings.targets == 1 else "target_reached"
+    elif witnesses:
+        status = "partial_witnesses"
+    else:
+        status = "not_admitted" if stop == "resource_limit" and not stages else "not_found_within_budget"
+    result = dict(plan, status=status, stop_reason="requested_count" if complete else stop,
+                  preexisting_excluded_orbit_states=initial_exclusions,
+                  attempts=attempts, phase_oracle_calls=queries,
+                  simulation=[row for stage in stages for row in stage["simulation"]],
+                  forward_transition_calls=steps*(queries+len(attempts)), inverse_transition_calls=steps*queries,
+                  verification_steps=sum(item["verification_steps"] for item in witnesses),
+                  elementary_gate_equivalent_total=sum(stage["elementary_gate_equivalent_total"] for stage in stages),
+                  max_executed_depth=max((max(stage["executed_depth_by_rounds"].values(), default=0)
+                                          for stage in stages), default=0))
+    if settings.targets == 1:
+        result["executed_depth_by_rounds"] = stages[0]["executed_depth_by_rounds"] if stages else {}
+        if witnesses:
+            result.update(witnesses[0])
+    else:
+        result.update(witnesses=witnesses, stages=stages, found_attractors=len(witnesses))
+    if limitation is not None:
+        result["resource_limitation"] = limitation
+    if blocked_stage_plan is not None:
+        result["blocked_stage_plan"] = blocked_stage_plan
     return result
