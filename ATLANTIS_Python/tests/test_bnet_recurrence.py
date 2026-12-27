@@ -1,0 +1,110 @@
+"""End-to-end checks of solution-independent bounded BNET discovery."""
+import json
+
+import numpy as np
+import pytest
+
+pytest.importorskip("qiskit")
+from qiskit.quantum_info import Statevector
+
+from atlantis.bnet import load_bnet
+from atlantis.bnet_cli import main
+from atlantis.quantum.bnet_recurrence import RecurrenceSettings, compile_recurrence, run_recurrence
+from atlantis.quantum.recurrence_backend import sparse_sample
+
+
+def model(tmp_path, rules, **options):
+    path = tmp_path / "network.bnet"
+    path.write_text(rules, encoding="utf-8")
+    return load_bnet(path, **options)
+
+
+@pytest.mark.parametrize("backend", ["dense", "sparse", "mps"])
+def test_unknown_period_and_fixed_input(tmp_path, backend):
+    if backend != "sparse":
+        pytest.importorskip("qiskit_aer")
+    network = model(tmp_path, "A, E & A & !B\nB, !A & !B\n", inputs={"E": 1})
+    result = run_recurrence(network, RecurrenceSettings(3, distribution="zero", backend=backend))
+    assert result["status"] == "verified_witness"
+    assert result["period"] == 2
+    assert result["attractor"] == [[0, 0, 1], [0, 1, 1]]
+    assert result["verification_steps"] == result["forward_transition_calls"] == 3
+    assert result["inverse_transition_calls"] == 0
+    # The same unmodified model also has a fixed point, found by an exact-period search.
+    fixed = run_recurrence(network, RecurrenceSettings(3, period=1, backend=backend, attempts=16, seed=7))
+    assert fixed["status"] == "verified_witness"
+    assert fixed["attractor"] == [[1, 0, 1]]
+
+
+def test_coherent_phase_and_transient_cutoff(tmp_path, monkeypatch):
+    network = model(tmp_path, "A, !A & !B\nB, A & !B\n")
+    settings = RecurrenceSettings(3, backend="sparse")
+    circuits = compile_recurrence(network, settings)
+    # All cycle phases recur in three ticks. The fourth start needs a transient tick first.
+    marked = Statevector.from_instruction(circuits.initial.compose(circuits.oracle))
+    amplitudes = [marked.data[i] for i in range(4)]
+    np.testing.assert_allclose(amplitudes, [-0.5, -0.5, -0.5, 0.5], atol=1e-12)
+    assert np.count_nonzero(np.abs(marked.data[4:]) > 1e-12) == 0
+    amplified = Statevector.from_instruction(circuits.attempt(1))
+    # With three marks out of four, one Grover iterate overshoots entirely.
+    probabilities = amplified.probabilities()
+    np.testing.assert_allclose(sum(probabilities[i] for i in range(3, len(probabilities), 4)), 1)
+    found = run_recurrence(network, RecurrenceSettings(4, backend="sparse"))
+    assert found["period"] == 3
+    assert len(found['attractor']) == 3
+    assert found['initial_state'] == [1, 1]
+    assert found['initial_state'] not in found['attractor']
+    assert sparse_sample(circuits.attempt(1), 4, np.random.default_rng(9)) & 3 == 3
+
+    def no_classical_transition(*args):
+        pytest.fail("A negative terminal flag must not call the classical evaluator")
+
+    monkeypatch.setattr(type(network), "step", no_classical_transition)
+    failed = run_recurrence(network, RecurrenceSettings(2, backend="sparse", attempts=4))
+    assert failed["status"] == "not_found_within_budget"
+    assert failed["verification_steps"] == 0
+    assert failed["phase_oracle_calls"] > 0
+    assert failed["inverse_transition_calls"] == 2*failed["phase_oracle_calls"]
+
+
+def test_one_round_amplifies_an_unknown_period_mark(tmp_path):
+    network = model(tmp_path, "A, !A & B\nB, A & !B\n")
+    circuit = compile_recurrence(network, RecurrenceSettings(1))
+    probability = []
+    for rounds in (0, 1):
+        output = Statevector.from_instruction(circuit.attempt(rounds)).probabilities()
+        probability.append(sum(value for i, value in enumerate(output) if i & (1 << circuit.flags[0])))
+    np.testing.assert_allclose(probability, [0.25, 1], atol=1e-12)
+    sample = sparse_sample(circuit.attempt(1), 4, np.random.default_rng(1))
+    assert sample & (1 << circuit.flags[0])
+    assert sample & 3 == 0
+
+
+def test_legal_threshold_superposition_and_closure(tmp_path):
+    network = model(tmp_path, "L, L\nH, H\n", threshold_groups=[["L", "H"]])
+    settings = RecurrenceSettings(1, backend="sparse")
+    circuit = compile_recurrence(network, settings)
+    probabilities = Statevector.from_instruction(circuit.initial).probabilities()
+    np.testing.assert_allclose(probabilities[:4], [1/3, 1/3, 0, 1/3])
+    result = run_recurrence(network, settings)
+    assert result["prepared_labels"] == 3
+    assert result["threshold_closure"] == "proved"
+    assert result["period"] == 1
+
+    invalid = model(tmp_path, "L, 0\nH, 1\n", threshold_groups=[["L", "H"]])
+    with pytest.raises(ValueError, match="leave the declared legal encoding"):
+        run_recurrence(invalid, settings, planning=True)
+
+
+def test_cli_and_resource_report(tmp_path, capsys):
+    pytest.importorskip("qiskit_aer")
+    network = model(tmp_path, "".join(f"X{i}, !X{i}\n" for i in range(8)))
+    path = tmp_path / "network.bnet"
+    assert main(["recurrence", str(path), "--horizon", "2", "--memory-mib", "1", "--plan"]) == 0
+    plan = json.loads(capsys.readouterr().out)
+    assert plan["dynamic_bits"] == network.n
+    assert plan["backend"] == "sparse"
+    assert not plan["backends"]["dense"]["admitted"]
+    assert plan["prepared_labels"] == 256
+    with pytest.raises(ValueError, match="No coherent simulation backend"):
+        run_recurrence(network, RecurrenceSettings(2, backend="dense", memory_mib=1))

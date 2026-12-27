@@ -2,6 +2,7 @@
 import argparse
 from dataclasses import fields
 import json
+import sys
 from pathlib import Path
 
 from .bnet import load_bnet
@@ -18,7 +19,43 @@ def configuration(path):
     return data
 
 
+def recurrence_main(argv):
+    parser = argparse.ArgumentParser(
+        prog="atlantis-bnet recurrence",
+        description="Find one verified attractor reached from a legal start within a coherent cutoff.",
+    )
+    try:
+        from .quantum.bnet_recurrence import RecurrenceSettings, run_recurrence
+        from .quantum.recurrence_backend import BACKENDS
+    except ImportError as error:
+        parser.error(str(error))
+    parser.add_argument("network", type=Path)
+    parser.add_argument("--config", help="Explicit fixed inputs or threshold encoding metadata")
+    parser.add_argument("--horizon", type=int, required=True)
+    parser.add_argument("--period", type=int, help="Require this exact period. Omit to discover any period.")
+    parser.add_argument("--distribution", choices=("uniform", "zero", "boolean", "threshold"), default="uniform")
+    parser.add_argument("--backend", choices=BACKENDS, default="auto")
+    parser.add_argument("--memory-mib", type=int, default=128)
+    parser.add_argument("--attempts", type=int, default=8)
+    parser.add_argument("--oracle-budget", type=int, default=8)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--plan", action="store_true", help="Compile and estimate without simulating")
+    args = parser.parse_args(argv)
+    values = vars(args).copy()
+    path, config, planning = (values.pop(key) for key in ("network", "config", "plan"))
+    try:
+        model = load_bnet(path, **configuration(config))
+        result = run_recurrence(model, RecurrenceSettings(**values), planning=planning)
+    except (ValueError, OSError, RuntimeError, ImportError, MemoryError) as error:
+        parser.error(str(error))
+    print(json.dumps(result, indent=2))
+    return 0
+
+
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["recurrence"]:
+        return recurrence_main(argv[1:])
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("network", type=Path, nargs="?")
     parser.add_argument("--archive", type=Path, help="Select a fingerprinted ATLANTIS benchmark cohort")
