@@ -19,17 +19,25 @@ MAX_TENSOR_GATES = 2000
 
 
 def choose_backend(unitary, input_wires, memory_mib, requested, attempts, elementary_gates,
-                   campaign_native_gates, *, sparse_budget=MAX_SPARSE_VISITS):
+                   campaign_native_gates, *, sparse_budget=MAX_SPARSE_VISITS, sparse_only=False):
     """Admit the largest configured attempt before executing any proposal."""
     width = unitary.num_qubits
     support = 1 << input_wires
-    dense = 48 * (1 << width)
     sparse = workspace_bytes(width, input_wires)
+    visits = support * campaign_native_gates
+    budget = memory_mib * MIB
+    if sparse_only:
+        reason = None
+        if sparse > budget:
+            reason = f"estimated {sparse:,} bytes exceeds {budget:,} bytes"
+        elif visits > sparse_budget:
+            reason = f"campaign bound {visits:,} support visits exceeds {sparse_budget:,}"
+        decisions = {"sparse": dict(estimated_bytes=sparse, admitted=reason is None, reason=reason)}
+        return ("sparse" if reason is None else None), decisions, visits
+    dense = 48 * (1 << width)
     mps = worst_case_mps_bytes(width)
     has_aer = find_spec("qiskit_aer") is not None
     has_tensor = find_spec("cupy") is not None and find_spec("cuquantum") is not None
-    budget = memory_mib * MIB
-    visits = support * campaign_native_gates
     dense_visits = (1 << width) * elementary_gates * attempts
     dense_reason = (f'campaign bound {dense_visits:,} basis visits exceeds {MAX_DENSE_VISITS:,}'
                     if has_aer else 'requires Qiskit Aer')

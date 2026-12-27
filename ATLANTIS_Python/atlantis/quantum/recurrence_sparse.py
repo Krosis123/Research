@@ -2,6 +2,7 @@
 from time import perf_counter
 
 import numpy as np
+from qiskit.circuit import ControlledGate
 
 
 def workspace_bytes(width, input_wires):
@@ -21,7 +22,7 @@ def apply_mixer(boundary, basis, gate, wires):
         c, s = np.cos(half), np.sin(half)
         low, high = (c, -s), (s, c)
         scale = 1
-    control = (1 << wires[0]) if gate.name == "cry" else 0
+    control = sum(1 << wire for wire in wires[:-1])
     lower = basis[(basis & (target | control)) == control]
     upper = lower | target
     a, b = boundary[lower], boundary[upper]
@@ -61,7 +62,9 @@ def sparse_sample(circuit, support_limit, rng, *, stats=None, time_limit=60):
                                f"after {visits:,} support visits")
         gate = item.operation
         wires = tuple(circuit.find_bit(qubit).index for qubit in item.qubits)
-        if gate.name in ("h", "ry", "cry"):
+        rotation = (isinstance(gate, ControlledGate) and gate.base_gate.name == "ry"
+                    and gate.ctrl_state == (1 << gate.num_ctrl_qubits)-1)
+        if gate.name in ("h", "ry") or rotation:
             if any((1 << wire) >= support_limit for wire in wires):
                 raise ValueError("Sparse mixing is supported only on the start register")
             if labels is not None:

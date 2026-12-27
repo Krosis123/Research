@@ -40,11 +40,17 @@ def classical(network, args):
 
     started = perf_counter()
     validate, draw = _encoding(network)
+    cohort = None
+    if args.sample_size is not None:
+        from atlantis.quantum.recurrence_cohort import cohort_rows
+
+        cohort = cohort_rows(network, args.sample_size,
+                             args.seed if args.cohort_seed is None else args.cohort_seed)
     rng = np.random.default_rng(args.seed)
     cycles = {}
     queries = checks = 0
     for trial in range(args.attempts):
-        row = draw(rng, 1)[0]
+        row = draw(rng, 1)[0] if cohort is None else cohort[int(rng.integers(len(cohort)))]
         path = [tuple(map(int, row))]
         first = {path[0]: 0}
         for _ in range(args.horizon):
@@ -139,6 +145,8 @@ def main():
     parser.add_argument("--oracle-budget", type=int, default=0)
     parser.add_argument("--memory-mib", type=int, default=128)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--sample-size", type=int)
+    parser.add_argument("--cohort-seed", type=int)
     parser.add_argument("--order", action="store_true")
     parser.add_argument("--safe-bond", action="store_true")
     args = parser.parse_args()
@@ -154,7 +162,8 @@ def main():
 
     settings = RecurrenceSettings(args.horizon, backend=args.backend, memory_mib=args.memory_mib,
                                  attempts=args.attempts, oracle_budget=args.oracle_budget,
-                                 seed=args.seed, targets=args.targets)
+                                 seed=args.seed, targets=args.targets,
+                                 sample_size=args.sample_size, cohort_seed=args.cohort_seed)
     row["settings"] = asdict(settings)
     if args.method.endswith("-probe"):
         # Flush provenance so a watchdog timeout still yields a usable benchmark row.

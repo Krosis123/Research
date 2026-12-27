@@ -206,3 +206,67 @@ def test_anf_budget_falls_through_to_an_exact_reversible_writer(tmp_path, monkey
     assert result["rule_synthesis"] == "adaptive_reversible"
     assert result["quantum_period"] == 2
     assert result["attractor"] == [[0], [1]]
+
+
+def test_sampled_non_power_of_two_preserves_multiplicity_and_interferes(tmp_path):
+    network = model(tmp_path, "A, A & !B\nB, !A & !B\n")
+    rows = [[1, 1], [1, 1], [1, 0]]
+    settings = RecurrenceSettings(2, backend="sparse")
+    circuits = compile_recurrence(network, settings, cohort=rows)
+    vector = Statevector.from_instruction(circuits.initial.compose(circuits.oracle)).data
+    np.testing.assert_allclose(vector[:4], np.array([1, 1, -1, 0])/np.sqrt(3), atol=1e-12)
+    assert np.count_nonzero(np.abs(vector[4:]) > 1e-12) == 0
+    output = Statevector.from_instruction(circuits.attempt(1)).probabilities()
+    marked = sum(value for i, value in enumerate(output) if circuits.measured_period(i))
+    np.testing.assert_allclose(marked, 25/27, atol=1e-12)
+    sampled = sparse_sample(circuits.attempt(1), 4, np.random.default_rng(1))
+    assert circuits.measured_period(sampled) == 1
+
+
+def test_sampled_multiple_verified_attractors(tmp_path):
+    network = model(tmp_path, "A, A & !B\nB, !A & !B\n")
+    rows = [[0, 0], [0, 1], [1, 0], [1, 1]]
+    result = run_recurrence(network, RecurrenceSettings(3, targets=2, attempts=8, oracle_budget=0,
+                                                       backend="sparse"), cohort=rows)
+    assert result["status"] == "target_reached"
+    assert {w["period"] for w in result["witnesses"]} == {1, 2}
+    for witness in result["witnesses"]:
+        assert rows[witness["cohort_index"]] == witness["initial_state"]
+    assert result["verification_steps"] == 6
+    assert result["forward_load_calls"] == len(result["attempts"])
+    assert result["inverse_load_calls"] == 0
+
+
+def test_ten_thousand_valid_index_states():
+    from atlantis.quantum.recurrence_cohort import prepare_index
+
+    circuit = prepare_index(14, tuple(range(14)), 10_000)
+    stats = {}
+    outcome = sparse_sample(circuit, 1 << 14, np.random.default_rng(10), stats=stats)
+    assert 0 <= outcome < 10_000
+    assert stats["peak_live_entries"] == 10_000
+    assert stats["norm"] == pytest.approx(1)
+
+
+def test_original_cohort_uses_ordered_rows_without_loading_a_solution(tmp_path, capsys):
+    from hashlib import sha256
+
+    model_path = tmp_path / "model.bnet"
+    model_path.write_text("v0, !v0\n", encoding="utf-8")
+    rows = np.array([[0], [1], [0]], dtype=np.uint8)
+    states_path = tmp_path / "states.npz"
+    np.savez(states_path, states=np.packbits(rows, axis=1))
+    manifest = tmp_path / "cohort.json"
+    manifest.write_text(json.dumps({
+        "schema": "atlantis-source-cohort-v1", "fixed_inputs": {}, "node_names": ["original"],
+        "starts": 3, "initial_sha256": sha256(rows.tobytes()).hexdigest(),
+        "model": {"path": model_path.name, "sha256": sha256(model_path.read_bytes()).hexdigest()},
+        "states": {"path": states_path.name, "sha256": sha256(states_path.read_bytes()).hexdigest()},
+        "reference": {"path": "must-not-be-loaded.json"},
+    }), encoding="utf-8")
+    assert main(["recurrence", "--archive-cohort", str(manifest), "--horizon", "2"]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["cohort_origin"] == "explicit"
+    assert result["prepared_labels"] == 3
+    assert result["cohort_seed"] is None
+    assert result["quantum_period"] == 2

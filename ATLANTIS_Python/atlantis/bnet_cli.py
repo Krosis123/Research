@@ -29,7 +29,12 @@ def recurrence_main(argv):
         from .quantum.recurrence_backend import BACKENDS
     except ImportError as error:
         parser.error(str(error))
-    parser.add_argument("network", type=Path)
+    parser.add_argument("network", type=Path, nargs="?")
+    cohort = parser.add_mutually_exclusive_group()
+    cohort.add_argument("--sample-size", type=int, help="Draw this many uniform legal starts with replacement")
+    cohort.add_argument("--cohort", type=Path, help="Explicit binary NPY cohort in model order")
+    cohort.add_argument("--archive-cohort", type=Path, help="Original ATLANTIS cohort manifest")
+    parser.add_argument("--cohort-seed", type=int, help="Seed for generating legal cohort rows")
     parser.add_argument("--config", help="Explicit fixed inputs or threshold encoding metadata")
     parser.add_argument("--horizon", type=int, required=True)
     parser.add_argument("--period", type=int, help="Require this exact period. Omit to discover any period.")
@@ -43,10 +48,27 @@ def recurrence_main(argv):
     parser.add_argument("--plan", action="store_true", help="Compile and estimate without simulating")
     args = parser.parse_args(argv)
     values = vars(args).copy()
-    path, config, planning = (values.pop(key) for key in ("network", "config", "plan"))
+    path, config, planning, cohort_path, archive = (
+        values.pop(key) for key in ("network", "config", "plan", "cohort", "archive_cohort"))
     try:
-        model = load_bnet(path, **configuration(config))
-        result = run_recurrence(model, RecurrenceSettings(**values), planning=planning)
+        rows = None
+        if archive:
+            if path or config:
+                raise ValueError("Archived cohorts declare their own exact model and fixed inputs")
+            from .bnet_archive import load_archive
+
+            _, model, rows, _, _ = load_archive(archive, include_reference=False)
+        else:
+            if path is None:
+                raise ValueError("Select a BNET file or an archived cohort")
+            model = load_bnet(path, **configuration(config))
+            if cohort_path:
+                import numpy as np
+
+                if cohort_path.suffix.lower() != ".npy":
+                    raise ValueError("Use a binary NPY cohort or an ATLANTIS cohort manifest")
+                rows = np.load(cohort_path, allow_pickle=False, mmap_mode="r")
+        result = run_recurrence(model, RecurrenceSettings(**values), planning=planning, cohort=rows)
     except (ValueError, OSError, RuntimeError, ImportError, MemoryError) as error:
         parser.error(str(error))
     print(json.dumps(result, indent=2))

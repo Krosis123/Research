@@ -10,12 +10,18 @@ from ..bnet import BnetRule
 from ..model import TruthRule
 from ..feedback import maximal_divisors
 from .adaptive_search import adaptive_search
-from .coherent_evolution import MAX_GATES, compile_evolution
+from .coherent_evolution import Evolution, MAX_GATES, compile_evolution
+from .recurrence_cohort import cohort_digest, cohort_rows, load_points, prepare_index
+from .ross.general_period import trajectory_writer, update_plan
 from .recurrence_backend import BACKENDS, MAX_ELEMENTARY, MAX_SPARSE_VISITS, choose_backend, sample
 
 MAX_INPUTS = 24
 MAX_HORIZON = 16
 MAX_WIRES = 384
+MAX_SAMPLED_HORIZON = 200
+MAX_SAMPLED_WIRES = 60_000
+MAX_SAMPLED_NATIVE = 300_000
+MAX_SAMPLED_ELEMENTARY = 3_000_000
 
 
 class RecurrenceResourceLimit(ValueError):
@@ -33,6 +39,8 @@ class RecurrenceSettings:
     oracle_budget: int = 8
     seed: int = 42
     targets: int = 1
+    sample_size: int | None = None
+    cohort_seed: int | None = None
 
 
 def toggle(circuit, controls, target, scratch):
@@ -178,11 +186,15 @@ class RecurrenceCircuit:
     exact: bool
     exclusion: int | None
     rule_synthesis: str
+    search: tuple
+    cohort: np.ndarray | None
+    loader: QuantumCircuit | None
 
     @property
     def readout(self):
         """Measure all history rows and the separately encoded quantum period."""
-        return tuple(q for row in self.history for q in row) + self.period_wires
+        index_wires = self.search if self.cohort is not None else ()
+        return tuple(q for row in self.history for q in row) + self.period_wires + index_wires
 
     def measured_period(self, label):
         return sum(((label >> wire) & 1) << bit for bit, wire in enumerate(self.period_wires))
@@ -240,10 +252,25 @@ class RecurrenceCircuit:
         return circuit
 
 
-def compile_recurrence(network, settings, *, reserve_exclusion=False):
+def large_step(network):
+    """Reuse exact adaptive BNET rule writers without the full-domain size admission."""
+    dynamic, writers, scratch = update_plan(network, "adaptive", alternative_width=128, allow_dag_workspace=True)
+    n = len(dynamic)
+    wrapper = QuantumCircuit(2*n+scratch)
+    source = tuple(range(n))
+    target = tuple(range(n, 2*n))
+    advance = trajectory_writer(dynamic, writers, list(range(2*n, wrapper.num_qubits)))
+    advance(wrapper, source, target, (), 1)
+    names = tuple(network.names[i] for i in dynamic)
+    return Evolution(wrapper, source, target, names, names, 1, "adaptive", ())
+
+
+def compile_recurrence(network, settings, *, reserve_exclusion=False, cohort=None):
     horizon, period = settings.horizon, settings.period
-    if type(horizon) is not int or not 1 <= horizon <= MAX_HORIZON:
-        raise ValueError(f"Coherent recurrence admits horizons 1 through {MAX_HORIZON}")
+    sampled = settings.sample_size is not None or cohort is not None
+    horizon_cap = MAX_SAMPLED_HORIZON if sampled else MAX_HORIZON
+    if type(horizon) is not int or not 1 <= horizon <= horizon_cap:
+        raise ValueError(f"Coherent recurrence admits horizons 1 through {horizon_cap} in this mode")
     if period is not None and (type(period) is not int or not 1 <= period <= horizon):
         raise ValueError("Requested period must be between 1 and the horizon")
     if settings.distribution not in ("uniform", "zero", "threshold", "boolean"):
@@ -263,10 +290,21 @@ def compile_recurrence(network, settings, *, reserve_exclusion=False):
         raise ValueError("Threshold sampling requires a declared encoding")
     dynamic = tuple(i for i, name in enumerate(network.names) if name not in network.clamped)
     n = len(dynamic)
-    if n > MAX_INPUTS:
+    if sampled and settings.distribution not in ("uniform", "threshold"):
+        raise ValueError("Sampled-domain mode uses the uniform legal draw or a declared explicit cohort")
+    if settings.cohort_seed is not None and (settings.sample_size is None or not 0 <= settings.cohort_seed < 1 << 32):
+        raise ValueError("A cohort seed requires a generated sample and a 32-bit seed")
+    rows = (cohort_rows(network, settings.sample_size,
+                        settings.seed if settings.cohort_seed is None else settings.cohort_seed, cohort)
+            if sampled else None)
+    index = tuple(range((len(rows)-1).bit_length())) if sampled else ()
+    offset = len(index)
+    width_cap = MAX_SAMPLED_WIRES if sampled else MAX_WIRES
+    native_cap = MAX_SAMPLED_NATIVE if sampled else MAX_GATES
+    if not sampled and n > MAX_INPUTS:
         raise RecurrenceResourceLimit(f"Model has {n} dynamic bits, above the {MAX_INPUTS}-bit coherent input limit")
-    if (horizon+1)*n > MAX_WIRES:
-        raise RecurrenceResourceLimit(f"History alone needs {(horizon+1)*n} wires, above {MAX_WIRES}")
+    if offset+(horizon+1)*n > width_cap:
+        raise RecurrenceResourceLimit(f"History and index need {offset+(horizon+1)*n} wires, above {width_cap}")
     validate_threshold_closure(network, groups)
     # The existing binary writer sees the identical update equations. The domain is prepared separately.
     metadata = {key: value for key, value in network.metadata.items() if key != "threshold_groups"}
@@ -275,36 +313,42 @@ def compile_recurrence(network, settings, *, reserve_exclusion=False):
     if n:
         binary = replace(network, metadata=metadata)
         try:
-            writer = compile_evolution(binary, 1)
-            synthesis = "shared_anf"
+            writer = large_step(binary) if sampled and n > 32 else compile_evolution(binary, 1)
+            synthesis = "adaptive_reversible" if n > 32 else "shared_anf"
         except ValueError as error:
             if "budget" not in str(error).lower() and "requires" not in str(error).lower():
                 raise
             try:
                 # At one tick this reuses the exact adaptive rule compiler, without a history checkpoint.
-                writer = compile_evolution(binary, 1, method="checkpoint")
+                writer = large_step(binary) if sampled else compile_evolution(binary, 1, method="checkpoint")
                 synthesis = "adaptive_reversible"
             except ValueError as adaptive_error:
                 raise RecurrenceResourceLimit(
                     f"No one-step reversible writer admitted: shared: {error}; adaptive: {adaptive_error}"
                 ) from adaptive_error
-    history = tuple(tuple(range(t*n, (t+1)*n)) for t in range(horizon+1))
+    history = tuple(tuple(range(offset+t*n, offset+(t+1)*n)) for t in range(horizon+1))
+    search = index if sampled else history[0]
     lags = tuple(range(1, horizon+1)) if period is None else (period, *maximal_divisors(period))
-    first_flag = (horizon+1)*n
+    first_flag = offset+(horizon+1)*n
     flags = tuple(range(first_flag, first_flag+len(lags)))
     phase = flags[-1]+1
     exclusion = phase+1 if settings.targets > 1 or reserve_exclusion else None
     first_writer_scratch = phase+1+int(exclusion is not None)
     first_scratch = first_writer_scratch+(writer.scratch if writer else 0)
     writer_scratch = tuple(range(first_writer_scratch, first_scratch))
-    first_period = first_scratch+max(0, n-2, len(flags)+int(exclusion is not None)-2)
+    first_period = first_scratch+max(0, n-2, len(search)-2+int(sampled), len(flags)+int(exclusion is not None)-2)
     period_wires = tuple(range(first_period, first_period+horizon.bit_length()))
     width = period_wires[-1]+1
-    if width > MAX_WIRES:
-        raise RecurrenceResourceLimit(f"Coherent recurrence requires {width} logical wires, above {MAX_WIRES}")
+    if width > width_cap:
+        raise RecurrenceResourceLimit(f"Coherent recurrence requires {width} logical wires, above {width_cap}")
     scratch = tuple(range(first_scratch, first_period))
 
     evolve = QuantumCircuit(width)
+    loader = None
+    if sampled:
+        loader = load_points(width, search, history[0], rows[:, dynamic], phase, scratch, toggle,
+                             max_gates=native_cap)
+        evolve.compose(loader, inplace=True)
     if writer:
         work = iter(writer_scratch)
         inputs = {wire: i for i, wire in enumerate(writer.inputs)}
@@ -313,8 +357,8 @@ def compile_recurrence(network, settings, *, reserve_exclusion=False):
                      if q not in inputs and q not in outputs}
         # Check the full expanded writer cost before materializing H copies.
         writer_cost = sum(max(1, 2*(len(item.qubits)-1)-3) for item in writer.circuit.data)
-        if horizon*writer_cost > MAX_GATES:
-            raise RecurrenceResourceLimit("Full-history writer exceeds the native gate budget")
+        if horizon*writer_cost + (loader.size() if loader else 0) > native_cap:
+            raise RecurrenceResourceLimit(f"Trajectory and loading exceed the {native_cap:,}-native-gate construction budget")
         for previous, following in zip(history[:-1], history[1:], strict=True):
             mapping = workspace | {q: previous[i] for q, i in inputs.items()}
             mapping.update({q: following[i] for q, i in outputs.items()})
@@ -327,37 +371,66 @@ def compile_recurrence(network, settings, *, reserve_exclusion=False):
     equality = QuantumCircuit(width)
     for lag, flag in zip(lags, flags, strict=True):
         compare(equality, history[-1], history[horizon-lag], flag, scratch)
-    initial, cardinality = prepare(network, dynamic, groups, width, settings.distribution)
+    if sampled:
+        initial, cardinality = prepare_index(width, search, len(rows)), len(rows)
+    else:
+        initial, cardinality = prepare(network, dynamic, groups, width, settings.distribution)
     diffuser = initial.inverse()
-    if history[0]:
-        diffuser.x(history[0])
-    phase_all(diffuser, history[0], phase, scratch)
-    if history[0]:
-        diffuser.x(history[0])
+    if search:
+        diffuser.x(search)
+    phase_all(diffuser, search, phase, scratch)
+    if search:
+        diffuser.x(search)
     diffuser.compose(initial, inplace=True)
     diffuser.global_phase += np.pi
     base = RecurrenceCircuit(initial, None, diffuser, None, history, flags, lags, period_wires,
-                             dynamic, cardinality, evolve, equality, phase, scratch, period is not None, exclusion, synthesis)
+                             dynamic, cardinality, evolve, equality, phase, scratch, period is not None, exclusion, synthesis, search, rows, loader)
     return base.build_predicates()
 
 
-def gate_profile(circuit):
+def gate_profile(circuit, *, compact=False):
+    if compact:
+        # Enumerate the local u,cx template counts, and schedule each template as a block.
+        # This is an elementary-depth upper bound, without allocating a giant lowered circuit.
+        templates = {}
+        indices = {q: i for i, q in enumerate(circuit.qubits)}
+        depths = [0]*circuit.num_qubits
+        total = cx = toffolis = 0
+        for item in circuit.data:
+            op = item.operation
+            key = op.name, op.num_qubits, tuple(op.params)
+            if key not in templates:
+                unit = QuantumCircuit(op.num_qubits)
+                unit.append(op, range(op.num_qubits))
+                lowered = transpile(unit, basis_gates=["u", "cx"], optimization_level=0)
+                templates[key] = lowered.size(), lowered.depth(), lowered.count_ops().get("cx", 0)
+            gates, depth, cxs = templates[key]
+            wires = [indices[q] for q in item.qubits]
+            end = max(depths[q] for q in wires)+depth
+            for q in wires:
+                depths[q] = end
+            total += gates
+            cx += cxs
+            toffolis += op.name == "ccx"
+        return dict(gates=total, depth=max(depths, default=0), cx=cx, native_gates=circuit.size(),
+                    native_depth=circuit.depth(), toffolis=toffolis, depth_is_upper_bound=True)
     lowered = transpile(circuit, basis_gates=["u", "cx"], optimization_level=0)
     return dict(gates=lowered.size(), depth=lowered.depth(), cx=lowered.count_ops().get("cx", 0),
                 native_gates=circuit.size(), toffolis=circuit.count_ops().get("ccx", 0))
 
 
-def plan_recurrence(network, settings, *, reserve_exclusion=False):
+def plan_recurrence(network, settings, *, reserve_exclusion=False, cohort=None):
     if (settings.backend not in BACKENDS or not 1 <= settings.memory_mib <= 4096
             or not 1 <= settings.attempts <= 32 or not 0 <= settings.oracle_budget <= 64
             or not 0 <= settings.seed < 1 << 32 or not 1 <= settings.targets <= 16):
         raise ValueError("Use a supported backend, 1–4096 MiB, 1–32 attempts and 0–64 oracle calls")
-    circuits = compile_recurrence(network, settings, reserve_exclusion=reserve_exclusion)
+    circuits = compile_recurrence(network, settings, reserve_exclusion=reserve_exclusion, cohort=cohort)
     return circuits, plan_stage(network, settings, circuits, MAX_SPARSE_VISITS)
 
 
 def plan_stage(network, settings, circuits, sparse_budget):
-    input_wires = len(circuits.dynamic)
+    sampled = circuits.cohort is not None
+    input_wires = len(circuits.search)
     search_wires = max(1, input_wires)
     window = 1.
     round_bounds = []
@@ -370,38 +443,50 @@ def plan_stage(network, settings, circuits, sparse_budget):
     per_round = circuits.oracle.size()+circuits.diffuser.size()
     worst_size = per_attempt+rounds*per_round
     campaign_gates = settings.attempts*per_attempt+call_bound*per_round
-    if worst_size > MAX_GATES:
-        raise RecurrenceResourceLimit(f"Largest attempt would contain {worst_size:,} native gates, above {MAX_GATES:,}")
+    native_cap = MAX_SAMPLED_NATIVE if sampled else MAX_GATES
+    if worst_size > native_cap:
+        raise RecurrenceResourceLimit(f"Largest attempt would contain {worst_size:,} native gates, above {native_cap:,}")
     worst = circuits.attempt(rounds)
-    resources = gate_profile(worst)
-    if resources["gates"] > MAX_ELEMENTARY:
-        raise RecurrenceResourceLimit(f"Largest attempt has {resources['gates']:,} elementary gates, above {MAX_ELEMENTARY:,}")
+    resources = gate_profile(worst, compact=sampled)
+    elementary_cap = MAX_SAMPLED_ELEMENTARY if sampled else MAX_ELEMENTARY
+    if resources["gates"] > elementary_cap:
+        raise RecurrenceResourceLimit(f"Largest attempt has {resources['gates']:,} elementary gates, above {elementary_cap:,}")
     selected, decisions, visits = choose_backend(
-        worst, input_wires, settings.memory_mib, settings.backend, settings.attempts, resources["gates"],
-        campaign_gates, sparse_budget=sparse_budget,
+        worst, input_wires, settings.memory_mib, "sparse" if sampled and settings.backend == "auto" else settings.backend,
+        settings.attempts, resources["gates"],
+        campaign_gates, sparse_budget=sparse_budget, sparse_only=sampled,
     )
-    steps = settings.horizon if input_wires else 0
+    if sampled and settings.backend not in ("sparse", "auto"):
+        raise ValueError("Sampled-domain discovery currently admits only the packed sparse backend")
+    steps = settings.horizon if circuits.dynamic else 0
     task = "find_one_bounded_recurrence_witness" if settings.targets == 1 else "find_distinct_bounded_recurrence_witnesses"
     plan = dict(task=task, target_attractors=settings.targets, source=network.metadata.get("source"),
                 names=network.names, fixed_inputs=network.clamped, horizon=settings.horizon,
                 requested_period=settings.period, distribution=settings.distribution,
-                prepared_labels=circuits.cardinality, dynamic_bits=input_wires, rule_synthesis=circuits.rule_synthesis,
+                prepared_labels=circuits.cardinality, dynamic_bits=len(circuits.dynamic), search_bits=input_wires,
+                initialization_domain="sampled" if sampled else "full", rule_synthesis=circuits.rule_synthesis,
                 threshold_closure="proved" if network.metadata.get("threshold_groups") else "not_required",
                 logical_wires=worst.num_qubits, terminal_measurement_bits=len(circuits.readout),
                 quantum_period_bits=len(circuits.period_wires),
-                initial=gate_profile(circuits.initial), oracle=gate_profile(circuits.oracle),
-                diffuser=gate_profile(circuits.diffuser), witness=gate_profile(circuits.witness),
+                initial=gate_profile(circuits.initial, compact=sampled), oracle=gate_profile(circuits.oracle, compact=sampled),
+                diffuser=gate_profile(circuits.diffuser, compact=sampled), witness=gate_profile(circuits.witness, compact=sampled),
                 largest_attempt=resources, max_rounds_per_attempt=rounds,
                 max_attempts=settings.attempts, oracle_budget=settings.oracle_budget,
                 campaign_phase_calls_bound=call_bound, campaign_native_gates_bound=campaign_gates,
                 sparse_campaign_support_visits_bound=visits, backend=selected, backends=decisions,
                 transition_calls_per_oracle={"forward": steps, "inverse": steps},
                 transition_calls_per_witness=steps)
+    if sampled:
+        plan.update(cohort_size=len(circuits.cohort), cohort_sha256=cohort_digest(circuits.cohort),
+                    cohort_origin="generated" if settings.sample_size is not None else "explicit",
+                    cohort_seed=(settings.cohort_seed if settings.cohort_seed is not None else settings.seed)
+                                if settings.sample_size is not None else None,
+                    loader=gate_profile(circuits.loader, compact=True))
     return plan
 
 
 def backend_rejection(plan, requested):
-    candidates = BACKENDS[1:] if requested == "auto" else (requested,)
+    candidates = tuple(plan["backends"]) if requested == "auto" else (requested,)
     reasons = "; ".join(f"{key}: {plan['backends'][key]['reason']}" for key in candidates)
     return f"No coherent simulation backend admitted this workload ({reasons})"
 
@@ -413,13 +498,18 @@ def verify_witness(network, circuits, label, period):
         for i, q in zip(circuits.dynamic, wires, strict=True):
             state[i] = (label >> q) & 1
     cycle = trajectory[-period-1:-1]
+    index = None
+    if circuits.cohort is not None:
+        index = sum(((label >> wire) & 1) << bit for bit, wire in enumerate(circuits.search))
+        if index >= len(circuits.cohort) or trajectory[0] != circuits.cohort[index].tolist():
+            raise RuntimeError("Measured cohort index and loaded initial state disagree")
     # The measured history and period specify the orbit before replay.
     expected = network.step(np.asarray(trajectory[:-1], dtype=np.uint8))
     if expected.tolist() != trajectory[1:] or trajectory[-1] != cycle[0] or len(set(map(tuple, cycle))) != period:
         raise RuntimeError("Independent source-rule replay rejected the measured recurrence witness")
     first = min(range(period), key=cycle.__getitem__)
     return dict(initial_state=trajectory[0], trajectory=trajectory, quantum_period=period, quantum_cycle=cycle,
-                attractor=cycle[first:]+cycle[:first], period=period, verification_steps=len(trajectory)-1)
+                attractor=cycle[first:]+cycle[:first], period=period, verification_steps=len(trajectory)-1, cohort_index=index)
 
 
 def execute_stage(network, settings, circuits, plan, rng):
@@ -433,18 +523,18 @@ def execute_stage(network, settings, circuits, plan, rng):
         started = perf_counter()
         circuit = circuits.attempt(attempt.depth)
         if attempt.depth not in profiles:
-            profiles[attempt.depth] = gate_profile(circuit)
+            profiles[attempt.depth] = gate_profile(circuit, compact=circuits.cohort is not None)
         compilation_s += perf_counter()-started
-        label, stats = sample(circuit, plan["backend"], len(circuits.dynamic), settings.memory_mib, rng, circuits.readout)
+        label, stats = sample(circuit, plan["backend"], len(circuits.search), settings.memory_mib, rng, circuits.readout)
         simulation.append(stats)
         period = circuits.measured_period(label)
         if period > settings.horizon or (settings.period is not None and period not in (0, settings.period)):
             raise RuntimeError(f"Invalid quantum period readout: {period}")
         outcome.update(label=label, period=period)
-        return label & ((1 << len(circuits.dynamic))-1)
+        return label & ((1 << len(circuits.search))-1)
 
     controller = adaptive_search(
-        "bbht", max(1, len(circuits.dynamic)), measure, lambda _: outcome["period"] != 0, rng,
+        "bbht", max(1, len(circuits.search)), measure, lambda _: outcome["period"] != 0, rng,
         call_budget=settings.oracle_budget if circuits.cardinality > 1 else 0,
         attempt_budget=settings.attempts, continue_at_zero=circuits.exclusion is not None,
     )
@@ -465,8 +555,8 @@ def execute_stage(network, settings, circuits, plan, rng):
                 witness=witness)
 
 
-def run_recurrence(network, settings, *, planning=False):
-    return _run_recurrence(network, settings, set(), planning=planning)
+def run_recurrence(network, settings, *, planning=False, cohort=None):
+    return _run_recurrence(network, settings, set(), planning=planning, cohort=cohort)
 
 
 def run_recurrence_series(network, schedule):
@@ -487,9 +577,9 @@ def run_recurrence_series(network, schedule):
     return results
 
 
-def _run_recurrence(network, settings, observed, *, planning=False):
+def _run_recurrence(network, settings, observed, *, planning=False, cohort=None):
     started = perf_counter()
-    base, plan = plan_recurrence(network, settings, reserve_exclusion=bool(observed))
+    base, plan = plan_recurrence(network, settings, reserve_exclusion=bool(observed), cohort=cohort)
     planning_s = perf_counter()-started
     if planning:
         return plan
@@ -574,5 +664,7 @@ def _run_recurrence(network, settings, observed, *, planning=False):
         result["resource_limitation"] = limitation
     if blocked_stage_plan is not None:
         result["blocked_stage_plan"] = blocked_stage_plan
+    if base.cohort is not None:
+        result.update(forward_load_calls=queries+len(attempts), inverse_load_calls=queries)
     result["end_to_end_seconds"] = perf_counter()-started
     return result

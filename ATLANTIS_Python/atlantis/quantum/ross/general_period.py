@@ -80,10 +80,10 @@ def trace_plan(reconstruction, period, *, block=4):
                        residual_terms=sum(map(len,terms)),comparison_flags=len(divisor_flags))
 
 
-def update_plan(network, compiler="anf"):
+def update_plan(network, compiler="anf", *, alternative_width=21, allow_dag_workspace=False):
     """Build reusable XOR rule writers on an unclamped dynamic register."""
     from ...bnet import BnetRule
-    from ..reversible_bnet import anf_lowering, select
+    from ..reversible_bnet import anf_lowering, factored, select
 
     network.require_resolved_rules()
     if compiler not in ("anf","adaptive"):
@@ -106,7 +106,9 @@ def update_plan(network, compiler="anf"):
                 base = None
             chosen = base
             if compiler == "adaptive" and (base is None or len(base.gates) >= 64):
-                chosen,_ = select(rule,fixed,21,base)
+                chosen,_ = select(rule,fixed,alternative_width,base)
+            if chosen is None and allow_dag_workspace:
+                chosen = factored(rule, fixed, len(rule.sources)+len(rule.instructions)+1)
             if chosen is None:
                 raise ValueError(f"No exact reversible rule for {network.names[i]}")
             writers.append(chosen)

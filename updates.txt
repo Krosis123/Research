@@ -58,3 +58,9 @@ Coherent exclusion and progressive full-domain discovery
 
 Full-domain benchmark handoff
 - Preserved the new unrestricted benchmark CSV, plot, worker and recorded tensor admission failures before switching to sampled-domain discovery.
+
+Sampled-domain coherent recurrence
+- Added uniform cohort-index preparation, exact reversible row loading and uncomputation, and explicit or fingerprinted archived initial cohorts. Full-domain mode remains available.
+- The exact 720-variable iMC1010v1 and 1,087-variable E. coli models returned measured period-one witnesses with four-start cohorts. The 720-variable search also verified a witness with 512 starts and separately at horizon 32. The exact 197-variable model ran coherently after DAG lowering and returned no witness in its bounded pilot.
+- Verified non-power-of-two preparation, 10,000 valid index labels, interference, independent orbit replay and multiple witnesses. The 10,000-row iMC1010 loader exceeded the native gate budget.
+- Recorded cumulative sampled costs and failures in docs/coherent-sampled-domain-benchmark.csv. Preserved the full-domain and prior hybrid benchmark evidence.
