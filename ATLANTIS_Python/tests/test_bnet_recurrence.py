@@ -270,3 +270,74 @@ def test_original_cohort_uses_ordered_rows_without_loading_a_solution(tmp_path, 
     assert result["prepared_labels"] == 3
     assert result["cohort_seed"] is None
     assert result["quantum_period"] == 2
+
+
+def test_affine_valid_index_mapping_and_inverse(tmp_path):
+    from qiskit.quantum_info import Statevector
+    from atlantis.quantum.recurrence_cohort import affine_cohort
+
+    network = model(tmp_path, "X, X ^ E\nY, Y\n", inputs={"E": 1})
+    settings = RecurrenceSettings(2, backend="sparse", sample_size=3, cohort_seed=27, cohort_generator="affine")
+    circuits = compile_recurrence(network, settings)
+    generated = affine_cohort(network, 3, 27)
+    assert circuits.affine_rank == generated.rank
+    assert (generated.rows[:, 2] == 1).all()
+    expected = {}
+    for i, bits in enumerate(generated.rows):
+        label = i + sum(int(bits[j]) << wire for j, wire in zip(circuits.dynamic, circuits.history[0], strict=True))
+        expected[label] = 1/np.sqrt(3)
+    loaded = circuits.initial.compose(circuits.loader)
+    state = Statevector.from_instruction(loaded).data
+    assert np.flatnonzero(abs(state) > 1e-12).tolist() == sorted(expected)
+    np.testing.assert_allclose([state[i] for i in expected], list(expected.values()))
+    cleaned = Statevector.from_instruction(loaded.compose(circuits.loader.inverse())).data
+    np.testing.assert_allclose(cleaned, Statevector.from_instruction(circuits.initial).data, atol=1e-12)
+    report = run_recurrence(network, settings)
+    assert report["quantum_period"] == 2
+    assert report["duplicate_configurations"] == 3-len(np.unique(generated.rows, axis=0))
+    assert report["forward_load_calls"] == 1
+
+
+def test_affine_non_power_of_two_rank_zero():
+    from atlantis.model import Network
+    from atlantis.quantum.recurrence_cohort import affine_cohort
+
+    network = Network(["E"], rules=[None], clamped={"E": 1})
+    cohort = affine_cohort(network, 3, 27)
+    assert cohort.rank == 0
+    assert cohort.distinct == 1
+    assert cohort.rows.tolist() == [[1], [1], [1]]
+
+
+def test_mixed_affine_loader_is_invertible_and_preserves_distinct_count(tmp_path):
+    from atlantis.quantum.recurrence_cohort import affine_cohort
+
+    network = model(tmp_path, "A, A\nB, B\nC, C\nD, D\n")
+    base, mixed = (affine_cohort(network, 5, 12, mix=do_mix) for do_mix in (False, True))
+    assert base.rank == mixed.rank
+    assert base.distinct == mixed.distinct
+    assert len(mixed.mixing) == 3
+    circuits = compile_recurrence(network, RecurrenceSettings(
+        1, sample_size=5, cohort_seed=12, cohort_generator="affine-mixed",
+    ))
+    assert circuits.loader.count_ops().get("ccx") == 3
+    state = Statevector.from_instruction(circuits.initial.compose(circuits.loader)).data
+    expected = [i+sum(int(row[j]) << q for j, q in zip(circuits.dynamic, circuits.history[0], strict=True))
+                for i, row in enumerate(mixed.rows)]
+    assert np.flatnonzero(abs(state) > 1e-12).tolist() == sorted(expected)
+    cleaned = Statevector.from_instruction(
+        circuits.initial.compose(circuits.loader).compose(circuits.loader.inverse()),
+    )
+    np.testing.assert_allclose(cleaned.data, Statevector.from_instruction(circuits.initial).data, atol=1e-12)
+
+
+def test_shared_exclusion_literals_and_reusable_prefix_cleanup(tmp_path):
+    network = model(tmp_path, "A, A & !B\nB, !A & !B\nC, C\nD, D\nE, E\nF, F\n")
+    measured = run_recurrence(network, RecurrenceSettings(5, distribution="zero", backend="sparse"))
+    rows = [[int(i & 1 != 0), int(i & 2 != 0), 0, 0, 0, 0] for i in range(4)]
+    base = compile_recurrence(network, RecurrenceSettings(5, targets=2), cohort=rows)
+    next_stage = base.with_exclusions(measured["quantum_cycle"])
+    label = sparse_sample(next_stage.attempt(1), 4, np.random.default_rng(31))
+    assert next_stage.measured_period(label) == 1
+    assert label & 3 == 1
+    assert not (label & sum(1 << q for q in (*next_stage.flags, *next_stage.scratch, next_stage.selector)))

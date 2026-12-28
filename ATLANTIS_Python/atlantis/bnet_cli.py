@@ -35,6 +35,8 @@ def recurrence_main(argv):
     cohort.add_argument("--cohort", type=Path, help="Explicit binary NPY cohort in model order")
     cohort.add_argument("--archive-cohort", type=Path, help="Original ATLANTIS cohort manifest")
     parser.add_argument("--cohort-seed", type=int, help="Seed for generating legal cohort rows")
+    parser.add_argument("--cohort-generator", choices=("table", "affine", "affine-mixed"), default="table",
+                        help="Generate an IID table or a reversible affine Boolean-product cohort")
     parser.add_argument("--config", help="Explicit fixed inputs or threshold encoding metadata")
     parser.add_argument("--horizon", type=int, required=True)
     parser.add_argument("--period", type=int, help="Require this exact period. Omit to discover any period.")

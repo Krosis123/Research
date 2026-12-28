@@ -45,8 +45,10 @@ def apply_monomial(labels, amplitudes, name, wires, enabled):
         np.bitwise_xor(labels[word], mask, out=labels[word], where=enabled)
 
 
-def sparse_sample(circuit, support_limit, rng, *, stats=None, time_limit=60):
+def sparse_sample(circuit, support_limit, rng, *, stats=None, time_limit=60, shots=1):
     """Propagate gate amplitudes exactly up to floating-point error and sample a basis label."""
+    if type(shots) is not int or not 1 <= shots <= 4096:
+        raise ValueError("Use 1-4096 terminal shots")
     if support_limit < 1 or support_limit & (support_limit-1):
         raise ValueError("Sparse boundary size must be a positive power of two")
     started = perf_counter()
@@ -95,11 +97,14 @@ def sparse_sample(circuit, support_limit, rng, *, stats=None, time_limit=60):
     norm = float(weights.sum())
     if not np.isclose(norm, 1, rtol=0, atol=1e-9):
         raise RuntimeError(f"Output sparse state lost normalization ({norm})")
-    row = int(rng.choice(len(weights), p=weights / norm))
+    draws = rng.choice(len(weights), size=None if shots == 1 else shots, p=weights / norm)
     if stats is not None:
         stats.update(support_visits=visits, seconds=perf_counter()-started,
                      peak_live_entries=max(1, peak, boundary_peak), norm=norm,
                      array_bytes_bound=workspace_bytes(circuit.num_qubits, support_limit.bit_length()-1))
-    if labels is None:
-        return row
-    return sum(int(value) << (64*word) for word, value in enumerate(labels[:, row]))
+    def decode(row):
+        if labels is None:
+            return int(row)
+        return sum(int(value) << (64*word) for word, value in enumerate(labels[:, row]))
+
+    return decode(draws) if shots == 1 else tuple(map(decode, draws))

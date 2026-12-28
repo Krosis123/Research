@@ -25,7 +25,7 @@ def read_worker(path):
     witnesses = result.get("witnesses", [result] if "attractor" in result else [])
     counts = result.get("attempts", ())
     settings = row["settings"]
-    quantum = row["method"] != "classical"
+    quantum = row["method"] not in ("classical", "reference", "sat")
     profile = result.get("largest_attempt", planned.get("circuit", {}))
     reason = result.get("resource_limitation")
     if result.get("underlying_resource_error") and result["underlying_resource_error"] != reason:
@@ -33,17 +33,35 @@ def read_worker(path):
     return {
         **{key: row[key] for key in ("id", "model", "model_sha256", "config_sha256", "method", "host",
                                      "total_variables", "fixed_inputs", "dynamic_variables", "varying_initial_bits",
-                                     "independent_initial_coordinates", "initial_domain_size", "distribution")},
+                                      "independent_initial_coordinates", "initial_domain_size")},
+        "distribution": "uniform cohort indices" if settings.get("sample_size") else row["distribution"],
+        "initialization_domain": "sampled cohort" if settings.get("sample_size") else "full declared domain",
+        "amplification_evidence": ("nonzero rounds executed" if result.get("phase_oracle_calls", 0)
+                                   else "zero-round coherent witness circuit" if quantum and
+                                   (result.get("actual_attempts") or counts) else None),
         "backend": result.get("backend") or ("cuTensorNet MPS" if row["method"] == "mps-probe"
                                             else "cuTensorNet exact contraction" if row["method"] == "tensor-probe"
-                                            else row["requested_backend"] if quantum else "CPU NumPy"),
+                                            else row["requested_backend"] if quantum else "CPU Z3 SAT" if row["method"] == "sat" else "CPU NumPy"),
         "horizon": settings["horizon"], "seed": settings["seed"], "target_attractors": settings["targets"],
+        "requested_period": settings.get("period"), "fixed_rounds": result.get("fixed_rounds"),
+        "successful_shots": result.get("successful_shots"), "hit_fraction": result.get("hit_fraction"),
+        "reference_orbits": result.get("orbit_identities"),
+        "theoretical_round_probabilities": json.dumps(result.get("theoretical_round_probabilities", {})),
+        "classical_gate_propagations": result.get("classical_gate_propagations"),
+        "excluded_after": result.get("exclusion_prefix_id"), "exclusion_prefix": result.get("exclusion_prefix"),
+        "sat_checks": result.get("sat_checks"),
         "attempt_budget": settings["attempts"], "oracle_budget": settings["oracle_budget"],
         "memory_budget_mib": settings["memory_mib"] if quantum else None,
         "biological_binary_space_size": str(1 << row["total_variables"]),
         "cohort_size": result.get("cohort_size", settings.get("sample_size")),
         "cohort_seed": result.get("cohort_seed", settings.get("cohort_seed")),
         "cohort_sha256": result.get("cohort_sha256"),
+        "cohort_generator": result.get("cohort_generator", settings.get("cohort_generator")),
+        "affine_rank": result.get("affine_rank"),
+        "distinct_configurations": result.get("distinct_configurations"),
+        "duplicate_configurations": result.get("duplicate_configurations"),
+        "affine_parameter_bytes": result.get("affine_parameter_bytes"),
+        "host_cohort_bytes": result.get("host_cohort_bytes"),
         "index_wires": result.get("search_bits") if settings.get("sample_size") else None,
         "forward_load_calls": result.get("forward_load_calls"), "inverse_load_calls": result.get("inverse_load_calls"),
         "loader_elementary_gates": result.get("loader", {}).get("gates"),

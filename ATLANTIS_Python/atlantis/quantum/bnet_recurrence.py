@@ -11,7 +11,7 @@ from ..model import TruthRule
 from ..feedback import maximal_divisors
 from .adaptive_search import adaptive_search
 from .coherent_evolution import Evolution, MAX_GATES, compile_evolution
-from .recurrence_cohort import cohort_digest, cohort_rows, load_points, prepare_index
+from .recurrence_cohort import affine_cohort, cohort_digest, cohort_rows, load_affine, load_points, prepare_index
 from .ross.general_period import trajectory_writer, update_plan
 from .recurrence_backend import BACKENDS, MAX_ELEMENTARY, MAX_SPARSE_VISITS, choose_backend, sample
 
@@ -41,6 +41,7 @@ class RecurrenceSettings:
     targets: int = 1
     sample_size: int | None = None
     cohort_seed: int | None = None
+    cohort_generator: str = "table"
 
 
 def toggle(circuit, controls, target, scratch):
@@ -79,18 +80,37 @@ def phase_all(circuit, controls, target, scratch):
 
 def encode_period(circuit, flags, lags, period_wires, selector, scratch, exact, excluded=()):
     """Write the smallest marked lag, or the requested exact period, into a binary register."""
+    prefix = None
+    history = []
+    # The first earlier flag already represents an OR prefix. Build each later
+    # prefix once and undo these clean Boolean writes after encoding the period.
     for i, lag in enumerate(lags[:1] if exact else lags):
-        absent = (flags[1:] if exact else flags[:i]) + excluded
+        absent = (flags[1:] if exact else (() if prefix is None else (prefix,))) + excluded
         controls = (flags[i], *absent)
         if absent:
             circuit.x(absent)
-        toggle(circuit, controls, selector, scratch)
+        toggle(circuit, controls, selector, scratch[-1:] if not exact else scratch)
         for bit, target in enumerate(period_wires):
             if lag & (1 << bit):
                 circuit.cx(selector, target)
-        toggle(circuit, controls, selector, scratch)
+        toggle(circuit, controls, selector, scratch[-1:] if not exact else scratch)
         if absent:
             circuit.x(absent)
+        if exact or i == len(lags)-1:
+            continue
+        if prefix is None:
+            prefix = flags[i]
+        else:
+            target = scratch[i-1]
+            circuit.cx(prefix, target)
+            circuit.cx(flags[i], target)
+            circuit.ccx(prefix, flags[i], target)
+            history.append((prefix, flags[i], target))
+            prefix = target
+    for left, right, target in reversed(history):
+        circuit.ccx(left, right, target)
+        circuit.cx(right, target)
+        circuit.cx(left, target)
 
 
 def validate_threshold_closure(network, groups):
@@ -189,6 +209,8 @@ class RecurrenceCircuit:
     search: tuple
     cohort: np.ndarray | None
     loader: QuantumCircuit | None
+    affine_rank: int | None
+    affine_distinct: int | None
 
     @property
     def readout(self):
@@ -208,13 +230,31 @@ class RecurrenceCircuit:
         membership = self.equality.copy_empty_like()
         terminal = self.history[-1]
         patterns = sorted({tuple(row[i] for i in self.dynamic) for row in observed})
+        common = (tuple(i for i, bits in enumerate(zip(*patterns, strict=True)) if len(set(bits)) == 1)
+                  if len(patterns) > 1 else ())
+        # Share equal literals only when this removes work from the exclusion predicate.
+        if len(common) < 3:
+            common = ()
+        common_positions = set(common)
+        reduced = tuple((i, q) for i, q in enumerate(terminal) if i not in common_positions)
+        common_controls = tuple(terminal[i] for i in common)
+        common_zeros = tuple(terminal[i] for i in common if not patterns[0][i])
+        if common_zeros:
+            membership.x(common_zeros)
+        if common_controls:
+            toggle(membership, common_controls, self.selector, self.scratch)
+        controls = tuple(q for _, q in reduced) + ((self.selector,) if common else ())
         for pattern in patterns:
-            zeros = tuple(q for q, bit in zip(terminal, pattern, strict=True) if not bit)
+            zeros = tuple(q for i, q in reduced if not pattern[i])
             if zeros:
                 membership.x(zeros)
-            toggle(membership, terminal, self.exclusion, self.scratch)
+            toggle(membership, controls, self.exclusion, self.scratch)
             if zeros:
                 membership.x(zeros)
+        if common_controls:
+            toggle(membership, common_controls, self.selector, self.scratch)
+        if common_zeros:
+            membership.x(common_zeros)
         return self.build_predicates(membership)
 
     def build_predicates(self, membership=None):
@@ -294,9 +334,15 @@ def compile_recurrence(network, settings, *, reserve_exclusion=False, cohort=Non
         raise ValueError("Sampled-domain mode uses the uniform legal draw or a declared explicit cohort")
     if settings.cohort_seed is not None and (settings.sample_size is None or not 0 <= settings.cohort_seed < 1 << 32):
         raise ValueError("A cohort seed requires a generated sample and a 32-bit seed")
-    rows = (cohort_rows(network, settings.sample_size,
-                        settings.seed if settings.cohort_seed is None else settings.cohort_seed, cohort)
-            if sampled else None)
+    if settings.cohort_generator not in ("table", "affine", "affine-mixed"):
+        raise ValueError("Unknown cohort generation method")
+    if settings.cohort_generator != "table" and (settings.sample_size is None or cohort is not None):
+        raise ValueError("Affine generation requires --sample-size without an explicit cohort")
+    cohort_seed = settings.seed if settings.cohort_seed is None else settings.cohort_seed
+    affine = (affine_cohort(network, settings.sample_size, cohort_seed, mix=settings.cohort_generator == "affine-mixed")
+              if settings.cohort_generator != "table" else None)
+    rows = (affine.rows if affine is not None else cohort_rows(network, settings.sample_size, cohort_seed, cohort)
+            ) if sampled else None
     index = tuple(range((len(rows)-1).bit_length())) if sampled else ()
     offset = len(index)
     width_cap = MAX_SAMPLED_WIRES if sampled else MAX_WIRES
@@ -346,8 +392,9 @@ def compile_recurrence(network, settings, *, reserve_exclusion=False, cohort=Non
     evolve = QuantumCircuit(width)
     loader = None
     if sampled:
-        loader = load_points(width, search, history[0], rows[:, dynamic], phase, scratch, toggle,
-                             max_gates=native_cap)
+        loader = (load_affine(width, search, history[0], affine) if affine is not None
+                  else load_points(width, search, history[0], rows[:, dynamic], phase, scratch, toggle,
+                                   max_gates=native_cap))
         evolve.compose(loader, inplace=True)
     if writer:
         work = iter(writer_scratch)
@@ -384,7 +431,9 @@ def compile_recurrence(network, settings, *, reserve_exclusion=False, cohort=Non
     diffuser.compose(initial, inplace=True)
     diffuser.global_phase += np.pi
     base = RecurrenceCircuit(initial, None, diffuser, None, history, flags, lags, period_wires,
-                             dynamic, cardinality, evolve, equality, phase, scratch, period is not None, exclusion, synthesis, search, rows, loader)
+                             dynamic, cardinality, evolve, equality, phase, scratch, period is not None, exclusion, synthesis, search, rows, loader,
+                             affine.rank if affine is not None else None,
+                             affine.distinct if affine is not None else None)
     return base.build_predicates()
 
 
@@ -451,10 +500,17 @@ def plan_stage(network, settings, circuits, sparse_budget):
     elementary_cap = MAX_SAMPLED_ELEMENTARY if sampled else MAX_ELEMENTARY
     if resources["gates"] > elementary_cap:
         raise RecurrenceResourceLimit(f"Largest attempt has {resources['gates']:,} elementary gates, above {elementary_cap:,}")
+    # After a zero-round preparation the witness uses only monomial gates and
+    # cannot increase support. Charge the padded dimension during preparation.
+    visit_bound = None
+    if sampled and not rounds:
+        visit_bound = settings.attempts * (
+            (1 << input_wires)*circuits.initial.size()+circuits.cardinality*circuits.witness.size()
+        )
     selected, decisions, visits = choose_backend(
         worst, input_wires, settings.memory_mib, "sparse" if sampled and settings.backend == "auto" else settings.backend,
         settings.attempts, resources["gates"],
-        campaign_gates, sparse_budget=sparse_budget, sparse_only=sampled,
+        campaign_gates, sparse_budget=sparse_budget, sparse_only=sampled, visit_bound=visit_bound,
     )
     if sampled and settings.backend not in ("sparse", "auto"):
         raise ValueError("Sampled-domain discovery currently admits only the packed sparse backend")
@@ -479,6 +535,13 @@ def plan_stage(network, settings, circuits, sparse_budget):
     if sampled:
         plan.update(cohort_size=len(circuits.cohort), cohort_sha256=cohort_digest(circuits.cohort),
                     cohort_origin="generated" if settings.sample_size is not None else "explicit",
+                    cohort_generator=settings.cohort_generator, affine_rank=circuits.affine_rank,
+                    distinct_configurations=circuits.affine_distinct,
+                    affine_parameter_bytes=(len(circuits.dynamic)*(input_wires+1)
+                                            if circuits.affine_rank is not None else None),
+                    host_cohort_bytes=circuits.cohort.nbytes,
+                    duplicate_configurations=(len(circuits.cohort)-circuits.affine_distinct
+                                              if circuits.affine_distinct is not None else None),
                     cohort_seed=(settings.cohort_seed if settings.cohort_seed is not None else settings.seed)
                                 if settings.sample_size is not None else None,
                     loader=gate_profile(circuits.loader, compact=True))

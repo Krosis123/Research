@@ -1,4 +1,5 @@
 """Solution-independent cohort preparation and reversible point loading."""
+from dataclasses import dataclass
 from hashlib import sha256
 from math import asin, sqrt
 
@@ -32,6 +33,76 @@ def cohort_rows(network, size, seed, rows=None):
 
 def cohort_digest(rows):
     return sha256(np.ascontiguousarray(rows).tobytes()).hexdigest()
+
+
+@dataclass(frozen=True)
+class AffineCohort:
+    matrix: np.ndarray
+    offset: np.ndarray
+    rows: np.ndarray
+    rank: int
+    distinct: int
+    mixing: tuple
+
+
+def affine_cohort(network, size, seed, *, mix=False):
+    """Draw A and b before any network evolution, on the legal Boolean product domain."""
+    if type(size) is not int or not 1 <= size <= MAX_ROWS:
+        raise ValueError(f"Sample size must be 1-{MAX_ROWS:,}")
+    if network.metadata.get("threshold_groups"):
+        raise ValueError("Affine generation requires a Boolean product domain; use the legal table loader for threshold groups")
+    free = [i for i, name in enumerate(network.names) if name not in network.clamped]
+    k = (size-1).bit_length()
+    rng = np.random.default_rng(seed)
+    matrix = rng.integers(0, 2, size=(len(free), k), dtype=np.uint8)
+    offset = rng.integers(0, 2, size=len(free), dtype=np.uint8)
+    bits = ((np.arange(size)[:, None] >> np.arange(k)) & 1).astype(np.uint8)
+    rows = np.zeros((size, network.n), dtype=np.uint8)
+    values = ((bits @ matrix.T) & 1) ^ offset
+    for name, bit in network.clamped.items():
+        rows[:, network.index(name)] = bit
+
+    # Pivot rows form a projection that distinguishes exactly the same configurations.
+    basis = {}
+    independent = []
+    for i, row in enumerate(matrix):
+        mask = sum(int(bit) << j for j, bit in enumerate(row))
+        while mask:
+            pivot = mask.bit_length()-1
+            if pivot not in basis:
+                basis[pivot] = mask
+                independent.append(i)
+                break
+            mask ^= basis[pivot]
+    rank = len(independent)
+    distinct = (1 << rank) if size == 1 << k else len(np.unique(values[:, independent], axis=0))
+    mixing = []
+    if mix:
+        if len(free) < 3:
+            raise ValueError("Nonlinear mixing needs at least three varying bits")
+        mixer = np.random.default_rng(np.random.SeedSequence([seed, 1]))
+        for _ in range(3):
+            order = mixer.permutation(len(free))
+            for a, b, target in order[:len(free)//3*3].reshape(-1, 3):
+                values[:, target] ^= values[:, a] & values[:, b]
+                mixing.append((int(a), int(b), int(target)))
+    rows[:, free] = values
+    return AffineCohort(matrix, offset, rows, rank, distinct, tuple(mixing))
+
+
+def load_affine(width, indices, targets, cohort):
+    """Write the affine image, optionally followed by a reversible output permutation."""
+    circuit = QuantumCircuit(width)
+    for j in np.flatnonzero(cohort.offset):
+        circuit.x(targets[j])
+    # Cyclic matching layers keep each control and target distinct within a layer.
+    span = max(len(indices), len(targets))
+    edges = sorted(np.argwhere(cohort.matrix), key=lambda edge: int(edge.sum()) % span)
+    for target, index in edges:
+        circuit.cx(indices[index], targets[target])
+    for a, b, target in cohort.mixing:
+        circuit.ccx(targets[a], targets[b], targets[target])
+    return circuit
 
 
 def prepare_index(width, wires, size):

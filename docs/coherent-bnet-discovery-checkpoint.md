@@ -7,6 +7,12 @@ python -m atlantis.bnet_cli recurrence path/to/model.bnet --horizon 4 --plan
 python -m atlantis.bnet_cli recurrence path/to/model.bnet --horizon 4
 ```
 
+
+## Scope of the benchmark claims
+
+The unrestricted runs prepare the entire declared legal domain. Sampled runs prepare only the declared cohort, weighted by index, including repeated rows. Small sampled support reduces simulation memory for that experiment and leaves exponential unrestricted sampling and simulation complexity open. A returned witness establishes an attractor reached from the measured start under the original rules and cutoff. It certifies neither coverage of all starts nor enumeration of all attractors.
+
+The 720- and 1,087-variable witnesses in the earlier sampled panel were measured after zero Grover rounds. They establish coherent preparation, trajectory evolution, period measurement and witness extraction. Amplification benefit requires a comparison of success probabilities over the same domain and cutoff, with separate accounting for diffusion, inverse calls and verification.
 ## Terminal witness and execution
 
 The existing importer preserves the source equations and explicit inputs. Preparation supports uniform free bits, independent uniform legal unary threshold levels with a symbolic closure check, and the minimum legal row. The shared one-step writer synthesizes exact local rule gates. Every dynamic coordinate remains in the history and equality comparisons. The unknown-period phase tests whether the last state equals any earlier full state. The exact-period phase checks the requested lag and rejects its proper divisors. BBHT chooses Grover rounds using its budget and random schedule without a supplied marked mass.
@@ -140,3 +146,50 @@ The S=1,024 combined trajectory and loader exceeded the 300,000-native-gate cons
 For the matched 720-variable S=4, H=8, one-witness classical sample-and-test worker, a first sampled start reached a verified recurrence after four forward transitions. The coherent run used eight coherent forward calls, zero inverse calls and eight independent verification calls. That one pair of runs gives no performance or success-probability advantage. In the gate-level ledger, R total Grover iterations and A attempts cost `H(R+A)` forward and `HR` inverse transition queries and `R+A` forward and `R` inverse loader calls, before verification. Any ideal amplification improvement depends on the marked fraction **within the declared cohort** and includes this circuit overhead. The full-domain results, the previous hybrid benchmark's trajectory analysis over an entire supplied cohort, and the sampled one- or multiple-witness objectives are distinct.
 
 The targeted recurrence, importer/engine, evolution and archived-cohort regression selection passed 55 tests. Production workloads above used generated cohorts. The archive loader was validated separately using the original fingerprinted manifest format.
+
+## Affine initialization and matched amplification
+
+An optional `--cohort-generator affine` uses a seed to draw A and b over GF(2) for the varying Boolean coordinates. It applies `x(i)=Ai XOR b` with X and CNOT gates and leaves authored fixed inputs in their declared context. The loader is included in the oracle and its inverse. Index preparation is Hadamard for powers of two and uses the exact valid-index splitter otherwise. The diffuser reflects about the same valid-index state. The existing IID, explicit archive and full-domain modes remain available. For a domain with declared threshold groups, affine generation rejects the request and the exact table loader remains available.
+
+The compiler records rank, distinct rows, duplicates, cohort fingerprint, gate depth and memory. The 10,000-index 720-variable cohort had rank 14 and no duplicates. Its loader used **4,360 native and elementary gates** (293 X and 4,067 CNOT, depth 362, zero Toffolis), compared with 2,951,799 native gates for the earlier 10,000-row IID table. The circuits represent different ensembles of starting states. The generator's parameters occupy 8,745 bytes in the current byte representation. The host also materializes the 7.2 MB cohort for exact fingerprints and measured-start validation. Packed simulator storage is accounted separately.
+
+### Production runs
+
+The [affine benchmark CSV](coherent-affine-benchmark.csv) records preparation, loader and inverse-loader calls, gates, logical wires, depth bounds, process and simulator memory, compilation and simulation times, failed attempts and measured witnesses. The original sampled and full-domain CSVs retain their results. Sampled-domain flags in the refreshed [sampled CSV](coherent-sampled-domain-benchmark.csv) distinguish the experimental domain and zero-round evidence.
+
+| Exact model and affine domain | Cutoff | Logical wires | Forward / inverse / verification updates | Elementary gates | Result |
+|---|---:|---:|---:|---:|---|
+| 720 variables, 10,000 indices | 8 | 5,855 | 8 / 0 / 8 | 437,119 | Period-one witness |
+| 720 variables, 10,000 indices | 16 | 10,528 | 16 / 0 / 16 | 868,347 | Period-one witness |
+| 720 variables, 16 indices | 32 | 19,863 | 32 / 0 / 32 | 1,726,270 | Period-one witness |
+| 720 variables, 16 indices, bounded BBHT | 4 | 3,508 | 12 / 4 / 4 | 709,624 | First shot missed, one-round shot verified |
+| 1,087 variables, 16 indices | 8 | 9,365 | 8 / 0 / 8 | 643,377 | Period-one witness |
+| 197 variables, four indices | 4 | 9,660 | 4 / 0 / 0 | 2,343,609 | Search unresolved |
+
+The 10,000-index horizon-16 run used 51,818 native Toffolis, an elementary depth upper bound of 553,304, 10,000 live amplitudes and a 23.125 MiB packed-array bound. It spent 3.336 seconds in sparse propagation and 10.438 seconds in compilation on the existing Windows CPU environment. Those resource numbers are simulator measurements and logical estimates. The 10,000-index horizon-32 plan called for 2,782,787,504 support visits against a 1.5 billion budget. The horizon-200 plan was refused before synthesis. With 583 varying variables it needs at least 117,183 history wires, before adding the index and workspace, against a 60,000-wire construction guard. The largest executed cutoff reached 32 with the smaller cohort.
+
+### Fixed-dose controls and independent references
+
+The benchmark fixed the tested rounds and cohorts before gate execution. For each arm the sparse backend propagated the actual circuit once and drew independent terminal Born samples from that resulting distribution. Logical circuits, transitions, loading and verification are charged for every shot, including misses. Simulation time describes one gate propagation per arm. An independent, separately invoked worker measured the marked fraction by H afterward. Its output was never read by the discovery worker. The production search retains bounded BBHT with unknown marked fraction.
+
+| Matched domain, cutoff | Independent p | Observed k=0 | Observed k=1 | Observed k=2 | Predicted P(0), P(1), P(2) |
+|---|---:|---:|---:|---:|---|
+| Two-bit circuit calibration, H=1 | 0.25 | 60/256 | 256/256 | 66/256 | 0.25, 1, 0.25 |
+| 720 variables, 16 indices, seed 53, H=4 | 0.25 | 8/32 | 32/32 | 11/32 | 0.25, 1, 0.25 |
+| 1,087 variables, 16 indices, seed 53, H=4 | 0.25 | 4/32 | 32/32 | 12/32 | 0.25, 1, 0.25 |
+| 720 variables, seed 59, H=4 | 0.50 | 17/32 | 16/32 | — | 0.50, 0.50, — |
+| 1,087 variables, seed 59, H=4 | 0 | 0/32 | 0/32 | — | 0, 0, — |
+
+The sine-squared prediction applies to the measured recurrence flag. The successful one-round arms verify the measured attractors. They establish amplification for particular cohorts and cutoffs. Increasing k can reduce success, and changing the generated cohort can move the marked fraction to zero or one half. The independent H=8 reference for seed 53 had one distinct orbit and every start marked in both large models. Each H=8 exclusion experiment first discovered and replayed that orbit with a separate zero-round shot (eight forward coherent and eight verification updates). After exact exclusion, both k=0 and k=1 returned 0/16 on each model. No useful remaining rare-target workload was observed in those cohorts.
+
+Independent coverage panels used eight size-16 cohorts per generator. All rows were distinct in this panel. At H=4 the 720-variable mean hit fraction was 25.0% for both affine and IID, but affine had two empty cohorts against zero for IID. For 1,087 variables, affine averaged 21.9% against 29.7% for IID, with two empty cohorts against zero. Yeast H=8 averaged 60.2% for affine and 56.3% for IID, with the same mean distinct-orbit count (2.875). Distinctness and preservation of uniform marginals over the draw of A and b do not imply joint independence within a cohort.
+
+An experimental `affine-mixed` loader applies three seed-driven layers of disjoint Toffolis to the varying output coordinates and reverses the permutation during uncomputation. It preserves distinctness and changes the ensemble geometry. The same eight-seed H=4 reference panel gave 25.8% mean hit fraction and no empty cohorts on each E. coli model. This limited panel motivates further evaluation and gives no independence or universal coverage guarantee. The actual mixed 720-variable run measured and verified a witness after one Grover round, with an initial miss included. Its loader used 10,181 elementary gates, compared with 1,451 for the plain size-16 affine loader.
+
+### Cost ledger and checkpoint decision
+
+The period encoder now shares a reversible OR of earlier flags and reuses the comparison workspace. For the exact 720-variable model at H=32, the terminal witness block excluding loader gates fell from 1,752,625 to 1,724,815 elementary gates in the recorded profiles. The exclusion predicate also shares common literals of already verified orbit states where doing so saves gates. Its literals apply only to the predicate. They do not hold biological coordinates fixed.
+
+The production ledger remains H(R+A) forward and HR inverse transition calls for R rounds and A attempts. It charges R+A forward and R inverse loads plus verification, output and diffusion. At p=1/4 the ideal k=1 success is one. Eleven independent zero-round shots are needed for at least 95% success at that p, or 44 horizon-4 transition calls if each complete trajectory is charged. One k=1 shot charges 12 transition calls before verification and the additional reversible gate costs. This comparison concerns a specified proposal law and per-shot query accounting. An independent matched classical early-stop run on the 720-variable affine seed-53 H=4 cohort found a witness in 12 actual transitions. The bounded BBHT run used 12 forward and four inverse queries before independent replay. The separate exact SAT worker found a bounded witness and a fixed-point witness, and returned UNSAT for an exact period-two witness from that cohort by H=4. The exact-period runs answer narrower questions. The SAT solve exploits the explicit rule equations rather than treating transitions as black boxes. Prior hybrid cohort-wide results remain unmatched to this single-witness objective.
+
+For a segmented history using the existing clean trajectory writer, 16-step blocks at H=200 could retain block endpoints plus one 16-step work buffer. Even the full local-history variant costs 387 update calls merely to produce the clean endpoints (12 blocks of 16 and one of eight, each with 2L-1 calls). Recurrence still has to visit internal frames coherently and undo the computation. Witness extraction must produce the measured cycle. The binding 10,000-index limit at H=32 is support visits, and packed storage fit at H=16. Checkpoint replay would add work to the binding budget, so the benchmark retains full coherent history. No full-domain coverage, complete enumeration or physical quantum advantage is claimed.

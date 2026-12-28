@@ -19,12 +19,12 @@ MAX_TENSOR_GATES = 2000
 
 
 def choose_backend(unitary, input_wires, memory_mib, requested, attempts, elementary_gates,
-                   campaign_native_gates, *, sparse_budget=MAX_SPARSE_VISITS, sparse_only=False):
+                   campaign_native_gates, *, sparse_budget=MAX_SPARSE_VISITS, sparse_only=False, visit_bound=None):
     """Admit the largest configured attempt before executing any proposal."""
     width = unitary.num_qubits
     support = 1 << input_wires
     sparse = workspace_bytes(width, input_wires)
-    visits = support * campaign_native_gates
+    visits = support * campaign_native_gates if visit_bound is None else visit_bound
     budget = memory_mib * MIB
     if sparse_only:
         reason = None

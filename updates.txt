@@ -64,3 +64,9 @@ Sampled-domain coherent recurrence
 - The exact 720-variable iMC1010v1 and 1,087-variable E. coli models returned measured period-one witnesses with four-start cohorts. The 720-variable search also verified a witness with 512 starts and separately at horizon 32. The exact 197-variable model ran coherently after DAG lowering and returned no witness in its bounded pilot.
 - Verified non-power-of-two preparation, 10,000 valid index labels, interference, independent orbit replay and multiple witnesses. The 10,000-row iMC1010 loader exceeded the native gate budget.
 - Recorded cumulative sampled costs and failures in docs/coherent-sampled-domain-benchmark.csv. Preserved the full-domain and prior hybrid benchmark evidence.
+
+Affine cohorts and matched amplification
+- Added reversible affine generation and optional seeded nonlinear output mixing. The full-domain and explicit-cohort paths remain intact.
+- Verified the original 720-variable model on 10,000 affine indices at H=8 and H=16. The loader used 4,360 gates. The H=32 10,000-index workload exceeded sparse work admission. The 1,087-variable model verified a witness and the 197-variable bounded run remained unresolved.
+- Matched k=0, k=1 and k=2 on identical cohorts, including zero-hit controls and quantum-measured exclusion. Independent reference and bounded SAT workers never feed discovery. Recorded compilation, loads, inverse queries, failed shots and verification in docs/coherent-affine-benchmark.csv.
+- Added clean shared period prefixes and exclusion comparisons. Kept full history where sparse work limited execution before state storage.
