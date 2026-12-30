@@ -83,6 +83,7 @@
       </table>
     </div>
     <p>In the desktop context menu, open or paste TISON rules, load fixed nodes before custom states and fate definitions, then choose Native GPU Deterministic Analysis on a Linux GPU environment. Original desktop Probabilistic Analysis remains available for weighted ATLANTIS models.</p>
+    <p>The original weighted PA code computes each node's on-probability as <code>(1 + tanh(noise × weighted input + noise × basal))/2</code>, with a separate degradation rule at zero total input. It forms state transition probabilities from those node probabilities and runs discrete master-equation updates. The published TISON manual describes the stochastic parameters and master-equation solve. An equivalent hosted TISON kernel and stopping rule have not been verified.</p>
     <p>Hafsa and Aziza need to supply the TISON API or sample requests and responses, exact upload and result field mappings, expected job/polling and error behavior, and their private ingress and credential arrangement. To establish weighted PA parity, provide a weighted request, expected kernel/normalization and convergence convention, cohort and reference result. The public GitHub repository and manuals document workflows and interchange files. They do not provide the private service contract.</p>
     <p class="source"><a href="https://github.com/BIRL/TISON">TISON repository</a> · <a href="https://tison.lums.edu.pk/Manuals/NetworksManual.pdf">Networks Editor manual</a> · <a href="https://tison.lums.edu.pk/Manuals/TherapeuticsManual.pdf">Therapeutics Editor manual</a> · <a href="https://data.mendeley.com/datasets/y6jt3s97rj/3">Official case studies, CC BY 4.0</a></p>
   </section>
@@ -108,7 +109,8 @@
     <p>Submit one of <code>bnet</code> (legacy file part), <code>network</code> (BNET or TISON CSV/TXT file), or <code>rules</code> (TISON text part). Optional attachments are <code>initial_states</code>, <code>fixed_nodes</code> and <code>cell_fates</code> CSV files. Include JSON in the <code>config</code> form field. For seed, horizon, simulator memory, native batch cap, timeout, exact compiler policy and fate-allocation options, use the running OpenAPI schema. The default backend is native, with eight generated proposals and per-update verification.</p>
     <pre><code>curl -fsS "$ATLANTIS_URL/analysis/da" \
   -H "X-API-Key: $ATLANTIS_API_KEY" \
-  -F 'rules=A = !A' -F 'config={"horizon":4}'
+  -F 'rules=A = !A
+B = A' -F 'config={"horizon":4}'
 
 curl -fsS "$ATLANTIS_URL/analysis/perturbation" \
   -H "X-API-Key: $ATLANTIS_API_KEY" \
