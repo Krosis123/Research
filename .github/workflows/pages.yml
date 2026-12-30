@@ -1,0 +1,43 @@
+name: ATLANTIS research documentation
+
+on:
+  push:
+    branches: [main, atlantis-v1-tison]
+    paths:
+      - "website/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - name: Check evidence
+        run: python3 -m json.tool website/data/native-validation.json > /dev/null
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: website
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the public documentation
+        id: deployment
+        uses: actions/deploy-pages@v4

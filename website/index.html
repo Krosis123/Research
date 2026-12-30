@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ATLANTIS V1 scientific validation, TISON interoperability and GPU deployment documentation.">
+  <title>ATLANTIS V1 Research Documentation</title>
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="shell bar">
+    <a class="brand" href="#main">ATLANTIS <span>V1</span></a>
+    <nav aria-label="Documentation">
+      <a href="#architecture">Architecture</a>
+      <a href="#validation">Validation</a>
+      <a href="#tison">TISON</a>
+      <a href="#api">API</a>
+      <a href="#deployment">Deployment</a>
+      <a href="#roadmap">Roadmap</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="shell">
+  <section class="intro" aria-labelledby="title">
+    <h1 id="title">ATLANTIS research documentation</h1>
+    <p>Deterministic Boolean-network analysis using native FP64 cuStateVec and a classical trajectory tracker. Upload regulatory rules, trace a documented cohort, and inspect verified cycles and observed basin frequencies.</p>
+    <dl class="overview">
+      <div><dt>Native CUDA execution</dt><dd>Verified locally on WSL</dd></div>
+      <div><dt>Institutional deployment</dt><dd>Docker and BIRL acceptance pending</dd></div>
+      <div><dt>TISON probabilistic analysis</dt><dd>Outside the V1 hybrid API</dd></div>
+    </dl>
+  </section>
+
+  <section id="architecture">
+    <h2>Hybrid CPU and GPU architecture</h2>
+    <div class="columns">
+      <article><h3>CPU</h3><p>Import and validate rules, construct or accept the cohort, synthesize and schedule reversible local circuits, assemble synchronous successor states, detect repeated states and deduplicate cycles, count basins, replay results, and classify fates.</p></article>
+      <article><h3>NVIDIA GPU</h3><p>Initialize local simulated statevectors in computational basis states, execute scheduled reversible gates in FP64 cuStateVec, and return local output marginals. The native verifier checks dynamic rule coverage. Strict execution fails if eligible GPU rule coverage cannot be established.</p></article>
+    </div>
+    <p>V1 preserves the demonstrated native implementation from <code>5ed934c</code>. The classical trajectory tracker, native batch executor, scheduler and compiler retain their demonstrated roles. The BNET importer exposes its original parser to byte uploads, adds desktop link editing, and retains rule order. <code>bnet_recurrence.py</code> belongs to the isolated coherent research branch and is outside the V1 runtime.</p>
+    <p>V1 provides finite-cohort analysis within a trajectory horizon. A sampled frequency uses the number of submitted starts as its denominator, including unresolved starts. This release establishes neither full-domain quantum initialization nor coherent network-wide recurrence, search, or quantum advantage.</p>
+  </section>
+
+  <section id="validation">
+    <h2>Validation and benchmark evidence</h2>
+    <p id="run-meta" class="muted" aria-live="polite">Loading recorded validation evidence.</p>
+    <div class="table-scroll" tabindex="0" aria-label="Validation and benchmark results">
+      <table>
+        <thead><tr><th>Check</th><th>Status</th><th>Nodes</th><th>Starts</th><th>Cycles / unresolved</th><th>Replay rows</th><th>Seconds</th><th>GPU MiB</th></tr></thead>
+        <tbody id="validation-results"></tbody>
+      </table>
+    </div>
+    <p class="muted">GPU MiB is the measured native allocator reservation. The raw result also records the sampled device-wide peak. Times cover the recorded executor run. The larger biological cases used four matched initial states each. Exhaustive validation applies only to the small synthetic input sets at their specified horizons.</p>
+    <p><a href="data/native-validation.json">Raw validation evidence, configuration and measurements</a></p>
+    <p>The Windows regression suite passed 132 tests covering TISON import, Qt case-study controls, classical MATLAB references, and API rejection paths. Four GPU-dependent tests were skipped on Windows. The Linux/WSL API and adapter suite passed all 21 tests with native GPU tests enabled.</p>
+    <h3>Validation still pending</h3>
+    <ul>
+      <li>Docker build and device passthrough, BIRL acceptance, and the optional GPU-enabled Aer direct backend.</li>
+      <li>Full Qt-to-GPU execution in one Linux desktop session. The Qt import controls were exercised separately; the desktop execution worker ran on the GPU with the same input as the CLI and HTTP workers.</li>
+      <li>TISON private API payloads, hosted parity and weighted PA numerical parity. The public files and manuals were used for format and methodology checks.</li>
+    </ul>
+  </section>
+
+  <section id="tison">
+    <h2>TISON compatibility</h2>
+    <div class="table-scroll" tabindex="0" aria-label="TISON compatibility matrix">
+      <table>
+        <thead><tr><th>Input or operation</th><th>V1 status</th><th>Semantics</th></tr></thead>
+        <tbody>
+          <tr><td>BNET</td><td>Verified</td><td>Original parser and canonical network model.</td></tr>
+          <tr><td>TISON rule CSV, TXT and pasted assignments</td><td>Verified</td><td><code>A = B &amp;&amp; !C</code>, parentheses, <code>||</code>, and Boolean literals. Official drawing metadata is parsed separately from regulatory rules. Explicit <code>undefined</code> defines an external node. General JavaScript is rejected.</td></tr>
+          <tr><td>Custom initial-state CSV</td><td>Verified</td><td>Binary rows with named columns, reordered to model order. Supply every free node. Fixed columns may be omitted or supplied with their fixed values. Duplicate rows preserve their multiplicity.</td></tr>
+          <tr><td>Fixed-node CSV</td><td>Verified</td><td>One named binary condition, applied from initialization through every update. Submit each row-wise condition as a separate job. Fractional values and combinatorial ranges are rejected.</td></tr>
+          <tr><td>Cell fate classification CSV</td><td>Verified</td><td>Post-analysis cycle means are rounded to hundredths. Values 0.00–0.19 map to inactive (0), 0.20–0.80 to intermediate (2), and 0.81–1.00 to active (1). Blank cells are wildcards, semicolons give alternatives, and repeated labels combine by OR. Allocation is mutual or equally divided among matched fates.</td></tr>
+          <tr><td>DA / Deterministic Analysis</td><td>Verified</td><td>Strict native hybrid synchronous Boolean trajectories and observed basin counts.</td></tr>
+          <tr><td>PA / Probabilistic Analysis</td><td>Unavailable in hybrid API</td><td>TISON documents weighted-network noise, degradation and master-equation integration. Original ATLANTIS has a classical weighted implementation in the desktop with archived MATLAB validation. V1 does not substitute deterministic trajectories or perturbations for that stochastic calculation.</td></tr>
+          <tr><td>Knockout and constitutive activation</td><td>Verified</td><td>Separate perturbation operation. Baseline and treatment are finite-cohort DA runs. A treatment needs at least one GPU-executed dynamic rule.</td></tr>
+          <tr><td>ODE, therapy archives and combinatorial screening</td><td>Outside V1 API</td><td>Use the corresponding TISON workflow.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>In the desktop context menu, open or paste TISON rules, load fixed nodes before custom states and fate definitions, then choose Native GPU Deterministic Analysis on a Linux GPU environment. Original desktop Probabilistic Analysis remains available for weighted ATLANTIS models.</p>
+    <p>Hafsa and Aziza need to supply the TISON API or sample requests and responses, exact upload and result field mappings, expected job/polling and error behavior, and their private ingress and credential arrangement. To establish weighted PA parity, provide a weighted request, expected kernel/normalization and convergence convention, cohort and reference result. The public GitHub repository and manuals document workflows and interchange files. They do not provide the private service contract.</p>
+    <p class="source"><a href="https://github.com/BIRL/TISON">TISON repository</a> · <a href="https://tison.lums.edu.pk/Manuals/NetworksManual.pdf">Networks Editor manual</a> · <a href="https://tison.lums.edu.pk/Manuals/TherapeuticsManual.pdf">Therapeutics Editor manual</a> · <a href="https://data.mendeley.com/datasets/y6jt3s97rj/3">Official case studies, CC BY 4.0</a></p>
+  </section>
+
+  <section id="api">
+    <h2>API and client usage</h2>
+    <p>The running backend publishes its OpenAPI schema at <code>/openapi.json</code> and Swagger UI at <code>/docs</code>. All job, analysis, and capability calls require an <code>X-API-Key</code> header. Keep credentials on the TISON server and enforce user ownership there. The site displays documentation only.</p>
+    <div class="table-scroll" tabindex="0" aria-label="API endpoints">
+      <table>
+        <thead><tr><th>Endpoint</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /health</code></td><td>Scheduler readiness; no key required.</td></tr>
+          <tr><td><code>GET /capabilities</code></td><td>Actual backends, supported operations and resource limits.</td></tr>
+          <tr><td><code>POST /analysis/da</code></td><td>Submit Deterministic Analysis with optional JSON configuration. Returns 202 and a job ID.</td></tr>
+          <tr><td><code>POST /analysis/perturbation</code></td><td>Submit baseline and intervention DA with a required perturbations list.</td></tr>
+          <tr><td><code>POST /analysis/pa</code></td><td>Returns 501 <code>probabilistic_analysis_unavailable</code>. Clients of the previous perturbation route should migrate.</td></tr>
+          <tr><td><code>GET /jobs/{id}</code></td><td>Poll status, progress and errors.</td></tr>
+          <tr><td><code>GET /jobs/{id}/results</code></td><td>Read result after succeeded; 409 while unavailable or after failure.</td></tr>
+          <tr><td><code>POST /jobs/{id}/cancel</code></td><td>Request cancellation.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Submit one of <code>bnet</code> (legacy file part), <code>network</code> (BNET or TISON CSV/TXT file), or <code>rules</code> (TISON text part). Optional attachments are <code>initial_states</code>, <code>fixed_nodes</code> and <code>cell_fates</code> CSV files. Include JSON in the <code>config</code> form field. For seed, horizon, simulator memory, native batch cap, timeout, exact compiler policy and fate-allocation options, use the running OpenAPI schema. The default backend is native, with eight generated proposals and per-update verification.</p>
+    <pre><code>curl -fsS "$ATLANTIS_URL/analysis/da" \
+  -H "X-API-Key: $ATLANTIS_API_KEY" \
+  -F 'rules=A = !A' -F 'config={"horizon":4}'
+
+curl -fsS "$ATLANTIS_URL/analysis/perturbation" \
+  -H "X-API-Key: $ATLANTIS_API_KEY" \
+  -F 'rules=A = !A
+B = A' \
+  -F 'config={"horizon":4,"perturbations":[{"node":"A","kind":"knockout"}]}'
+
+curl -fsS -H "X-API-Key: $ATLANTIS_API_KEY" "$ATLANTIS_URL/jobs/$JOB_ID"
+curl -fsS -H "X-API-Key: $ATLANTIS_API_KEY" "$ATLANTIS_URL/jobs/$JOB_ID/results"</code></pre>
+    <p>Poll about once per second until succeeded, failed, or cancelled. A new submission creates a new job. A failed job carries a structured error, and a clear absence of resolved cycles can still be a valid successfully completed analysis. Use verification and coverage fields separately.</p>
+    <details><summary>Python client example</summary><pre><code>import os
+import time
+import httpx
+
+with httpx.Client(base_url=os.environ["ATLANTIS_URL"],
+                  headers={"X-API-Key": os.environ["ATLANTIS_API_KEY"]}) as client:
+    response = client.post("/analysis/da", data={"rules": "A = !A", "config": '{"horizon":4}'})
+    response.raise_for_status()
+    path = "/jobs/" + response.json()["job_id"]
+    for _ in range(120):
+        response = client.get(path)
+        response.raise_for_status()
+        job = response.json()
+        if job["status"] == "succeeded":
+            response = client.get(path + "/results")
+            response.raise_for_status()
+            print(response.json()["result"])
+            break
+        if job["status"] in {"failed", "cancelled"}:
+            raise RuntimeError(job)
+        time.sleep(1)
+    else:
+        raise TimeoutError(path)</code></pre></details>
+  </section>
+
+  <section id="deployment">
+    <h2>Installation and BIRL deployment</h2>
+    <p>Use an approved checkout, a Linux service account, one reserved NVIDIA GPU, a CUDA-compatible driver, writable local storage for SQLite, and private HTTPS ingress. The Docker route also needs Docker Engine and NVIDIA Container Toolkit. The host route needs Python 3.12 with venv and pip. Use the existing read-only <code>ATLANTIS_Python/deploy/collect-birl-specs.sh</code> to inventory the host before provisioning.</p>
+    <p>Set a separate printable random <code>ATLANTIS_API_KEY</code> of at least 16 characters in the approved secret store. Use a mode-0600 environment file outside the checkout for Docker. Keep the runner on loopback, and put authentication and TLS on the approved deployment path. The API key grants access to the service's jobs, so tenant-level ownership must be enforced by TISON.</p>
+    <details open><summary>Linux host startup</summary><pre><code>cd ATLANTIS_Python
+python3.12 -m venv .venv-api
+.venv-api/bin/python -m pip install --only-binary=:all: -r deploy/requirements-api-gpu-cu12.txt
+.venv-api/bin/python -m pip check
+.venv-api/bin/python -m atlantis.api.gpu
+export ATLANTIS_GPU_ENABLED=1
+export ATLANTIS_DATA_DIR="$HOME/.local/share/atlantis/jobs"
+# Inject ATLANTIS_API_KEY through the approved service secret store.
+ATLANTIS_PYTHON="$PWD/.venv-api/bin/python" sh deploy/start-api.sh</code></pre></details>
+    <details><summary>Docker startup and rollback</summary><pre><code>cd ATLANTIS_Python
+# Set GPU_UUID to the reserved device listed by nvidia-smi -L.
+# Create a private env file from deploy/api.env.example and set ATLANTIS_API_KEY.
+docker build -f deploy/Dockerfile -t atlantis-api:v1 .
+docker run --rm --gpus "device=$GPU_UUID" atlantis-api:v1 python -m atlantis.api.gpu
+docker volume create atlantis-api-jobs
+docker run -d --name atlantis-api --restart unless-stopped --init \
+  --gpus "device=$GPU_UUID" --env-file "$ATLANTIS_ENV" \
+  --mount type=volume,source=atlantis-api-jobs,target=/var/lib/atlantis \
+  --publish 127.0.0.1:8000:8000 --cap-drop=ALL --security-opt=no-new-privileges \
+  atlantis-api:v1</code></pre>
+    <p>For updates, pause ingress, drain jobs, stop the previous container and back up the SQLite volume before starting the candidate. Retain the previous image and configuration. On failed acceptance, stop the candidate and restart the previous release against a compatible volume or a restored pre-upgrade backup. A first-install rollback stops the service and leaves TISON routing disabled.</p></details>
+    <p>Acceptance requires a native FP64 GPU probe, an authenticated capability report with native available, a rejected unauthenticated job request, successful tiny DA and perturbation jobs with zero rule fallback, and persisted results after restart. For the two-rule toggle above, DA resolves to <code>[[0,1],[1,0]]</code> and knocking out A resolves to <code>[[0,0]]</code>. Verify the same results through the approved ingress before routing TISON. Docker runtime behavior and server capacity are pending acceptance.</p>
+    <p class="source"><a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html">NVIDIA container installation guide</a> · <a href="https://docs.nvidia.com/deploy/cuda-compatibility/latest/minor-version-compatibility.html">CUDA driver compatibility</a></p>
+  </section>
+
+  <section id="roadmap">
+    <h2>Roadmap and changelog</h2>
+    <dl class="changes">
+      <dt>V1 compatibility iteration</dt><dd>Added the shared TISON adapter, explicit perturbation route, independent native replay checks and centralized reporting. BIRL deployment and the private TISON contract remain pending.</dd>
+      <dt>V1 native service release</dt><dd>Packaged the demonstrated native backend with a headless queue, API authentication, GPU admission, and persistent results.</dd>
+      <dt>Deferred V2 research</dt><dd>Preserve solution-independent preparation, coherent evolution and recurrence research on the isolated sampler branch. No V2 development is included in V1.</dd>
+    </dl>
+    <p class="muted">Repository housekeeping excluded local environments and caches, removed generated GUI and local test artifacts from the active tree, and sanitized machine paths in retained historical evidence. No credential-pattern matches were found in the checked tracked text files. Historical evidence and branch history remain available. The Pages workflow publishes only the dedicated website directory.</p>
+  </section>
+</main>
+<footer class="shell footer"><a href="#main">Back to top</a><a href="data/native-validation.json">Machine-readable evidence</a></footer>
+</body>
+</html>
