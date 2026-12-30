@@ -17,7 +17,7 @@ def checked(response):
 def analyze(base_url, api_key, kind, path, config, wait_seconds):
     with httpx.Client(base_url=base_url, headers={"X-API-Key": api_key}, timeout=30) as client:
         with path.open("rb") as handle:
-            job = checked(client.post(f"/analysis/{kind}", files={"bnet": (path.name, handle, "text/plain")},
+            job = checked(client.post(f"/analysis/{kind}", files={"network": (path.name, handle, "text/plain")},
                                       data={"config": json.dumps(config)}))
         job_id = job["job_id"]
         deadline = time.monotonic() + wait_seconds
@@ -33,7 +33,7 @@ def analyze(base_url, api_key, kind, path, config, wait_seconds):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("kind", choices=("da", "pa"))
+    parser.add_argument("kind", choices=("da", "perturbation"))
     parser.add_argument("bnet", type=Path)
     parser.add_argument("--config", type=json.loads, default={})
     parser.add_argument("--wait-seconds", type=float, default=360)

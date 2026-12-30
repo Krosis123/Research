@@ -26,7 +26,7 @@ def env_int(name, default, minimum, maximum):
 class ServiceConfig:
     data_dir: Path
     api_key: str = field(repr=False)
-    max_upload_bytes: int = 1024 * 1024
+    max_upload_bytes: int = 2 * 1024 * 1024
     max_config_bytes: int = 256 * 1024
     max_active: int = 8
     max_records: int = 512
@@ -45,7 +45,7 @@ class ServiceConfig:
         return cls(
             data_dir=Path(os.getenv("ATLANTIS_DATA_DIR", "atlantis-jobs")),
             api_key=key,
-            max_upload_bytes=env_int("MAX_UPLOAD_BYTES", 1024**2, 1, 4 * 1024**2),
+            max_upload_bytes=env_int("MAX_UPLOAD_BYTES", 2 * 1024**2, 1, 4 * 1024**2),
             max_config_bytes=env_int("MAX_CONFIG_BYTES", 256 * 1024, 1024, 1024**2),
             max_active=env_int("MAX_ACTIVE_JOBS", 8, 1, 128),
             max_records=env_int("MAX_JOB_RECORDS", 512, 1, 100000),

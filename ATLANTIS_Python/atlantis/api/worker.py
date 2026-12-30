@@ -1,5 +1,6 @@
 """Execute the demonstrated strict BNET hybrid engine in an isolated process."""
 from hashlib import sha256
+import json
 import logging
 from multiprocessing import parent_process
 import os
@@ -7,7 +8,7 @@ from threading import Thread
 
 from .config import exclusive
 from .gpu import GPUUnavailable, memory_info
-from .schemas import AnalysisConfig, PAConfig
+from .schemas import AnalysisConfig, PerturbationConfig
 
 log = logging.getLogger(__name__)
 
@@ -126,14 +127,20 @@ def compare(baseline, perturbed):
 
 def analyze(kind, data, config_data, send_progress, gpu_headroom_mib):
     import numpy as np
-    from ..bnet import parse_bnet
+    from .. import tison
 
-    config = (PAConfig if kind == "pa" else AnalysisConfig).model_validate(config_data)
-    send_progress(0.0, "Parsing BNET")
+    config = (PerturbationConfig if kind in ("pa", "perturbation") else AnalysisConfig).model_validate(config_data)
+    send_progress(0.0, "Parsing network")
+    files = (dict(network=data.decode("utf-8"), format="bnet", name="network.bnet")
+             if isinstance(data, bytes) else json.loads(data))
     try:
-        network = parse_bnet(data, **config.model.model_dump())
+        network = tison.load_network(files["network"].encode(), format=files["format"], name=files["name"],
+                                     **config.model.model_dump())
     except (ValueError, RecursionError, TypeError) as error:
-        raise AnalysisError("invalid_bnet", str(error)) from error
+        code = "invalid_bnet" if files["format"] == "bnet" else "invalid_tison_network"
+        raise AnalysisError(code, str(error)) from error
+    if "fixed_nodes" in files:
+        network = tison.with_fixed_nodes(network, files["fixed_nodes"].encode())
 
     missing = [name for name in network.metadata["external_inputs"] if name not in network.clamped]
     if missing:
@@ -141,17 +148,27 @@ def analyze(kind, data, config_data, send_progress, gpu_headroom_mib):
 
     domain = config.initial_domain
     rows = np.array(domain.states, dtype=np.uint8) if domain.states is not None else None
+    if "initial_states" in files:
+        if rows is not None or domain.proposal_count is not None or domain.distribution != "uniform":
+            raise ValueError("Supply a custom state CSV or JSON sampling settings")
+        rows = tison.initial_states(network, files["initial_states"].encode())
+        if len(rows) > 256:
+            raise ValueError("A V1 trajectory job accepts at most 256 starting rows")
     if rows is not None and (rows.ndim != 2 or rows.shape[1] != network.n):
-        raise ValueError("Explicit cohort rows must match the BNET node order and width")
+        raise ValueError("Explicit cohort rows must match the network node order and width")
+    fates = tison.cell_fates(network, files["cell_fates"].encode()) if "cell_fates" in files else None
 
     def run(model, cohort, phase, start, end):
         send_progress(start, f"{phase}: planning GPU trajectory execution")
-        return discover(
+        result = discover(
             model, config, cohort,
             lambda tick, horizon, active: send_progress(
                 start + (end-start)*tick/horizon, f"{phase}: tick {tick}/{horizon}, {active} trajectories updated"),
             gpu_headroom_mib,
         )
+        if fates is not None:
+            result["cell_fate_summary"] = fates.annotate(result["attractors"], config.fate_allocation)
+        return result
 
     if kind == "da":
         return run(network, rows, "DA", .05, .95)

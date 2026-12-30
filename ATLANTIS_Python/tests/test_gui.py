@@ -77,6 +77,27 @@ def test_probabilistic_state_generation_enables_original_pruning_workflow(qtapp,
     window.close()
 
 
+def test_desktop_loads_tison_network_and_ancillary_csvs(qtapp, monkeypatch, tmp_path):
+    files = []
+    for name, contents in (("rules.txt", "Z = B && !C\nB = Z\nC = undefined"),
+                           ("fixed.csv", "C\n0\n"), ("starts.csv", "B,Z\n1,0\n"),
+                           ("fates.csv", ",Z,B\nOscillation,2,2\n")):
+        path = tmp_path / name
+        path.write_text(contents)
+        files.append(str(path))
+    paths = iter(files)
+    window = Application()
+    monkeypatch.setattr(window, "file", lambda *_: next(paths))
+    window.open_tison_rules()
+    for kind in ("fixed nodes", "custom states", "cell fates"):
+        window.load_tison_input(kind)
+    assert window.networks[0].names == ["Z", "B", "C"]
+    assert window.networks[0].clamped == {"C": 0}
+    assert window.states.tolist() == [[0, 1, 0]]
+    assert window.tison_fates.classify([[0, 1, 0], [1, 0, 0]]) == ["Oscillation"]
+    window.close()
+
+
 def test_quantum_warning_explains_missing_network(qtapp, monkeypatch):
     shown = []
 

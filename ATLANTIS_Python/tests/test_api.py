@@ -97,7 +97,7 @@ def test_upload_da_agreement_progress_and_restart(service, monkeypatch):
 def test_pa_reruns_hybrid_with_biological_perturbation(service, kind, bit):
     config = dict(CONFIG, perturbations=[{"node": "A", "kind": kind}])
     with TestClient(create_app(replace(service, gpu_enabled=True))) as client:
-        response = submit(client, config, kind="pa")
+        response = submit(client, config, kind="perturbation")
         assert response.status_code == 202, response.text
         job_id = response.json()["job_id"]
         job = wait_for(client, job_id)
@@ -141,6 +141,26 @@ def test_http_resource_limits_gpu_and_auth(service):
         assert submit(client, {"unexpected": True}).status_code == 422
         assert submit(client, {"initial_domain": {"mode": "full"}}).status_code == 422
         assert client.get("/openapi.json").json()["components"]["securitySchemes"]["APIKeyHeader"]["name"] == "X-API-Key"
+
+
+def test_probabilistic_analysis_never_dispatches_perturbation(service):
+    with TestClient(create_app(service)) as client:
+        capabilities = client.get("/capabilities", headers=HEADERS).json()
+        assert capabilities["analysis"] == ["da", "perturbation"]
+        assert capabilities["probabilistic_analysis"]["available"] is False
+        response = submit(client, {"perturbations": [{"node": "A", "kind": "knockout"}]}, kind="pa")
+        assert response.status_code == 501
+        assert response.json()["error"]["code"] == "probabilistic_analysis_unavailable"
+
+
+def test_tison_paste_and_fixed_state_validation(admitted):
+    with TestClient(create_app(admitted)) as client:
+        response = client.post("/analysis/da", headers=HEADERS, data={"rules": "A = !B\nB = A"},
+                               files={"fixed_nodes": ("fixed.csv", b"B\n0.5\n")})
+        assert response.status_code == 202, response.text
+        job = wait_for(client, response.json()["job_id"])
+        assert job["error"]["code"] == "invalid_configuration"
+        assert "binary" in job["error"]["message"]
 
 
 def test_queue_capacity_cancellation_and_recovery(admitted):

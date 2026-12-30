@@ -1,10 +1,10 @@
 """Command-line planning and strict GPU discovery for BNET files."""
 import argparse
-from dataclasses import fields
+from dataclasses import fields, replace
 import json
 from pathlib import Path
 
-from .bnet import load_bnet
+from . import tison
 from .bnet_archive import run_archive
 from .quantum.bnet_engine import BnetSettings, COMPILERS, MODES, plan_bnet, run_bnet
 
@@ -24,6 +24,11 @@ def main(argv=None):
     parser.add_argument("--archive", type=Path, help="Select a fingerprinted ATLANTIS benchmark cohort")
     parser.add_argument("--archive-prefix", type=int, default=0, help="Preview first N archived starts")
     parser.add_argument("--config", help="JSON with explicit inputs and optional threshold_groups")
+    parser.add_argument("--initial-states", type=Path, help="TISON named-column binary cohort CSV")
+    parser.add_argument("--fixed-nodes", type=Path, help="One binary fixed-node condition CSV")
+    parser.add_argument("--cell-fates", type=Path, help="TISON cell fate criteria CSV")
+    parser.add_argument("--fate-allocation", choices=("mutual", "non_mutual"), default="mutual")
+    parser.add_argument("--verify-transitions", action="store_true")
     parser.add_argument("--mode", choices=MODES, default="auto")
     parser.add_argument("--distribution", choices=("uniform", "zero", "boolean", "threshold"), default="uniform")
     parser.add_argument("--compiler", choices=COMPILERS)
@@ -34,7 +39,7 @@ def main(argv=None):
         if type(field.default) is bool:
             parser.add_argument(flag, action="store_true", default=field.default)
         elif type(field.default) is int:
-            parser.add_argument(flag, type=int, default=profile.get(field.name, field.default))
+            parser.add_argument(flag, type=int, default=None if field.name == "starts" else profile.get(field.name, field.default))
     parser.add_argument("--plan", action="store_true", help="Show estimates without launching GPU circuits")
     parser.add_argument("--compact", action="store_true", help="Write compact result JSON")
     parser.add_argument("--output", type=Path, help="Write the complete JSON result to this file")
@@ -44,16 +49,31 @@ def main(argv=None):
     if args.direct_pack_width is None:
         args.direct_pack_width = 12 if args.mode in ("auto", "direct") else 0
     try:
-        settings = BnetSettings(**{field.name: getattr(args, field.name) for field in fields(BnetSettings)})
+        settings = BnetSettings(**{field.name: getattr(args, field.name) for field in fields(BnetSettings)
+                                   if field.name != "starts" or args.starts is not None})
         if args.archive:
-            if args.network or args.config:
+            if any((args.network, args.config, args.initial_states, args.fixed_nodes, args.cell_fates)):
                 raise ValueError("Archived manifests already specify the model and configuration")
             result = run_archive(args.archive, settings, planning=args.plan, prefix=args.archive_prefix)
         else:
             if not args.network or args.archive_prefix:
                 raise ValueError("Select a BNET model or an archived cohort")
-            network = load_bnet(args.network, **configuration(args.config))
-            result = plan_bnet(network, settings) if args.plan else run_bnet(network, settings)
+            network = tison.load_network(tison.read_input(args.network), format=tison.network_format(args.network.name),
+                                         name=args.network.name, **configuration(args.config))
+            if args.fixed_nodes:
+                network = tison.with_fixed_nodes(network, tison.read_input(args.fixed_nodes))
+            rows = tison.initial_states(network, tison.read_input(args.initial_states)) if args.initial_states else None
+            if rows is not None:
+                if args.starts is not None and args.starts != len(rows):
+                    raise ValueError("--starts must match the number of custom state rows")
+                settings = replace(settings, starts=len(rows))
+            fates = tison.cell_fates(network, tison.read_input(args.cell_fates)) if args.cell_fates else None
+            if args.plan:
+                result = plan_bnet(network, settings)
+            else:
+                result = run_bnet(network, settings, initial_states=rows, verify_transitions=args.verify_transitions)
+                if fates is not None:
+                    result["cell_fate_summary"] = fates.annotate(result["attractors"], args.fate_allocation)
     except (ValueError, OSError, RuntimeError, ImportError) as error:
         parser.error(str(error))
     formatting = {"separators": (",", ":")} if args.compact else {"indent": 2}

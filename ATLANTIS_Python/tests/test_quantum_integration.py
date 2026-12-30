@@ -116,11 +116,11 @@ def test_job_process_persistence(tmp_path):
     assert row['status']=='finished' and json.loads(row['result'])['job_id']==result['job_id']
 
 
-def test_quantum_dialog(qtapp):
+def test_quantum_dialog(qtapp, tmp_path):
     from atlantis.gui import Application
     w=Application();w.set_network(rossini());w.quantum_analysis();qtapp.processEvents()
     d=w.dialogs[-1];assert d.check()['eligible']
-    assert d.grab().save('validation/quantum-dialog.png')
+    assert d.grab().save(str(tmp_path/'quantum-dialog.png'))
     w.close()
 
 

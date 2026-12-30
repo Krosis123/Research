@@ -20,7 +20,8 @@ from starlette.exceptions import HTTPException
 
 from .config import ServiceConfig, exclusive
 from .jobs import JobStore, Scheduler
-from .schemas import AnalysisConfig, ErrorResponse, Job, JobResult, PAConfig, Problem
+from .schemas import AnalysisConfig, ErrorResponse, Job, JobResult, PerturbationConfig, Problem
+from ..tison import network_format
 
 log = logging.getLogger(__name__)
 
@@ -112,7 +113,7 @@ def create_app(config=None):
         finally:
             store.close()
 
-    app = FastAPI(title="ATLANTIS BNET Analysis", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="ATLANTIS Hybrid Analysis", version="0.2.0", lifespan=lifespan)
     app.add_middleware(UploadLimits, config=config)
     key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
@@ -152,7 +153,10 @@ def create_app(config=None):
     async def capabilities():
         gpu = app.state.gpu or {}
         return dict(
-            api_version="0.1.0", analysis=["da", "pa"],
+            api_version="0.2.0", analysis=["da", "perturbation"],
+            probabilistic_analysis={"available": False, "reason": "Weighted stochastic analysis is outside the V1 hybrid engine"},
+            network_formats=["bnet", "tison_rules_csv", "tison_rules_txt", "tison_rules_text"],
+            supplementary_inputs=["initial_states", "fixed_nodes", "cell_fates"],
             backends={
                 "native": {"device": "GPU", "simulation": "Native FP64 cuStateVec", "domains": ["sampled"],
                            "available": gpu.get("native_available", False)},
@@ -167,14 +171,9 @@ def create_app(config=None):
             coverage="Bounded trajectories from a finite cohort, with classical cycle detection",
         )
 
-    async def submit(kind, bnet, settings):
+    async def submit(kind, payload, settings):
         if app.state.task.done():
             raise APIError(503, "scheduler_unavailable", "Job scheduler is unavailable")
-        payload = await bnet.read(config.max_upload_bytes + 1)
-        if not payload:
-            raise APIError(422, "invalid_bnet", "The BNET file is empty")
-        if len(payload) > config.max_upload_bytes:
-            raise APIError(413, "upload_too_large", "BNET file exceeds the upload limit")
         if (settings.memory_mib > config.max_memory_mib or settings.timeout_seconds > config.max_timeout_seconds
                 or settings.circuit_budget > config.max_circuit_budget):
             raise APIError(422, "resource_limit", "Requested memory, time or circuit budget exceeds the service limit")
@@ -188,21 +187,66 @@ def create_app(config=None):
 
     post_errors = {code: errors[code] for code in (401, 413, 422, 429, 503)}
 
-    async def settings_json(request: Request):
+    async def upload(
+        request: Request,
+        bnet: Annotated[UploadFile | None, File()] = None,
+        network: Annotated[UploadFile | None, File()] = None,
+        rules: Annotated[str | None, Form()] = None,
+        initial_states: Annotated[UploadFile | None, File()] = None,
+        fixed_nodes: Annotated[UploadFile | None, File()] = None,
+        cell_fates: Annotated[UploadFile | None, File()] = None,
+    ):
         form = await request.form()
-        if set(form) - {"bnet", "config"} or len(form.multi_items()) != len(form):
-            raise APIError(422, "invalid_request", "Use one BNET upload and at most one configuration part")
+        if (set(form) - {"bnet", "network", "rules", "config", "initial_states", "fixed_nodes", "cell_fates"}
+                or len(form.multi_items()) != len(form)):
+            raise APIError(422, "invalid_request", "Unknown or duplicated multipart field")
         raw = form.get("config")
         if isinstance(raw, str) and len(raw.encode("utf-8")) > config.max_config_bytes:
             raise APIError(413, "upload_too_large", "Configuration JSON exceeds the service limit")
+        if sum(value is not None for value in (bnet, network, rules)) != 1:
+            raise APIError(422, "invalid_request", "Supply exactly one of bnet, network, or rules")
+        primary = bnet if bnet is not None else network
+        filename = (primary.filename or "").replace(chr(92), "/").rsplit("/", 1)[-1] if primary else "rules.txt"
+        try:
+            format = "bnet" if bnet is not None else network_format(filename)
+        except ValueError as error:
+            raise APIError(422, "unsupported_network_format", str(error)) from error
+        remaining = config.max_upload_bytes
 
-    @app.post("/analysis/da", status_code=202, response_model=Job, dependencies=[*auth, Depends(settings_json)], responses=post_errors)
-    async def da(bnet: Annotated[UploadFile, File()], config: Annotated[Json[AnalysisConfig], Form()] = None):
-        return await submit("da", bnet, config if config is not None else AnalysisConfig())
+        async def read(file, field):
+            nonlocal remaining
+            data = await file.read(remaining + 1) if file is not None else rules.encode("utf-8")
+            remaining -= len(data)
+            if remaining < 0:
+                raise APIError(413, "upload_too_large", "Combined inputs exceed the upload limit")
+            if not data.strip():
+                raise APIError(422, "invalid_bnet" if field == "bnet" else "invalid_request", f"{field} is empty")
+            try:
+                return data.decode("utf-8")
+            except UnicodeDecodeError as error:
+                raise APIError(422, "invalid_encoding", f"{field} must be UTF-8") from error
 
-    @app.post("/analysis/pa", status_code=202, response_model=Job, dependencies=[*auth, Depends(settings_json)], responses=post_errors)
-    async def pa(bnet: Annotated[UploadFile, File()], config: Annotated[Json[PAConfig], Form()]):
-        return await submit("pa", bnet, config)
+        payload = dict(name=filename or "network.bnet", format=format,
+                       network=await read(primary, "bnet" if bnet else "network"))
+        for field, file in (("initial_states", initial_states), ("fixed_nodes", fixed_nodes), ("cell_fates", cell_fates)):
+            if file is not None:
+                if not (file.filename or "").lower().endswith(".csv"):
+                    raise APIError(422, "invalid_request", f"{field} must be a CSV file")
+                payload[field] = await read(file, field)
+        return json.dumps(payload, ensure_ascii=False)
+
+    @app.post("/analysis/da", status_code=202, response_model=Job, dependencies=auth, responses=post_errors)
+    async def da(payload: Annotated[str, Depends(upload)], config: Annotated[Json[AnalysisConfig], Form()] = None):
+        return await submit("da", payload, config if config is not None else AnalysisConfig())
+
+    @app.post("/analysis/perturbation", status_code=202, response_model=Job, dependencies=auth, responses=post_errors)
+    async def perturbation(payload: Annotated[str, Depends(upload)], config: Annotated[Json[PerturbationConfig], Form()]):
+        return await submit("perturbation", payload, config)
+
+    @app.post("/analysis/pa", status_code=501, dependencies=auth, responses={501: {"model": ErrorResponse}})
+    async def pa():
+        raise APIError(501, "probabilistic_analysis_unavailable",
+                       "Probabilistic Analysis requires the weighted stochastic model. Use /analysis/perturbation for node interventions.")
 
     def find(job_id):
         job = app.state.store.get(str(job_id))

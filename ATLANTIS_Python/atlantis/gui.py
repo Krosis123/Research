@@ -32,6 +32,7 @@ class Application(GuideWindow):
     def __init__(self):
         super().__init__('ATLANTIS'); self.setWindowTitle('ATLANTIS - Attractor Landscape Analysis Toolbox (Python)')
         self.networks=[]; self.original_network=None; self.states=None; self.fate_logic=None; self.results={}; self.windows=[]; self.dialogs=[]; self.job=None; self.prune=False; self.plot_cache={}; self.modified_states=None
+        self.tison_fates = None
         self.last_directory=str(Path(__file__).resolve().parent.parent/'examples'); self.saved_mapping=None
         self.decorate_main()
         for tag,method in [('GenerateNetwork',self.generate_network),('ModifyNetwork',self.modify_network),('SketchNetwork',self.sketch_network),('DeterministicAnalysis',lambda:self.analysis_menu(False)),('ProbabilisticAnalysis',lambda:self.analysis_menu(True)),('VisualizeResults',self.visualize)]: self.bind(tag,method)
@@ -77,6 +78,17 @@ class Application(GuideWindow):
         menu=W.QMenu(self)
         for title,callback in [('Open Python Network...',self.open_network),('Bounded attractor and basin search...',self.bounded_search),('Save Network...',self.save_network),('Configure External and Fixed Nodes...',self.configure_inputs),('Edit / Create Network...',self.edit_network),('Export Analysis Results...',self.export_results),('Open Saved Results...',self.open_results),('Recover Classical Job...',self.recover_classical_job),('Load Saved Mapping...',self.load_mapping),('Save Regulatory DOT...',self.save_dot),('User Manual',self.help)]:
             a=menu.addAction(title); a.triggered.connect(lambda _,f=callback:self.safe(f))
+        menu.addSeparator()
+        for title, callback in (
+            ("Open TISON Rules File...", self.open_tison_rules),
+            ("Paste TISON Rules...", self.paste_tison_rules),
+            ("Load TISON Fixed Nodes...", lambda: self.load_tison_input("fixed nodes")),
+            ("Load TISON Custom States...", lambda: self.load_tison_input("custom states")),
+            ("Load TISON Cell Fates for Hybrid DA...", lambda: self.load_tison_input("cell fates")),
+            ("Run Native GPU Deterministic Analysis...", self.hybrid_da),
+        ):
+            action = menu.addAction(title)
+            action.triggered.connect(lambda _, handler=callback: self.safe(handler))
         menu.exec(self.mapToGlobal(position))
 
     def dialog(self,name):
@@ -98,6 +110,43 @@ class Application(GuideWindow):
 
     def set_network(self,network):
         self.original_network=network.copy(); self.networks=[network]; self.states=None; self.fate_logic=None; self.results={}; self.plot_cache={}; self.modified_states=None; self.update_enabled()
+        self.tison_fates = None
+
+    def open_tison_rules(self):
+        from . import tison
+
+        path = self.file("Open TISON Rules", "TISON rules (*.csv *.txt)")
+        if path:
+            self.set_network(tison.load_network(tison.read_input(path), format="tison", name=Path(path).name))
+
+    def paste_tison_rules(self):
+        from . import tison
+
+        rules, accepted = W.QInputDialog.getMultiLineText(self, "Paste TISON Rules", "Boolean assignments")
+        if accepted:
+            self.set_network(tison.load_network(rules.encode(), format="tison", name="rules.txt"))
+
+    def load_tison_input(self, kind):
+        from . import tison
+
+        if not self.networks or self.networks[0].weights is not None:
+            raise ValueError("Open a Boolean regulatory network first")
+        path = self.file(f"Open TISON {kind}", "TISON CSV (*.csv)")
+        if not path:
+            return
+        network, data = self.networks[0], tison.read_input(path)
+        if kind == "fixed nodes":
+            self.set_network(tison.with_fixed_nodes(network, data))
+        elif kind == "custom states":
+            self.states = tison.initial_states(network, data)
+            self.prune = False
+        else:
+            self.tison_fates = tison.cell_fates(network, data)
+
+    def hybrid_da(self):
+        from .hybrid_desktop import open_analysis
+
+        open_analysis(self)
 
     def generate_network(self):
         d=self.dialog('GenerateNetwork')

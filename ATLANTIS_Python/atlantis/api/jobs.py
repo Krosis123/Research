@@ -75,12 +75,17 @@ class JobStore:
         if row is None:
             return None
         data = dict(row)
+        if data["analysis"] == "pa":
+            data["analysis"] = "perturbation"
         data["error"] = json.loads(row["error"]) if row["error"] else None
         return Job.model_validate(data)
 
     def result(self, job_id):
         value, = self.db.execute("SELECT result FROM jobs WHERE job_id=?", (job_id,)).fetchone()
-        return json.loads(value)
+        result = json.loads(value)
+        if result["analysis"] == "pa":
+            result["analysis"] = "perturbation"
+        return result
 
     def update(self, job_id, *, status, message, progress=None, error=None, result=None):
         terminal = status in TERMINAL
@@ -136,6 +141,8 @@ class Scheduler:
 
     async def execute(self, row):
         job_id, kind, data, settings = row
+        if kind == "pa":
+            kind = "perturbation"
         settings = json.loads(settings)
         if settings["backend"] not in self.available_backends:
             problem = dict(code="gpu_unavailable", message="The selected GPU backend is unavailable")

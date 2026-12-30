@@ -371,7 +371,7 @@ https://raw.githubusercontent.com/Homebrew/install/master/install)"’
  
 2. Copy full path to the folder that contains ATLANTIS. Assuming that this 
 folder is kept in ‘C’ drive, the path will resemble this 
-‘C:\Users\User\Desktop\ATLANTIS’ 
+‘<USER_HOME>\Desktop\ATLANTIS’
  
  
  

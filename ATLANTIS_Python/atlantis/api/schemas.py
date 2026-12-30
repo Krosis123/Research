@@ -36,6 +36,7 @@ class InitialDomain(Contract):
 
 
 class AnalysisConfig(Contract):
+    fate_allocation: Literal["mutual", "non_mutual"] = "mutual"
     model: ModelConfig = Field(default_factory=ModelConfig)
     initial_domain: InitialDomain = Field(default_factory=InitialDomain)
     backend: Backend = "native"
@@ -59,7 +60,7 @@ class Perturbation(Contract):
     kind: Literal["knockout", "constitutive_activation"]
 
 
-class PAConfig(AnalysisConfig):
+class PerturbationConfig(AnalysisConfig):
     perturbations: list[Perturbation] = Field(min_length=1, max_length=16)
 
 
@@ -75,7 +76,7 @@ class ErrorResponse(Contract):
 
 class Job(Contract):
     job_id: str
-    analysis: Literal["da", "pa"]
+    analysis: Literal["da", "perturbation"]
     status: JobState
     progress: float
     message: str
@@ -90,6 +91,7 @@ class Attractor(Contract):
     sampled_starts: int
     sampled_frequency: float
     verified: bool
+    cell_fates: list[str] | None = None
 
 
 class DAResult(Contract):
@@ -110,9 +112,10 @@ class DAResult(Contract):
     coverage: dict
     settings: dict
     discovery_status: str
+    cell_fate_summary: dict | None = None
 
 
-class PAResult(Contract):
+class PerturbationResult(Contract):
     baseline: DAResult
     perturbed: DAResult
     applied_perturbations: list[Perturbation]
@@ -121,5 +124,5 @@ class PAResult(Contract):
 
 class JobResult(Contract):
     job_id: str
-    analysis: Literal["da", "pa"]
-    result: DAResult | PAResult
+    analysis: Literal["da", "perturbation"]
+    result: DAResult | PerturbationResult
