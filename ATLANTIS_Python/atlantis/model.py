@@ -144,6 +144,10 @@ class Network:
                 if new.weights is not None: new.weights[source,target] = 0
                 else:
                     r = new.rules[target]
+                    from .bnet import BnetRule
+                    if isinstance(r, BnetRule):
+                        new.rules[target] = r.without_input(new.names[source], new.names)
+                        continue
                     if isinstance(r,ExpressionRule):
                         import ast
                         tree=deepcopy(r.tree)

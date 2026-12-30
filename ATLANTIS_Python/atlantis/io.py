@@ -154,9 +154,20 @@ def save_states(path,states):
 
 def network_to_dict(network):
     from .expressions import ExpressionRule
+    from .bnet import BnetRule
+
+    def rule_data(rule):
+        if rule is None:
+            return None
+        if isinstance(rule, BnetRule):
+            return {'bnet': rule.expression}
+        if isinstance(rule, ExpressionRule):
+            return {'expression': rule.expression}
+        return {'sources': rule.sources, 'outputs': rule.outputs.tolist()}
+
     return {'names':network.names,'name':network.name,'weights':network.weights.tolist() if network.weights is not None else None,
         'basal':network.basal.tolist() if network.basal is not None else None,
-        'rules':[({'expression':r.expression} if isinstance(r,ExpressionRule) else {'sources':r.sources,'outputs':r.outputs.tolist()}) if r else None for r in network.rules] if network.rules is not None else None,
+        'rules':[rule_data(r) for r in network.rules] if network.rules is not None else None,
         'positions':network.positions,'clamped':network.clamped,'metadata':network.metadata}
 
 
@@ -177,10 +188,29 @@ def load_mapping(path):
     return d
 
 
-def load_network(path):
-    if Path(path).suffix.lower()=='.bnet':
-        from .bounded_basins import load_bnet
-        return load_bnet(path)
+def is_bnet(path):
+    return Path(path).name.lower().endswith(('.bnet', '.bnet.txt'))
+
+
+def load_network(path, *, bnet_config=None):
+    if is_bnet(path):
+        from .bnet import load_bnet
+
+        options = {}
+        if bnet_config is not None:
+            from .bnet_cli import configuration
+            options = configuration(bnet_config)
+        try:
+            return load_bnet(path, **options)
+        except ValueError as error:
+            if bnet_config is not None:
+                raise
+            # Older desktop files can contain inline comments and word operators.
+            from .bounded_basins import load_bnet as load_legacy_bnet
+            try:
+                return load_legacy_bnet(path)
+            except ValueError:
+                raise error from None
     if Path(path).suffix.lower()!='.json': return load_weighted(path)
     if Path(path).stat().st_size>16*1024**2: raise ValueError('Network JSON exceeds 16 MiB limit')
     d=json.loads(Path(path).read_text(encoding='utf-8'))
@@ -189,12 +219,15 @@ def load_network(path):
 
 def network_from_dict(d):
     from .expressions import ExpressionRule,from_expressions
+    from .bnet import BnetRule
     d=dict(d)
     if isinstance(d.get('rules'),dict):
         net=from_expressions(d['rules'],d.get('name','Boolean network'))
         return Network(net.names,rules=net.rules,name=net.name,clamped=d.get('clamped',{}),metadata=d.get('metadata',{}))
     if d.get('rules') is not None:
-        d['rules']=[(ExpressionRule(r['expression'],d['names']) if 'expression' in r else TruthRule(**r)) if r else None for r in d['rules']]
+        d['rules']=[(BnetRule(r['bnet'],d['names']) if 'bnet' in r else
+                    ExpressionRule(r['expression'],d['names']) if 'expression' in r else
+                    TruthRule(**r)) if r else None for r in d['rules']]
     return Network(**d)
 
 

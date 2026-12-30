@@ -2,6 +2,7 @@
 import ast
 import time
 import numpy as np
+from .bnet import BnetRule
 from .expressions import ExpressionRule
 
 def symbolic_cycles(net, limit=64, seconds=20, cancel=None):
@@ -20,6 +21,21 @@ def symbolic_cycles(net, limit=64, seconds=20, cancel=None):
         if isinstance(node.op,ast.BitAnd): return z3.And(a,b)
         if isinstance(node.op,ast.BitOr): return z3.Or(a,b)
         return z3.Xor(a,b)
+
+    def bnet_expression(rule, state):
+        values = []
+        operations = {'&': z3.And, '|': z3.Or, '^': z3.Xor}
+        for op, a, *rest in rule.instructions:
+            if op == 'input':
+                value = state[a]
+            elif op == 'constant':
+                value = z3.BoolVal(bool(a))
+            elif op == '!':
+                value = z3.Not(values[a])
+            else:
+                value = operations[op](values[a], values[rest[0]])
+            values.append(value)
+        return values[rule.result]
     results=[]
     for p in range(1,7):
         solver=z3.Solver()
@@ -29,6 +45,7 @@ def symbolic_cycles(net, limit=64, seconds=20, cancel=None):
             for i,(n,r) in enumerate(zip(net.names,net.rules)):
                 if n in net.clamped: value=bool(net.clamped[n])
                 elif r is None: value=s[i]
+                elif isinstance(r,BnetRule): value=bnet_expression(r,s)
                 elif isinstance(r,ExpressionRule): value=expression(r.tree,s)
                 else:
                     terms=[z3.And(*[s[j] if (k>>(len(r.sources)-1-bit))&1 else z3.Not(s[j]) for bit,j in enumerate(r.sources)]) for k,y in enumerate(r.outputs) if y]

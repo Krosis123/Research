@@ -30,6 +30,53 @@ def test_gui_network_import_workflow(qtapp,monkeypatch):
     w.close()
 
 
+def test_bnet_import_and_deterministic_worker(qtapp, monkeypatch, tmp_path):
+    from atlantis.experiments import JobStore
+
+    model = tmp_path / 'Network-corrected.bnet.txt'
+    model.write_text('targets,factors\nA,' + ' | '.join(['E & !A'] * 1200) + '\n')
+    conditions = tmp_path / 'Network-inputs.json'
+    conditions.write_text('{"inputs":{"E":1}}')
+    monkeypatch.setattr('atlantis.classical_jobs.JobStore', lambda: JobStore(tmp_path / 'jobs.db'))
+    window = Application()
+    monkeypatch.setattr(window, 'file', lambda *args, **kwargs: str(model))
+    monkeypatch.setattr(W.QFileDialog, 'getOpenFileName', lambda *args, **kwargs: (str(conditions), ''))
+    failures = []
+    monkeypatch.setattr('atlantis.gui.show_warning', lambda *args: failures.append(args[-1]))
+    window.open_network()
+    assert window.networks[0].clamped == {'E': 1}
+    assert not window.controls['ProbabilisticAnalysis'].isEnabled()
+    window.states = np.array([[0, 0], [1, 0]], dtype=np.uint8)
+    window.analysis_menu(False)
+    window.run_analysis(window.dialogs[-1], False)
+    assert window.job.wait(20000)
+    qtapp.processEvents()
+    assert not failures
+    result = window.results[window.networks[0].name]['deterministic']
+    assert result.unresolved == 0
+    assert result.attractors[0].states.tolist() == [[0, 1], [1, 1]]
+    window.close()
+
+
+def test_probabilistic_state_generation_enables_original_pruning_workflow(qtapp, yeast):
+    window = Application()
+    window.set_network(yeast)
+    window.analysis_menu(True)
+    window.generate_states(window.dialogs[-1])
+    dialog = window.dialogs[-1]
+    prune = dialog.controls['PruneStateSpace']
+    assert prune.isEnabled()
+    dialog.controls['RandomSample'].click()
+    assert dialog.controls['EditSampleSize'].isEnabled()
+    assert prune.isChecked() and not prune.isEnabled()
+    dialog.controls['AllCombinations'].click()
+    assert prune.isEnabled() and not prune.isChecked()
+    prune.click()
+    dialog.controls['Ok'].click()
+    assert window.prune and len(window.states) == 2048
+    window.close()
+
+
 def test_quantum_warning_explains_missing_network(qtapp, monkeypatch):
     shown = []
 

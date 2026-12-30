@@ -1,0 +1,7 @@
+**
+!atlantis/
+!atlantis/**/*.py
+atlantis/assets/
+!deploy/
+!deploy/requirements-api*.txt
+!deploy/Dockerfile

@@ -69,6 +69,8 @@ class Application(GuideWindow):
         loaded=bool(self.networks)
         for tag in ['ModifyNetwork','SketchNetwork','DeterministicAnalysis']: self.controls[tag].setEnabled(loaded)
         self.controls['ProbabilisticAnalysis'].setEnabled(loaded and self.networks[0].weights is not None)
+        self.controls['ProbabilisticAnalysis'].setToolTip(
+            'Probabilistic Analysis requires a weighted ATLANTIS network' if loaded and self.networks[0].weights is None else '')
         self.controls['VisualizeResults'].setEnabled(bool(self.results))
 
     def context(self,position):
@@ -164,8 +166,25 @@ class Application(GuideWindow):
         self.start_job(work,complete)
 
     def open_network(self):
-        p=self.file('Open Network','Boolean or Python network (*.bnet *.json);;Weighted network (*.csv *.txt)')
-        if p: self.set_network(io.load_network(p))
+        p=self.file('Open Network','Boolean or Python network (*.bnet *.bnet.txt *.json);;Weighted network (*.csv *.txt)')
+        if not p:
+            return
+        network = io.load_network(p)
+        config_path = ''
+        if io.is_bnet(p) and network.metadata.get('external_inputs'):
+            path = Path(p)
+            stem = path.name[:-9] if path.name.lower().endswith('.bnet.txt') else path.stem
+            companion = path.with_name(f'{stem}-inputs.json')
+            if not companion.is_file():
+                companion = path.with_name('Network-inputs.json')
+            config_path, _ = W.QFileDialog.getOpenFileName(
+                self, 'Load BNET Input Conditions (optional)',
+                str(companion if companion.is_file() else path.parent), 'BNET input configuration (*.json)')
+            if config_path:
+                network = io.load_network(p, bnet_config=config_path)
+        self.set_network(network)
+        if config_path:
+            self.console(f'Loaded BNET input conditions from {Path(config_path).name}.')
     def save_network(self):
         if not self.networks: raise ValueError('Load or create a network first')
         p,_=W.QFileDialog.getSaveFileName(self,'Save Network','network.json','Python network (*.json);;Weighted network (*.csv)')
@@ -200,7 +219,25 @@ class Application(GuideWindow):
                                      metadata={**network.metadata, 'external_inputs': config['external_inputs']}))
 
     def edit_network(self):
+        from dataclasses import replace
+        from .bnet import BnetRule
         from .expressions import ExpressionRule
+
+        if self.networks and any(isinstance(rule, BnetRule) for rule in (self.networks[0].rules or [])):
+            import json
+            network = self.networks[0]
+            expressions = {name: rule.expression for name, rule in zip(network.names, network.rules)
+                           if isinstance(rule, BnetRule)}
+            text, accepted = W.QInputDialog.getMultiLineText(
+                self, 'Edit BNET Rules', 'Node-to-rule JSON', json.dumps(expressions, indent=2))
+            if accepted:
+                updates = json.loads(text)
+                if not isinstance(updates, dict) or updates.keys() != expressions.keys():
+                    raise ValueError('Keep the existing BNET rule targets when editing expressions')
+                rules = [BnetRule(updates[name], network.names) if name in updates else rule
+                         for name, rule in zip(network.names, network.rules)]
+                self.set_network(replace(network, rules=rules))
+            return
         if self.networks and any(isinstance(r,ExpressionRule) for r in (self.networks[0].rules or [])):
             import json
             net=self.networks[0]
@@ -255,12 +292,24 @@ class Application(GuideWindow):
 
     def generate_states(self,parent):
         d=self.dialog('GenerateStates')
-        d.controls['PruneStateSpace'].setVisible(parent.guide_name=='ProbabilisticAnalysisMenu')
+        probabilistic = parent.guide_name == 'ProbabilisticAnalysisMenu'
+        sample = d.controls['RandomSample']
+        prune = d.controls['PruneStateSpace']
+        prune.setVisible(probabilistic)
+
+        def select_mode(sampled):
+            d.controls['EditSampleSize'].setEnabled(sampled)
+            prune.setEnabled(probabilistic and not sampled)
+            prune.setChecked(probabilistic and sampled)
+
+        sample.toggled.connect(select_mode)
+        select_mode(sample.isChecked())
+
         def done():
             n=self.networks[0].n
-            if d.checked('RandomSample'): states=random_states(n,int(d.text('EditSampleSize')))
+            if sample.isChecked(): states=random_states(n,int(d.text('EditSampleSize')))
             else: states=all_states(n)
-            self.states=states; self.prune=d.checked('PruneStateSpace')
+            self.states=states; self.prune=prune.isChecked()
             parent.console(f'{len(states):,} initial states ready.'); d.accept()
         d.bind('Ok',done)
 
