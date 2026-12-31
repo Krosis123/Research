@@ -20,8 +20,9 @@ from starlette.exceptions import HTTPException
 
 from .config import ServiceConfig, exclusive
 from .jobs import JobStore, Scheduler
-from .schemas import AnalysisConfig, ErrorResponse, Job, JobResult, PerturbationConfig, Problem
+from .schemas import AnalysisConfig, ErrorResponse, Job, JobResult, PerturbationConfig, Problem, WeightedPAConfig
 from ..tison import network_format
+from ..weighted_pa import MAX_STATES
 
 log = logging.getLogger(__name__)
 
@@ -102,7 +103,7 @@ def create_app(config=None):
         try:
             app.state.gpu = check_gpu(config)
             app.state.store = store
-            available_backends = {name for name in ("native", "direct")
+            available_backends = {name for name in ("native", "direct", "weighted_cuda")
                                   if (app.state.gpu or {}).get(name + "_available")}
             app.state.scheduler = Scheduler(store, available_backends)
             app.state.task = asyncio.create_task(app.state.scheduler.run())
@@ -113,7 +114,7 @@ def create_app(config=None):
         finally:
             store.close()
 
-    app = FastAPI(title="ATLANTIS Hybrid Analysis", version="0.2.0", lifespan=lifespan)
+    app = FastAPI(title="ATLANTIS Hybrid Analysis", version="0.3.0", lifespan=lifespan)
     app.add_middleware(UploadLimits, config=config)
     key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
@@ -152,9 +153,12 @@ def create_app(config=None):
     @app.get("/capabilities", dependencies=auth, responses={401: errors[401]})
     async def capabilities():
         gpu = app.state.gpu or {}
+        weighted = gpu.get("weighted_cuda_available", False)
         return dict(
-            api_version="0.2.0", analysis=["da", "perturbation"],
-            probabilistic_analysis={"available": False, "reason": "Weighted stochastic analysis is outside the V1 hybrid engine"},
+            api_version="0.3.0", analysis=["da", "perturbation"] + (["pa"] if weighted else []),
+            probabilistic_analysis={"available": weighted, "backend": "weighted_cuda", "max_states": MAX_STATES,
+                                    "network_formats": ["atlantis_weighted_csv_txt", "tison_weighted_csv_txt"],
+                                    "fixed_nodes": False},
             network_formats=["bnet", "tison_rules_csv", "tison_rules_txt", "tison_rules_text"],
             supplementary_inputs=["initial_states", "fixed_nodes", "cell_fates"],
             backends={
@@ -162,6 +166,8 @@ def create_app(config=None):
                            "available": gpu.get("native_available", False)},
                 "direct": {"device": "GPU", "simulation": "Aer cuStateVec", "domains": ["sampled"],
                            "available": gpu.get("direct_available", False)},
+                "weighted_cuda": {"device": "GPU", "simulation": "Classical FP64 weighted Markov solver",
+                                  "domains": ["full", "explicit", "pruned"], "available": weighted},
             },
             perturbations=["knockout", "constitutive_activation"], gpu=app.state.gpu,
             limits=dict(upload_bytes=config.max_upload_bytes, configuration_bytes=config.max_config_bytes,
@@ -175,7 +181,7 @@ def create_app(config=None):
         if app.state.task.done():
             raise APIError(503, "scheduler_unavailable", "Job scheduler is unavailable")
         if (settings.memory_mib > config.max_memory_mib or settings.timeout_seconds > config.max_timeout_seconds
-                or settings.circuit_budget > config.max_circuit_budget):
+                or getattr(settings, "circuit_budget", 0) > config.max_circuit_budget):
             raise APIError(422, "resource_limit", "Requested memory, time or circuit budget exceeds the service limit")
         if not (app.state.gpu or {}).get(settings.backend + "_available", False):
             raise APIError(503, "gpu_unavailable", "The selected GPU backend is unavailable on this service instance")
@@ -227,6 +233,7 @@ def create_app(config=None):
                 raise APIError(422, "invalid_encoding", f"{field} must be UTF-8") from error
 
         payload = dict(name=filename or "network.bnet", format=format,
+                       input_kind="network" if network is not None else "bnet" if bnet is not None else "rules",
                        network=await read(primary, "bnet" if bnet else "network"))
         for field, file in (("initial_states", initial_states), ("fixed_nodes", fixed_nodes), ("cell_fates", cell_fates)):
             if file is not None:
@@ -243,10 +250,13 @@ def create_app(config=None):
     async def perturbation(payload: Annotated[str, Depends(upload)], config: Annotated[Json[PerturbationConfig], Form()]):
         return await submit("perturbation", payload, config)
 
-    @app.post("/analysis/pa", status_code=501, dependencies=auth, responses={501: {"model": ErrorResponse}})
-    async def pa():
-        raise APIError(501, "probabilistic_analysis_unavailable",
-                       "Probabilistic Analysis requires the weighted stochastic model. Use /analysis/perturbation for node interventions.")
+    @app.post("/analysis/pa", status_code=202, response_model=Job, dependencies=auth, responses=post_errors)
+    async def pa(payload: Annotated[str, Depends(upload)], config: Annotated[Json[WeightedPAConfig], Form()] = None):
+        files = json.loads(payload)
+        if files["input_kind"] != "network" or files["format"] == "bnet" or "fixed_nodes" in files:
+            raise APIError(422, "invalid_weighted_input",
+                           "Upload a weighted CSV/TXT as network; weighted PA does not accept fixed nodes or Boolean rules.")
+        return await submit("weighted_pa", payload, config if config is not None else WeightedPAConfig())
 
     def find(job_id):
         job = app.state.store.get(str(job_id))

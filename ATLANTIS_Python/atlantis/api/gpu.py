@@ -38,10 +38,18 @@ def probe():
         aer_gpu = "GPU" in AerSimulator().available_devices()
     except (ImportError, OSError, RuntimeError):
         pass
+    weighted_cuda = False
+    try:
+        from ..model import Network
+        from ..weighted_pa import weighted_cuda as run_weighted
+        smoke = run_weighted(Network(["A"], [[1]], basal=[.25]), max_steps=1, memory_mib=16)
+        weighted_cuda = (smoke.probabilities[1] > .9 and abs(smoke.probabilities.sum() - 1.) < 1e-12)
+    except Exception as error:
+        print(f"Weighted PA CUDA probe failed: {error}", file=sys.stderr)
     return dict(device=cp.cuda.runtime.getDeviceProperties(0)["name"].decode(),
                 cuda_driver=cp.cuda.runtime.driverGetVersion(),
                 cuda_runtime=cp.cuda.runtime.runtimeGetVersion(),
-                native_available=True, direct_available=aer_gpu,
+                native_available=True, direct_available=aer_gpu, weighted_cuda_available=bool(weighted_cuda),
                 free_mib=free // 1024**2, total_mib=total // 1024**2)
 
 

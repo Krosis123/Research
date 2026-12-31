@@ -8,7 +8,7 @@ from threading import Thread
 
 from .config import exclusive
 from .gpu import GPUUnavailable, memory_info
-from .schemas import AnalysisConfig, PerturbationConfig
+from .schemas import AnalysisConfig, PerturbationConfig, WeightedPAConfig
 
 log = logging.getLogger(__name__)
 
@@ -125,14 +125,58 @@ def compare(baseline, perturbed):
                 interpretation="Observed cycle sets in bounded cohorts. An absent cycle may have gone undetected.")
 
 
+def analyze_weighted(files, config_data, send_progress, gpu_headroom_mib):
+    from .. import tison
+    from ..weighted_pa import weighted_cuda, weighted_network
+
+    config = WeightedPAConfig.model_validate(config_data)
+    try:
+        network = weighted_network(files["network"].encode(), files["name"])
+    except (ValueError, TypeError) as error:
+        raise AnalysisError("invalid_weighted_network", str(error)) from error
+    states = tison.initial_states(network, files["initial_states"].encode()) if "initial_states" in files else None
+    fates = tison.cell_fates(network, files["cell_fates"].encode()) if "cell_fates" in files else None
+    free, _ = memory_info()
+    if free < (config.memory_mib + gpu_headroom_mib) * 1024**2:
+        raise AnalysisError("resource_limit", "Available VRAM is below the requested budget plus GPU headroom")
+    outcome = weighted_cuda(network, states, noise=config.noise, degradation=config.degradation,
+                            max_steps=config.max_steps, error=config.precision, prune=config.prune,
+                            memory_mib=config.memory_mib, progress=send_progress)
+    state_rows, probabilities = outcome.states.tolist(), outcome.probabilities.tolist()
+    result = dict(backend=config.backend, nodes=network.names, model_sha256=network.metadata["source"]["sha256"],
+                  model_format=network.metadata["source"]["format"], states=state_rows, probabilities=probabilities,
+                  iterations=outcome.iterations, converged=outcome.converged, flux_residual_inf=outcome.residual,
+                  probability_mass=float(outcome.probabilities.sum()),
+                  state_space="pruned" if config.prune else "full" if states is None else "explicit",
+                  runtime_seconds=outcome.runtime_seconds, gpu_pool_reserved_bytes=outcome.pool_reserved_bytes,
+                  settings=config.model_dump())
+    if fates is not None:
+        matches = [fates.classify([state]) for state in state_rows]
+        propensities = dict.fromkeys((label for label, _ in fates.conditions), 0.)
+        unclassified = 0.
+        for weight, labels in zip(probabilities, matches, strict=True):
+            if labels:
+                share = weight / len(labels) if config.fate_allocation == "non_mutual" else weight
+                for label in labels:
+                    propensities[label] += share
+            else:
+                unclassified += weight
+        result.update(cell_fates=matches,
+                      cell_fate_summary=dict(allocation=config.fate_allocation, propensities=propensities,
+                                             unclassified_probability=unclassified))
+    return result
+
+
 def analyze(kind, data, config_data, send_progress, gpu_headroom_mib):
     import numpy as np
     from .. import tison
 
-    config = (PerturbationConfig if kind in ("pa", "perturbation") else AnalysisConfig).model_validate(config_data)
     send_progress(0.0, "Parsing network")
     files = (dict(network=data.decode("utf-8"), format="bnet", name="network.bnet")
              if isinstance(data, bytes) else json.loads(data))
+    if kind == "weighted_pa":
+        return analyze_weighted(files, config_data, send_progress, gpu_headroom_mib)
+    config = (PerturbationConfig if kind in ("pa", "perturbation") else AnalysisConfig).model_validate(config_data)
     try:
         network = tison.load_network(files["network"].encode(), format=files["format"], name=files["name"],
                                      **config.model.model_dump())

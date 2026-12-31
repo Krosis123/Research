@@ -7,7 +7,10 @@ from .model import Network,TruthRule,boolean_states,decimal_to_binary
 
 
 def read_rows(path):
-    text=Path(path).read_text(encoding='utf-8-sig',errors='replace')
+    return parse_rows(Path(path).read_text(encoding='utf-8-sig',errors='replace'))
+
+
+def parse_rows(text):
     lines=[l for l in text.splitlines() if l.strip()]
     if not lines: return []
     delimiter='\t' if '\t' in lines[0] else ',' if ',' in lines[0] else None
@@ -20,7 +23,10 @@ def write_rows(path,rows):
 
 
 def load_weighted(path):
-    rows=read_rows(path)
+    return weighted_from_rows(read_rows(path), Path(path).stem)
+
+
+def weighted_from_rows(rows, name):
     if not rows: raise ValueError('Network file is empty')
     if rows[-1] == ['Weight Based'] and any(not any(row) for row in rows):
         # FPGA export: node list, source/weight/target edges, drawing metadata.
@@ -39,7 +45,7 @@ def load_weighted(path):
             if len(row) != 3 or row[0] not in index or row[2] not in index:
                 raise ValueError(f'Invalid FPGA edge: {row!r}')
             weights[index[row[0]], index[row[2]]] += float(row[1])
-        return Network(names, weights, name=Path(path).stem)
+        return Network(names, weights, name=name)
     names=rows[0][1:]; n=len(names)
     if len(rows)<n+2: raise ValueError('Weighted network needs N labeled rows and basal values')
     weights=np.array([[float(x) for x in row[1:n+1]] for row in rows[1:n+1]])
@@ -50,7 +56,7 @@ def load_weighted(path):
             if cell:
                 try: basal.append(float(cell))
                 except ValueError: pass
-    return Network(names,weights,np.array(basal),name=Path(path).stem)
+    return Network(names,weights,np.array(basal),name=name)
 
 
 def save_weighted(network,path):

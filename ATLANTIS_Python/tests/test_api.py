@@ -149,8 +149,10 @@ def test_probabilistic_analysis_never_dispatches_perturbation(service):
         assert capabilities["analysis"] == ["da", "perturbation"]
         assert capabilities["probabilistic_analysis"]["available"] is False
         response = submit(client, {"perturbations": [{"node": "A", "kind": "knockout"}]}, kind="pa")
-        assert response.status_code == 501
-        assert response.json()["error"]["code"] == "probabilistic_analysis_unavailable"
+        assert response.status_code == 422
+        weighted = client.post("/analysis/pa", headers=HEADERS, files={"network": ("weights.csv", b",A\nA,1\nbasal,0\n")})
+        assert weighted.status_code == 503
+        assert weighted.json()["error"]["code"] == "gpu_unavailable"
 
 
 def test_tison_paste_and_fixed_state_validation(admitted):

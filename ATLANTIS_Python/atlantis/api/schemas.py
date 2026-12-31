@@ -64,6 +64,18 @@ class PerturbationConfig(AnalysisConfig):
     perturbations: list[Perturbation] = Field(min_length=1, max_length=16)
 
 
+class WeightedPAConfig(Contract):
+    backend: Literal["weighted_cuda"] = "weighted_cuda"
+    noise: float = Field(default=5., ge=0, allow_inf_nan=False)
+    degradation: float = Field(default=.001, ge=0, le=1)
+    max_steps: int = Field(default=1000, ge=1, le=2000)
+    precision: float = Field(default=1e-8, ge=0, allow_inf_nan=False)
+    prune: bool = False
+    memory_mib: int = Field(default=128, ge=1, le=4096)
+    timeout_seconds: int = Field(default=120, ge=1, le=295)
+    fate_allocation: Literal["mutual", "non_mutual"] = "mutual"
+
+
 class Problem(Contract):
     code: str
     message: str
@@ -76,7 +88,7 @@ class ErrorResponse(Contract):
 
 class Job(Contract):
     job_id: str
-    analysis: Literal["da", "perturbation"]
+    analysis: Literal["da", "perturbation", "pa"]
     status: JobState
     progress: float
     message: str
@@ -122,7 +134,26 @@ class PerturbationResult(Contract):
     comparison: dict
 
 
+class WeightedPAResult(Contract):
+    backend: Literal["weighted_cuda"]
+    nodes: list[str]
+    model_sha256: str
+    model_format: str
+    states: list[State]
+    probabilities: list[float]
+    iterations: int
+    converged: bool
+    flux_residual_inf: float
+    probability_mass: float
+    state_space: Literal["full", "explicit", "pruned"]
+    runtime_seconds: float
+    gpu_pool_reserved_bytes: int
+    settings: WeightedPAConfig
+    cell_fates: list[list[str]] | None = None
+    cell_fate_summary: dict | None = None
+
+
 class JobResult(Contract):
     job_id: str
-    analysis: Literal["da", "perturbation"]
-    result: DAResult | PerturbationResult
+    analysis: Literal["da", "perturbation", "pa"]
+    result: DAResult | PerturbationResult | WeightedPAResult

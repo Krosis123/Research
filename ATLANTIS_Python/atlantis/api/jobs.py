@@ -77,13 +77,15 @@ class JobStore:
         data = dict(row)
         if data["analysis"] == "pa":
             data["analysis"] = "perturbation"
+        elif data["analysis"] == "weighted_pa":
+            data["analysis"] = "pa"
         data["error"] = json.loads(row["error"]) if row["error"] else None
         return Job.model_validate(data)
 
     def result(self, job_id):
         value, = self.db.execute("SELECT result FROM jobs WHERE job_id=?", (job_id,)).fetchone()
         result = json.loads(value)
-        if result["analysis"] == "pa":
+        if result["analysis"] == "pa" and "baseline" in result["result"]:
             result["analysis"] = "perturbation"
         return result
 
@@ -203,7 +205,8 @@ class Scheduler:
             return
         if stop is None and outcome and outcome[0] == "success":
             try:
-                response = JobResult.model_validate(dict(job_id=job_id, analysis=kind, result=outcome[1]))
+                analysis = "pa" if kind == "weighted_pa" else kind
+                response = JobResult.model_validate(dict(job_id=job_id, analysis=analysis, result=outcome[1]))
                 result = response.model_dump_json()
             except ValueError:
                 log.exception("Job %s returned invalid result data", job_id)

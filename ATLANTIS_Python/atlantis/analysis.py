@@ -140,18 +140,25 @@ def state_space_pruning(network, states):
     return np.unique(network.step(states),axis=0)
 
 
-def transition_probabilities(network, states, noise=5., degradation=.001, progress=None, cancel=None, max_bytes=1024**3):
+def validate_weighted_pa(network, noise, degradation):
     if network.weights is None: raise ValueError('Original ATLANTIS supports probabilistic analysis only for weighted networks')
     if network.clamped: raise ValueError('Historical probabilistic model does not define hard clamps; use explicit historical basal perturbations')
     if not np.isfinite(noise) or noise<0 or not 0<=degradation<=1:
         raise ValueError('Noise must be finite and nonnegative; degradation must be in [0,1]')
+def node_on_probabilities(network, states, noise, degradation):
+    total=states@network.weights+network.basal
+    p=.5+.5*np.tanh(noise*total)
+    zero=total==0
+    p[zero]=np.where(states==0,degradation,1-degradation)[zero]
+    return p
+
+
+def transition_probabilities(network, states, noise=5., degradation=.001, progress=None, cancel=None, max_bytes=1024**3):
+    validate_weighted_pa(network, noise, degradation)
     s=boolean_states(states,network.n)
     if not len(s): raise ValueError('State space is empty')
     if len(s)**2*8>max_bytes: raise MemoryError('Exact transition matrix exceeds configured memory limit. Choose fewer states or pruning explicitly.')
-    total=s@network.weights+network.basal
-    p=.5+.5*np.tanh(noise*total)
-    zero=total==0
-    p[zero]=np.where(s==0,degradation,1-degradation)[zero]
+    p=node_on_probabilities(network,s,noise,degradation)
     t=np.empty((len(s),len(s)),dtype=float)
     for i,on in enumerate(p):
         checkpoint(progress,cancel,i/len(s),'State transition probabilities')
@@ -164,14 +171,19 @@ def steady_state_probabilities(transition, max_steps=1000, error=1e-8, progress=
     if t.ndim!=2 or t.shape[0]!=t.shape[1] or not len(t) or not np.isfinite(t).all() or (t<0).any():
         raise ValueError('Transition matrix must be finite, nonnegative, nonempty, and square')
     if max_steps<1 or error<0 or not np.isfinite(error): raise ValueError('Invalid master-equation settings')
-    p=np.full(len(t),1/len(t))
     row_sums=t.sum(axis=1)
     if np.any(row_sums>1+1e-12): raise ValueError('Transition rows must sum to at most one')
+    return evolve_probabilities(t, row_sums, max_steps, error, progress, cancel)
+
+
+def evolve_probabilities(t, row_sums, max_steps, error, progress=None, cancel=None, *, array=np):
+    """Run the historical flux update with arrays resident on the selected device."""
+    p=array.full(len(t),1/len(t),dtype=array.float64)
     for iteration in range(1,max_steps+1):
         checkpoint(progress,cancel,iteration/max_steps,'Master equation')
         # Same flux equation, including lost transitions in a subset/pruned state space.
         updated=p-p*row_sums+t.T@p
-        converged=np.mean(np.abs(p-updated)<=error)>=.98 and iteration>10 and np.all(p>=0)
+        converged=iteration>10 and bool(array.mean(array.abs(p-updated)<=error)>=.98) and bool(array.all(p>=0))
         if converged: return updated,iteration,True
         p=updated
     return updated,max_steps,False
