@@ -1,0 +1,105 @@
+{
+  "revision": "e58d1394c5de6faaf002f55f399318f3fe4700f2",
+  "timestamp_utc": "2026-12-31T07:55:45.867901+00:00",
+  "hardware": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "cuda_runtime": 12090,
+  "cuda_driver": 13040,
+  "results": [
+    {
+      "name": "Full state space",
+      "status": "verified",
+      "states": 8,
+      "iterations": 34,
+      "converged": true,
+      "max_transition_error": 1.1102230246251565e-16,
+      "max_probability_error": 7.771561172376096e-16,
+      "flux_residual": 6.188641266113848e-11,
+      "seconds": 0.4724835820000095,
+      "pool_reserved_bytes": 4608,
+      "configuration": {
+        "noise": 1.7,
+        "degradation": 0.05,
+        "max_steps": 300,
+        "error": 1e-10,
+        "prune": false
+      }
+    },
+    {
+      "name": "Explicit subset in supplied order",
+      "status": "verified",
+      "states": 4,
+      "iterations": 72,
+      "converged": false,
+      "max_transition_error": 1.0408340855860843e-16,
+      "max_probability_error": 5.551115123125783e-16,
+      "flux_residual": 0.00037619805424443653,
+      "seconds": 0.021488762999993583,
+      "pool_reserved_bytes": 4608,
+      "configuration": {
+        "noise": 1.7,
+        "degradation": 0.05,
+        "max_steps": 72,
+        "error": 1e-10,
+        "prune": false
+      }
+    },
+    {
+      "name": "One-step deterministic pruning",
+      "status": "verified",
+      "states": 5,
+      "iterations": 37,
+      "converged": true,
+      "max_transition_error": 1.1102230246251565e-16,
+      "max_probability_error": 6.661338147750939e-16,
+      "flux_residual": 1.9218959756983622e-11,
+      "seconds": 0.017332191999997804,
+      "pool_reserved_bytes": 4608,
+      "configuration": {
+        "noise": 1.7,
+        "degradation": 0.05,
+        "max_steps": 45,
+        "error": 1e-10,
+        "prune": true
+      }
+    },
+    {
+      "name": "TISON Networks Editor yeast Cell Cycle, Case Study 3",
+      "status": "verified",
+      "states": 2048,
+      "iterations": 500,
+      "converged": true,
+      "max_probability_error": 4.5141668181258865e-13,
+      "total_absolute_error": 1.1266546831154721e-12,
+      "max_rounded_fate_error": 4.743309187749123e-05,
+      "flux_residual": 2.2436823840288334e-05,
+      "seconds": 0.33359135599999945,
+      "pool_reserved_bytes": 33842176,
+      "configuration": {
+        "noise": 5.0,
+        "degradation": 0.001,
+        "max_steps": 500,
+        "error": 1e-08
+      },
+      "doi": "10.17632/y6jt3s97rj.3",
+      "model_sha256": "8dcc81daecbe15114fbf4536aed4a57d62b1202987f91547ffed9ed50e043b48",
+      "published_result_sha256": "b22e445909af1ae8c570b340d9a071bc3e78e5b4e9adeeeb80fb8789c389c01b"
+    },
+    {
+      "name": "Authenticated asynchronous PA with official TISON input and restart",
+      "status": "verified",
+      "states": 2048,
+      "iterations": 500,
+      "converged": true,
+      "max_probability_error": 4.5141668181258865e-13,
+      "seconds": 0.46220490599999664,
+      "http_end_to_end_seconds": 1.7407856479999992,
+      "pool_reserved_bytes": 33842176,
+      "configuration": {
+        "noise": 5.0,
+        "degradation": 0.001,
+        "max_steps": 500,
+        "precision": 1e-08
+      }
+    }
+  ]
+}

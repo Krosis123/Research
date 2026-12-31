@@ -34,3 +34,27 @@ fetch("data/native-validation.json")
   .catch(() => {
     runMeta.textContent = "The validation table could not load. Open the raw evidence file below.";
   });
+
+const weightedTable = document.querySelector("#weighted-results");
+const weightedMeta = document.querySelector("#weighted-run-meta");
+fetch("data/weighted-pa-validation.json")
+  .then(response => {
+    if (!response.ok) throw new Error("Weighted PA evidence unavailable");
+    return response.json();
+  })
+  .then(evidence => {
+    weightedMeta.textContent = `${evidence.results.filter(row => row.status === "verified").length}/${evidence.results.length} checks verified · ${evidence.hardware} · ${evidence.timestamp_utc.slice(0, 10)} · implementation ${evidence.revision.slice(0, 12)}`;
+    for (const result of evidence.results) {
+      const row = weightedTable.insertRow();
+      cell(row, result.name);
+      cell(row, result.status, result.status === "verified" ? "ok" : "bad");
+      cell(row, displayNumber(result.states));
+      cell(row, displayNumber(result.iterations));
+      cell(row, result.max_probability_error.toExponential(2));
+      cell(row, displayNumber(result.seconds, 2));
+      cell(row, displayNumber(result.pool_reserved_bytes / (1024 ** 2), 2));
+    }
+  })
+  .catch(() => {
+    weightedMeta.textContent = "The validation table could not load. Open the raw weighted PA evidence below.";
+  });

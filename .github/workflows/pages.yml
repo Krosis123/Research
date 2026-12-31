@@ -23,7 +23,9 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/configure-pages@v5
       - name: Check evidence
-        run: python3 -m json.tool website/data/native-validation.json > /dev/null
+        run: |
+          python3 -m json.tool website/data/native-validation.json > /dev/null
+          python3 -m json.tool website/data/weighted-pa-validation.json > /dev/null
       - uses: actions/upload-pages-artifact@v4
         with:
           path: website
